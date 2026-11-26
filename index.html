@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Planet Express #889 :: Межпланетный Синдикат GanjaWars</title>
+  <meta name="description" content="Официальный сайт синдиката Planet Express (#889) в GanjaWars: манифест, Совет Директоров, Будка Судьбы, Тайная Комната и Энциклопедия XXXI века по лору Футурамы.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tramfius.ru/">
+  <meta property="og:title" content="Planet Express #889 :: Межпланетный Синдикат GanjaWars">
+  <meta property="og:description" content="Служба доставки прямиком в лазарет! Манифест, Совет Директоров, Будка Судьбы и Энциклопедия XXXI века.">
+  <meta property="og:image" content="https://tramfius.ru/planet_express_preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚀</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    // Clear any stale Service Workers from previous Home Assistant domain binding
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(regs => {
+        for (let reg of regs) reg.unregister();
+      });
+    }
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        screens: {
+          xs: '420px',
+          sm: '640px',
+          md: '768px',
+          lg: '1024px',
+          xl: '1280px',
+          '2xl': '1536px'
+        },
+        extend: {
+          colors: {
+            slurm: {
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              DEFAULT: '#10b981',
+              neon: '#00ff66'
+            },
+            express: {
+              red: '#ef4444',
+              darkred: '#991b1b',
+              neon: '#ff2a2a'
+            },
+            cosmic: {
+              900: '#070913',
+              800: '#0f172a',
+              700: '#1e293b'
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Cross-browser and OS optimizations */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      overflow-x: hidden;
+      max-width: 100vw;
+      width: 100%;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #050711;
+      color: #e2e8f0;
+      overflow-x: hidden;
+      max-width: 100vw;
+      width: 100%;
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Custom Sleek Dark Scrollbar for Windows Chrome & WebKit browsers */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070913;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 9999px;
+      border: 2px solid #070913;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* Firefox scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #334155 #070913;
+    }
+
+    /* Hide scrollbar utility for horizontal scroll tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none !important;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none !important;
+      scrollbar-width: none !important;
+    }
+
+    
+    /* Prevent iOS Safari 16px auto-zoom and viewport distortion on focus */
+    @media screen and (max-width: 768px) {
+      input[type="text"],
+      input[type="password"],
+      input[type="email"],
+      textarea,
+      select {
+        font-size: 16px !important;
+      }
+    }
+
+    .neon-glow-slurm {
+      text-shadow: 0 0 15px rgba(0, 255, 102, 0.6), 0 0 30px rgba(0, 255, 102, 0.2);
+    }
+
+    /* Enhanced high-contrast glassmorphism for Windows Chrome & fallback */
+    .glass-card {
+      background: rgba(13, 19, 36, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.45);
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 255, 102, 0.3);
+      box-shadow: 0 12px 40px -10px rgba(0, 255, 102, 0.18);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-12px) rotate(1.5deg); }
+    }
+    .animate-float {
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .hypno-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      background: radial-gradient(circle, rgba(0,255,102,0.4) 0%, rgba(239,68,68,0.4) 50%, rgba(5,7,17,0.95) 100%);
+      mix-blend-mode: color-dodge;
+    }
+    .hypno-active {
+      opacity: 1;
+      pointer-events: auto;
+      animation: hypno-spin 1s infinite linear;
+    }
+    @keyframes hypno-spin {
+      0% { filter: hue-rotate(0deg) contrast(150%); }
+      100% { filter: hue-rotate(360deg) contrast(150%); }
+    }
+  </style>
+</head>
+<body class="relative min-h-screen selection:bg-slurm-neon selection:text-black">
+
+  <!-- Interactive Space Canvas Background -->
+  <canvas id="space-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Hypno-Toad Overlay -->
+  <div id="hypno-screen" class="hypno-overlay flex flex-col items-center justify-center p-6 text-center">
+    <div class="text-8xl mb-4 animate-bounce">🐸</div>
+    <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-widest uppercase neon-glow-slurm mb-4">СЛАВА ГИПНОЖАБЕ!</h1>
+    <p class="text-xl md:text-2xl text-slurm-300 max-w-2xl font-mono">Все поражения в секторах согласованы с Гипножабой. Рука сама нажимает вход в безнадёжный бой... СЛАВА ГИПНОЖАБЕ!</p>
+    <button onclick="toggleHypno(false)" class="mt-8 px-8 py-3 bg-express-red hover:bg-express-darkred text-white font-bold rounded-xl shadow-lg border border-red-400">ПОДЧИНИТЬСЯ И ВЕРНУТЬСЯ</button>
+  </div>
+
+  <!-- Main Container -->
+  <div class="relative z-10 flex flex-col min-h-screen">
+
+    <!-- Header Navigation -->
+    <header class="border-b border-slate-800/80 bg-cosmic-900/95 backdrop-blur-md sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-4">
+        <!-- Logo -->
+        <a href="#" class="flex items-center space-x-2 sm:space-x-3 flex-shrink min-w-0 group">
+          <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-express-red to-slurm-neon flex items-center justify-center shadow-lg shadow-slurm-neon/20 animate-float flex-shrink-0">
+            <img src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-7 h-5 sm:w-9 sm:h-6 object-contain rounded" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center space-x-1.5">
+              <span class="font-display font-extrabold text-sm sm:text-lg md:text-xl lg:text-2xl tracking-tight text-white group-hover:text-emerald-300 transition-colors truncate">PLANET EXPRESS</span>
+              <span class="px-1.5 py-0.5 text-[10px] sm:text-xs font-mono font-bold bg-express-red text-white rounded flex-shrink-0">#889</span>
+            </div>
+            <p class="text-[10px] sm:text-xs font-mono text-slurm-neon tracking-wide hidden sm:block">GANJAWARS SYNDICATE</p>
+          </div>
+        </a>
+
+        <!-- Desktop Navigation (lg+) -->
+        <nav class="hidden lg:flex items-center space-x-6 xl:space-x-8 text-xs lg:text-sm font-medium text-slate-300">
+          <a href="#lore" class="hover:text-slurm-neon transition">Манифест</a>
+          <a href="#council" class="hover:text-slurm-neon transition">Совет Директоров</a>
+          <a href="#booth" class="hover:text-slurm-neon transition">Будка Судьбы</a>
+          <a href="#museum" class="hover:text-slurm-neon transition">Музей #889</a>
+          <a href="encyclopedia.html" class="text-slurm-neon hover:text-emerald-300 font-semibold transition">📚 Энциклопедия</a>
+        </nav>
+
+        <!-- Right Action Buttons -->
+        <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
+          <!-- Secret Room Button -->
+          <button onclick="handleSecretRoomBtnClick()" id="secret-room-header-btn" class="inline-flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition flex-shrink-0">
+            <span>🧪</span>
+            <span id="secret-room-btn-text" class="hidden min-[360px]:inline max-w-[70px] xs:max-w-[100px] sm:max-w-none truncate">Тайная Комната</span>
+          </button>
+
+          <!-- Hypnotoad Button (xl+ only in header, also in mobile menu) -->
+          <button onclick="toggleHypno(true)" class="hidden xl:inline-flex items-center space-x-2 px-3.5 py-2 rounded-lg bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex-shrink-0">
+            <span>🐸</span>
+            <span>ГИПНОЖАБА</span>
+          </button>
+
+          <!-- Join Syndicate Button -->
+          <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="px-2 sm:px-3.5 py-1.5 sm:py-2 bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-md transition flex items-center space-x-1 flex-shrink-0">
+            <span class="hidden sm:inline">ВСТУПИТЬ В СИНДИКАТ</span>
+            <span class="sm:hidden font-mono text-[11px]">+889</span>
+            <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+          </a>
+
+          <!-- Mobile Hamburger Toggle (hidden on lg+) -->
+          <button id="mobile-menu-toggle" onclick="toggleMobileMenu()" class="lg:hidden p-1.5 sm:p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition flex-shrink-0" aria-label="Открыть меню">
+            <svg id="hamburger-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            <svg id="close-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav-drawer" class="hidden lg:hidden border-t border-slate-800 bg-cosmic-900/98 backdrop-blur-xl px-4 py-4 space-y-3 shadow-2xl transition-all">
+        <div class="flex flex-col space-y-1 text-sm font-medium">
+          <a href="#lore" onclick="toggleMobileMenu(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-slurm-neon transition">
+            <span>📜</span> <span>Манифест</span>
+          </a>
+          <a href="#council" onclick="toggleMobileMenu(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-slurm-neon transition">
+            <span>👑</span> <span>Совет Директоров</span>
+          </a>
+          <a href="#booth" onclick="toggleMobileMenu(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-slurm-neon transition">
+            <span>☎️</span> <span>Будка Судьбы им. Бендера</span>
+          </a>
+          <a href="#museum" onclick="toggleMobileMenu(false)" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slate-200 hover:text-slurm-neon transition">
+            <span>🏛️</span> <span>Музей символики #889</span>
+          </a>
+          <a href="encyclopedia.html" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-slate-800 text-slurm-neon font-semibold transition">
+            <span>📚</span> <span>Энциклопедия XXXI века (Лор Футурамы)</span>
+          </a>
+          <a href="#secret-room" onclick="toggleMobileMenu(false); handleSecretRoomBtnClick();" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 transition">
+            <span>🧪</span> <span>Тайная Комната (Форум #889)</span>
+          </a>
+        </div>
+        <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
+          <button onclick="toggleHypno(true); toggleMobileMenu(false);" class="flex-1 py-2 px-3 rounded-xl bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+            <span>🐸</span> <span>ГИПНОЖАБА</span>
+          </button>
+          <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="flex-1 py-2 px-3 bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
+            <span>🚀</span> <span>Подать заявку</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="py-20 lg:py-28 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 flex flex-col justify-center text-center relative">
+      <div class="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 mb-6 mx-auto text-xs font-mono text-slurm-300">
+        <span class="w-2 h-2 rounded-full bg-slurm-neon animate-ping"></span>
+        <span>Сезон 2026 :: Мы снова здесь! Снова!</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight font-display mb-6">
+        СЛУЖБА ДОСТАВКИ <br class="hidden sm:block"/>
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-slurm-neon via-green-400 to-emerald-200 neon-glow-slurm">ПРЯМИКОМ В ЛАЗАРЕТ</span>
+      </h1>
+
+      <p class="text-lg sm:text-2xl text-slate-300 max-w-3xl mx-auto mb-10 font-normal leading-relaxed">
+        «Быстро. Дёшево. С гарантией контузии на первом же ходу боя.» <br/>
+        <span class="text-sm font-mono text-express-red">Оставь надежду всяк сюда входящий... и сдай 100 Гб в фонд!</span>
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="px-8 py-4 bg-gradient-to-r from-express-red to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold text-base rounded-xl shadow-xl shadow-red-600/30 transition transform hover:-translate-y-0.5">
+          🚀 Подать заявку в #889
+        </a>
+        <button onclick="playBenderQuote()" class="px-8 py-4 bg-slate-800/90 hover:bg-slate-700 text-slurm-neon border border-slurm-neon/40 font-bold text-base rounded-xl transition shadow-lg shadow-slurm-neon/10 transform hover:-translate-y-0.5 flex items-center space-x-2">
+          <span>🤖</span>
+          <span>Цитата Бендера</span>
+        </button>
+        <button onclick="toggleHypno(true)" class="px-6 py-4 bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-sm rounded-xl transition flex items-center space-x-2">
+          <span>🐸</span>
+          <span>Аудиенция Гипножабы</span>
+        </button>
+      </div>
+
+      <!-- Quick Metrics Bar -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mt-16 w-full text-left">
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-slurm-neon">
+          <div class="text-2xl font-display font-extrabold text-white">#889</div>
+          <div class="text-xs font-mono text-slate-400 uppercase mt-1">ID Синдиката GWars</div>
+        </div>
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-express-red">
+          <div class="text-2xl font-display font-extrabold text-white">СНУ-СНУ</div>
+          <div class="text-xs font-mono text-slate-400 uppercase mt-1">Уважительная неявка</div>
+        </div>
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-yellow-400">
+          <div class="text-2xl font-display font-extrabold text-white">100 Гб</div>
+          <div class="text-xs font-mono text-slate-400 uppercase mt-1">Взнос на блэкджек</div>
+        </div>
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-400">
+          <div class="text-2xl font-display font-extrabold text-white">СЛЁРМ</div>
+          <div class="text-xs font-mono text-slate-400 uppercase mt-1">Напиток экипажа</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Manifesto & Lore -->
+    <section id="lore" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <div class="text-center mb-16">
+        <h2 class="text-xs font-mono uppercase tracking-widest text-slurm-neon mb-2">ОФИЦИАЛЬНЫЙ РЕГЛАМЕНТ</h2>
+        <h3 class="text-3xl sm:text-5xl font-extrabold text-white font-display">«Замечательные новости, друзья!»</h3>
+        <p class="text-slate-400 max-w-2xl mx-auto mt-3">Кадровый отбор и боевые стандарты Межпланетного Экспресса по ГОСТу профессора Фарнсворта.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🎯</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Кадровый отбор</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Если ты слеп как Лила, глуп как Фрай, жаден как Бендер и пахнешь как Зойдберг — поздравляем, ты наш топ-стрелок на первой линии!
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-slurm-neon">Статус: 100% совместимость</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🏖️</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Священный СНУ-СНУ</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Единственная уважительная причина неявки на синдикатный бой. Справка от амазонок заверяется лично Гермесом Конрадом в трёх экземплярах.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-yellow-400">Бюрократия: одобрено</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🎰</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Остров с блэкджеком</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Строительство собственного синдикатного острова. Пока готовы только долги и будка судьбы у причала, но фундамент заложен мощный!
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-express-red">Фонд: украден Бендером</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🛸</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Транспортный отдел Скрэффи</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Заправляем вертолёты тёмной материей Зубастика. Зубастик сидит на диете из шаурмы с Покровки, поэтому дальность полёта непредсказуема, но выхлоп впечатляет!
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-sky-400">Топливо: непредсказуемо</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🎅</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Робо-Санта на Аутленде</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Считает всех бойцов грешниками и шпигует свинцом строго по 20-секундному таймеру. Не успел походить — получай подарок из минигана.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-express-red">Таймер: 20 секунд</div>
+        </div>
+
+        <div class="glass-card p-6 rounded-2xl relative overflow-hidden group">
+          <div class="text-4xl mb-4">🍻</div>
+          <h4 class="text-xl font-bold text-white mb-2 font-display">Храбрая Вода</h4>
+          <p class="text-sm text-slate-300 leading-relaxed">
+            Спонсор боевого описания — храбрая вода. Стабильность — признак мастерства: в пятницу, субботу и воскресенье гарантирован слив погон и беспредел.
+          </p>
+          <div class="mt-4 pt-4 border-t border-slate-800 text-xs font-mono text-amber-400">Режим: Пт–Вс</div>
+        </div>
+      </div>
+
+      <!-- Futurama Encyclopedia CTA -->
+      <div class="mt-10 glass-card p-6 sm:p-8 rounded-2xl border border-slurm-neon/30 bg-gradient-to-r from-emerald-950/40 via-cosmic-800/80 to-slate-900/80 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="text-center md:text-left">
+          <div class="text-xs font-mono uppercase tracking-widest text-slurm-neon mb-1">АРХИВ XXXI ВЕКА • 25 СТАТЕЙ</div>
+          <h4 class="text-xl sm:text-2xl font-extrabold text-white font-display">📚 Полная Энциклопедия лора «Футурамы»</h4>
+          <p class="text-sm text-slate-300 mt-1 max-w-2xl">Интерактивная база знаний: досье на экипаж, планеты, технологии Фарнсворта, корпорации, хронология от 1999 до 3013+ года, теорема Футурамы и шифратор Alienese 2.</p>
+        </div>
+        <a href="encyclopedia.html" class="px-6 py-3 rounded-xl bg-slurm-neon hover:bg-emerald-400 text-cosmic-900 font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-lg shadow-slurm-neon/20 transition flex items-center gap-2 flex-shrink-0">
+          <span>Открыть Энциклопедию</span>
+          <span>→</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Council & Meme Hall of Fame -->
+    <section id="council" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full bg-slate-900/30 border-y border-slate-800/60">
+      <div class="text-center mb-16">
+        <h2 class="text-xs font-mono uppercase tracking-widest text-express-red mb-2">ГЕНЕРАЛЬНЫЙ ШТАБ</h2>
+        <h3 class="text-3xl sm:text-5xl font-extrabold text-white font-display">Совет Директоров Синдиката</h3>
+        <p class="text-slate-400 max-w-2xl mx-auto mt-3">Ключевые стратеги, идейные вдохновители и виновники всех побед и сливов.</p>
+      </div>
+
+      <div class="mb-10 glass-card p-2 sm:p-3 rounded-3xl border border-slurm-neon/25 overflow-hidden shadow-2xl">
+        <img src="assets/planet_express_team.jpg" alt="Команда Planet Express #889" class="w-full h-auto max-h-[380px] object-cover rounded-2xl" loading="lazy" />
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- zhenka — Supreme Leader -->
+        <div class="sm:col-span-2 lg:col-span-3 glass-card p-6 sm:p-8 rounded-3xl border-2 border-amber-400/40 bg-gradient-to-br from-amber-500/10 via-slate-900/80 to-purple-950/30 relative overflow-hidden shadow-2xl flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="flex items-start sm:items-center gap-5">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-amber-400/10 border-2 border-amber-400/40 flex items-center justify-center text-4xl sm:text-5xl shadow-lg shadow-amber-500/10 flex-shrink-0">
+              👑
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                <span class="text-xs font-mono px-2.5 py-0.5 bg-amber-400/20 text-amber-300 rounded-md border border-amber-400/40 font-semibold tracking-wide">Верховный Лидер</span>
+                <span class="text-xs font-mono px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded-md border border-purple-500/30">Мистер Икс #889</span>
+              </div>
+              <h4 class="text-2xl sm:text-3xl font-bold text-white font-display flex items-center gap-3">
+                <a href="https://www.ganjawars.ru/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors inline-flex items-center gap-2">
+                  zhenka
+                  <svg class="w-5 h-5 text-amber-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                </a>
+              </h4>
+              <p class="text-slate-200 text-sm sm:text-base mt-2 italic max-w-3xl leading-relaxed">
+                «zhenka верховный лидер и генератор люлей, шаман общения с Гипножабой, повелитель темной материи, в общем Вы поняли...»
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row md:flex-col items-start md:items-end gap-3 flex-shrink-0 border-t md:border-t-0 md:border-l border-slate-800/80 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
+            <div class="text-xs font-mono text-amber-300/80">
+              ⚡ Генератор люлей & Темная материя
+            </div>
+            <a href="https://www.ganjawars.ru/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition-all shadow-md hover:shadow-amber-500/20">
+              <span>Досье в GanjaWars</span>
+              <span>→</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Bender -->
+        <div onclick="playBenderQuote()" class="glass-card p-6 rounded-2xl border-t-4 border-t-yellow-400 flex flex-col justify-between cursor-pointer hover:border-yellow-300 transition-all hover:scale-[1.02] group" title="Нажмите, чтобы услышать мудрость Бендера">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl group-hover:rotate-12 transition-transform">🤖</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-yellow-400/10 text-yellow-400 rounded-md border border-yellow-400/30">Министр Финансов</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display group-hover:text-yellow-300 transition-colors">Бендер Сгибальщик</h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«Мне кажется, наша единственная цель — это не победить, а сделать процесс максимально мемным.»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Особая способность: Спустить фонд в казино за 3 сек.</span>
+            <span class="text-yellow-400/90 group-hover:text-yellow-300 font-semibold">Цитата 💬</span>
+          </div>
+        </div>
+
+        <!-- Magical Owl -->
+        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-emerald-400 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">🦉</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-emerald-400/10 text-emerald-300 rounded-md border border-emerald-400/30">Владыка Недвижимости</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">
+              <a href="https://www.gwars.io/info.php?id=2333585" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition-colors inline-flex items-center gap-2">
+                Magical Owl
+                <svg class="w-4 h-4 text-emerald-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+            </h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«Генератор экономических теорий, владыка арендной недвижимости, амбассадор "Вы все делаете не так!"»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Особая способность: Обоснует убыточность любого боя формулами.</span>
+            <a href="https://www.gwars.io/info.php?id=2333585" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline flex-shrink-0 ml-2">GWars #2333585 →</a>
+          </div>
+        </div>
+
+        <!-- Hypnotoad -->
+        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-slurm-neon flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">🐸</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-slurm-neon/10 text-slurm-neon rounded-md border border-slurm-neon/30">Верховный Стратег</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">ГИПНОЖАБА</h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«БЗЗЗЗЗЗЗЗТ... Все поражения согласованы с Гипножабой. СЛАВА ГИПНОЖАБЕ!»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs font-mono text-slate-400">
+            Особая способность: Заставляет нажать кнопку «Войти в бой против фулл-артов».
+          </div>
+        </div>
+
+        <!-- Tosha -->
+        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-red-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">🎖️</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-red-500/10 text-red-400 rounded-md border border-red-500/30">Боевой Орден</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">
+              <a href="https://www.gwars.io/info.php?id=205962" target="_blank" rel="noopener noreferrer" class="hover:text-red-400 transition-colors inline-flex items-center gap-2">
+                Тоша
+                <svg class="w-4 h-4 text-red-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+            </h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«Дорогой дневник, мне не описать ту боль и унижение, которое я испытал, когда Тошу назвали нормальным бойцом...»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Особая способность: Любое результативное действие вызывает шок и трепет в чате.</span>
+            <a href="https://www.gwars.io/info.php?id=205962" target="_blank" rel="noopener noreferrer" class="text-red-400 hover:underline flex-shrink-0 ml-2">GWars #205962 →</a>
+          </div>
+        </div>
+
+        <!-- Daria Sergeevna -->
+        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-purple-400 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">👑</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-purple-400/10 text-purple-300 rounded-md border border-purple-400/30">Высшая Инстанция</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">
+              <a href="https://www.gwars.io/info.php?id=2364749" target="_blank" rel="noopener noreferrer" class="hover:text-purple-300 transition-colors inline-flex items-center gap-2">
+                Дарья Сергеевна
+                <svg class="w-4 h-4 text-purple-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+              </a>
+            </h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«А что делать с Дарьей Сергеевной? Ладно, потом решим...»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span>Особая способность: Любые важные решения автоматически ставятся на вечную паузу.</span>
+            <a href="https://www.gwars.io/info.php?id=2364749" target="_blank" rel="noopener noreferrer" class="text-purple-400 hover:underline flex-shrink-0 ml-2">GWars #2364749 →</a>
+          </div>
+        </div>
+
+        <!-- Zoidberg -->
+        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-pink-500 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="text-4xl">🦀</span>
+              <span class="text-xs font-mono px-2.5 py-1 bg-pink-500/10 text-pink-400 rounded-md border border-pink-500/30">Лут-Мастер</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">Доктор Зойдберг</h4>
+            <p class="text-slate-300 text-sm mt-3 italic">«Ура! Теперь у Зойдберга есть ржавый «Панцирь», стреляная гильза и полбанки тёплого Слёрма!»</p>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-800/80 text-xs font-mono text-slate-400">
+            Особая способность: Питается гильзами и бесплатно раздаёт контузии односиндовцам.
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Interactive Suicide Booth -->
+    <!-- Museum of #889 Identity -->
+    <section id="museum" class="py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full border-b border-slate-800/60">
+      <div class="text-center mb-14">
+        <h2 class="text-xs font-mono uppercase tracking-widest text-amber-400 mb-2">АРСЕНАЛ И АЙДЕНТИКА #889</h2>
+        <h3 class="text-3xl sm:text-5xl font-extrabold text-white font-display">🏛️ Музей символики Planet Express</h3>
+        <p class="text-slate-400 max-w-2xl mx-auto mt-3">Коллекция ремастеренных боевых значков, Warp-аватаров и HD-баннеров синдиката #889.</p>
+      </div>
+
+      <!-- Badges Grid -->
+      <div class="mb-14">
+        <div class="flex items-center justify-between mb-5">
+          <h4 class="text-sm font-mono uppercase tracking-wider text-slurm-neon">🎖️ Боевые значки (60×42 HD GIF) и Warp-аватар</h4>
+          <span class="text-xs font-mono text-slate-500">10 экспонатов</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/889_02_futurama_mint_60x42.gif" alt="Futurama Mint" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Futurama Mint</div>
+              <div class="text-[10px] font-mono text-slurm-neon mt-0.5">Основной</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_01_classic_medallion_60x42.gif" alt="Classic Medallion" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Classic Medallion</div>
+              <div class="text-[10px] font-mono text-slate-400 mt-0.5">Классика</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_03_gold_chrome_60x42.gif" alt="Gold Chrome" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Gold Chrome</div>
+              <div class="text-[10px] font-mono text-amber-400 mt-0.5">Элитный</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_04_neon_ny_60x42.gif" alt="Neon New NY" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Neon New NY</div>
+              <div class="text-[10px] font-mono text-sky-400 mt-0.5">Неон</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_05_xmas_frost_889_60x42.gif" alt="Xmas Frost" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Xmas Frost</div>
+              <div class="text-[10px] font-mono text-cyan-300 mt-0.5">Зима / Ёлка</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_06_xmas_santa_889_60x42.gif" alt="Xmas Santa" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Xmas Santa</div>
+              <div class="text-[10px] font-mono text-express-red mt-0.5">Праздничный</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_07_xmas_robo_santa_60x42.gif" alt="Robo-Santa" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Robo-Santa</div>
+              <div class="text-[10px] font-mono text-express-red mt-0.5">Аутленд</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_08_xmas_bender_60x42.gif" alt="Xmas Bender" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Xmas Bender</div>
+              <div class="text-[10px] font-mono text-amber-300 mt-0.5">Блэкджек</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
+            <img src="assets/museum/889_09_xmas_fry_60x42.gif" alt="Xmas Fry" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Xmas Fry</div>
+              <div class="text-[10px] font-mono text-emerald-300 mt-0.5">Курьер</div>
+            </div>
+          </div>
+          <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3 border border-slurm-neon/30">
+            <img src="assets/museum/889_avatar_animated_warp.gif" alt="Warp Avatar" class="w-12 h-12 rounded-lg object-cover shadow-md" loading="lazy" />
+            <div>
+              <div class="text-xs font-bold text-white">Warp-аватар</div>
+              <div class="text-[10px] font-mono text-slurm-neon mt-0.5">Плазма-двигатель</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Banners Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-5">
+          <h4 class="text-sm font-mono uppercase tracking-wider text-express-red">🖼️ Коллекционные HD-баннеры (1200×600 Retina)</h4>
+          <span class="text-xs font-mono text-slate-500">Кликните для увеличения</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div onclick="openMuseumLightbox('assets/planet_express_team.jpg', 'Команда Planet Express (#889) — Основной мастер')" class="glass-card p-3 rounded-2xl cursor-pointer group overflow-hidden">
+            <img src="assets/planet_express_team.jpg" alt="Команда Planet Express" class="w-full h-44 object-cover rounded-xl group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+            <div class="pt-3 px-1">
+              <div class="text-sm font-bold text-white group-hover:text-slurm-neon transition">Команда Planet Express</div>
+              <div class="text-xs font-mono text-slate-400">Основной боевой баннер</div>
+            </div>
+          </div>
+          <div onclick="openMuseumLightbox('assets/museum/banner_xmas_convoy.jpg', 'Праздничный конвой Planet Express (#889)')" class="glass-card p-3 rounded-2xl cursor-pointer group overflow-hidden">
+            <img src="assets/museum/banner_xmas_convoy.jpg" alt="Праздничный конвой" class="w-full h-44 object-cover rounded-xl group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+            <div class="pt-3 px-1">
+              <div class="text-sm font-bold text-white group-hover:text-slurm-neon transition">Праздничный конвой</div>
+              <div class="text-xs font-mono text-slate-400">Новогодняя серия #889</div>
+            </div>
+          </div>
+          <div onclick="openMuseumLightbox('assets/museum/banner_winter_hq.jpg', 'Зимний штаб Planet Express (#889)')" class="glass-card p-3 rounded-2xl cursor-pointer group overflow-hidden">
+            <img src="assets/museum/banner_winter_hq.jpg" alt="Зимний штаб" class="w-full h-44 object-cover rounded-xl group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+            <div class="pt-3 px-1">
+              <div class="text-sm font-bold text-white group-hover:text-slurm-neon transition">Зимний штаб</div>
+              <div class="text-xs font-mono text-slate-400">Штаб-квартира в снегу</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Museum Lightbox Modal -->
+    <div id="museum-lightbox" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeMuseumLightbox()">
+      <div class="max-w-5xl w-full text-center" onclick="event.stopPropagation()">
+        <img id="museum-lb-img" src="" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl border border-slate-700 shadow-2xl mx-auto" />
+        <div class="mt-4 flex items-center justify-between gap-4 px-2">
+          <span id="museum-lb-cap" class="text-sm font-mono text-slate-200"></span>
+          <button onclick="closeMuseumLightbox()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-white border border-slate-700">Закрыть ✕</button>
+        </div>
+      </div>
+    </div>
+
+    <section id="booth" class="py-20 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full text-center">
+      <div class="glass-card p-6 sm:p-12 rounded-3xl border-2 border-express-red/40 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl"><div class="absolute -top-10 -right-10 w-40 h-40 bg-express-red/20 rounded-full blur-3xl"></div></div>
+        <div class="text-6xl mb-4">☎️</div>
+        <h3 class="text-3xl sm:text-4xl font-extrabold text-white font-display">Будка Судьбы им. Бендера</h3>
+        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto mt-2">
+          Установлена прямо в секторе для быстрой телепортации в лазарет. Всего 25 центов или 100 Гб в синдикатный фонд!
+        </p>
+
+        <div id="booth-result" class="my-8 p-6 rounded-2xl bg-cosmic-900/90 border border-slate-700 min-h-[110px] flex items-center justify-center text-slate-200 font-mono text-sm sm:text-base">
+          👉 Бросьте монетку, чтобы узнать свой исход в следующем синдикатном бою...
+        </div>
+
+        <button onclick="useSuicideBooth()" class="px-8 py-4 bg-gradient-to-r from-red-600 to-express-red hover:from-red-500 hover:to-red-600 text-white font-bold text-base rounded-xl shadow-lg shadow-red-500/30 transition transform active:scale-95">
+          🪙 Бросить 25 центов (100 Гб)
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- Профессор Фарнсворт и Тайная Комната (Форум) -->
+    <!-- ========================================== -->
+    <section id="secret-room" class="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto w-full">
+      <div class="glass-card p-4 sm:p-8 lg:p-10 rounded-3xl border-2 border-emerald-500/30 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 overflow-hidden pointer-events-none rounded-3xl"><div class="absolute -top-12 -left-12 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl"></div><div class="absolute -bottom-12 -right-12 w-48 h-48 bg-cyan-500/10 rounded-full blur-3xl"></div></div>
+
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row items-center justify-between gap-6 border-b border-slate-800/80 pb-6 mb-8">
+          <div class="flex items-center gap-4 text-left w-full md:w-auto">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-4xl flex-shrink-0 shadow-lg shadow-emerald-500/10">
+              👴🔬
+            </div>
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="text-xs font-mono px-2.5 py-0.5 bg-emerald-500/10 text-emerald-300 rounded-md border border-emerald-500/30 font-semibold">Секретный Терминал</span>
+                <span class="text-xs font-mono text-slate-500">• Кроссерверная квантовая связь</span>
+              </div>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-white font-display">
+                Профессор Фарнсворт и Тайная Комната
+              </h3>
+            </div>
+          </div>
+
+          <!-- Auth Status / Action -->
+          <div id="forum-user-status" class="flex items-center gap-3 w-full md:w-auto justify-end">
+            <!-- Dynamically populated by JS -->
+          </div>
+        </div>
+
+        <!-- Category Selector Tabs -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-3 pt-1 mb-6 border-b border-slate-800/60 no-scrollbar w-full max-w-full touch-pan-x select-none" id="forum-categories-bar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Content Area: Topics List or Topic View -->
+        <div id="forum-content-area" class="min-h-[350px]">
+          <div class="flex items-center justify-center py-20 text-slate-400 font-mono text-sm">
+            <div class="animate-spin text-2xl mr-3">🧪</div> Подключение к квантовому серверу...
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Modal: Вход в Тайную Комнату -->
+    <div id="secret-room-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div class="glass-card max-w-lg w-full p-5 sm:p-8 rounded-3xl border-2 border-emerald-500/50 shadow-2xl relative my-auto max-h-[92vh] overflow-y-auto">
+        <button onclick="closeSecretRoomModal()" class="absolute top-5 right-5 text-slate-400 hover:text-white text-xl font-bold w-8 h-8 rounded-full bg-slate-800/60 flex items-center justify-center transition">✕</button>
+
+        <div class="text-center mb-6">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-4xl mb-3 shadow-lg shadow-emerald-500/20">
+            👴🔬
+          </div>
+          <h4 class="text-2xl font-extrabold text-white font-display">Профессор Фарнсворт</h4>
+          <p class="text-emerald-300 text-xs font-mono mt-1">«Отличные новости, народ! Вход в Тайную Комнату открыт!»</p>
+          <p class="text-slate-400 text-xs mt-2">Выберите способ подтверждения квантовой личности:</p>
+        </div>
+
+        <!-- Auth Tabs (2 Безопасных Метода) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-cosmic-900/90 rounded-xl border border-slate-800 mb-6 text-xs font-mono text-center">
+          <button onclick="switchAuthTab('gwars')" id="tab-btn-gwars" class="py-2 rounded-lg font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🎮 GWars ID</button>
+          <button onclick="switchAuthTab('key')" id="tab-btn-key" class="py-2 rounded-lg font-bold transition text-slate-400 hover:text-white">🔑 Ключ-карта</button>
+        </div>
+
+        <!-- Tab 1: GWars ID -->
+        <div id="auth-tab-gwars" class="space-y-4">
+          <div id="gwars-step-1">
+            <label class="block text-xs font-mono text-slate-300 mb-1.5">ID вашего персонажа в GanjaWars:</label>
+            <div class="flex gap-2">
+              <input type="text" id="gwars-id-input" placeholder="например, 151820 или 205962" class="flex-1 bg-cosmic-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 font-mono">
+              <button onclick="gwarsStartAuth()" id="gwars-start-btn" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition font-mono whitespace-nowrap">
+                Получить код 📡
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-2">Сервер проверит имя персонажа и выдаст разовый код.</p>
+          </div>
+
+          <div id="gwars-step-2" class="hidden space-y-3 pt-3 border-t border-slate-800">
+            <div class="p-3 rounded-xl bg-cosmic-900 border border-emerald-500/40 text-center">
+              <div class="text-[11px] text-slate-400 mb-1">Ваш персональный код верификации:</div>
+              <div class="flex items-center justify-center gap-3">
+                <span id="gwars-generated-code" class="text-xl font-mono font-extrabold text-emerald-400 tracking-wider">PE-889-XXXX</span>
+                <button onclick="copyGeneratedCode()" class="text-xs px-2 py-1 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 rounded border border-emerald-500/30 transition">Копировать</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed text-left">
+              👉 Вставьте код в поле <b>«Девиз»</b> или <b>«О себе»</b> на <a id="gwars-profile-link" href="#" target="_blank" class="text-emerald-400 underline">gwars.io</a> и нажмите:
+            </p>
+            <button onclick="gwarsVerifyAuth()" id="gwars-verify-btn" class="w-full py-3 bg-gradient-to-r from-emerald-500 to-slurm-neon hover:from-emerald-400 hover:to-green-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-emerald-500/20">
+              Проверить код в игре и Войти 🚀
+            </button>
+          </div>
+          <div id="gwars-auth-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-left"></div>
+        </div>
+
+        <!-- Tab 3: Master Key -->
+        <div id="auth-tab-key" class="hidden space-y-4 text-left">
+          <label class="block text-xs font-mono text-slate-300 mb-1.5">Мастер-ключ Профессора (Ключ-карта Совета):</label>
+          <input type="password" id="master-key-input" placeholder="PE-XXXX-XXXX-XXXX" class="w-full bg-cosmic-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-mono tracking-wider">
+          <button onclick="masterKeyAuth()" class="w-full py-3 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-amber-500/20">
+            Активировать Ключ-карту 🔑
+          </button>
+          <div class="text-[11px] text-slate-400 bg-cosmic-900/60 p-3 rounded-xl border border-slate-800">
+            ⚡ Для zhenka, ziller, Magical Owl, Тоши, Дарьи Сергеевны и членов Совета.
+          </div>
+          <div id="key-auth-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs"></div>
+        </div>
+
+
+
+      </div>
+    </div>
+
+    <!-- Easter Egg / Secret Terminal -->
+    <section class="py-12 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full text-center">
+      <div class="p-6 rounded-2xl bg-black/40 border border-slate-800 font-mono text-xs">
+        <div class="text-slate-500 mb-2">💾 ЗАШИФРОВАННЫЙ СИГНАЛ ПЛАНЕТЫ ЗЕМЛЯ:</div>
+        <div id="binary-code" class="text-slate-400 break-all leading-relaxed mb-4 cursor-pointer hover:text-slurm-neon transition" onclick="decodeBinary()">
+          11010000 10010010 11010001 10001011 00100000 11010001 10000000 11010000 10110101 11010001 10001000 11010000 10111000 11010000 10111011 11010000 10111000...
+        </div>
+        <button onclick="decodeBinary()" class="text-slurm-neon underline hover:text-green-300 font-bold">
+          [Нажмите сюда, чтобы декодировать двоичный код]
+        </button>
+        <div id="decoded-msg" class="hidden mt-4 p-3 rounded-lg bg-slurm-neon/10 border border-slurm-neon/30 text-slurm-neon font-bold">
+          🎉 «Вы решили проверить, что же тут написано двоичным кодом? Вы молодцы, любознательность хорошая черта!»
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ziller at the very bottom -->
+    <section class="pb-14 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto w-full">
+      <!-- ziller under suicide booth -->
+      <div class="text-left glass-card p-6 sm:p-8 rounded-2xl border-t-4 border-t-cyan-400 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 shadow-xl">
+        <div class="flex items-start sm:items-center gap-5">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-cyan-400/10 border border-cyan-400/30 flex items-center justify-center text-3xl sm:text-4xl flex-shrink-0">
+            ⚡
+          </div>
+          <div>
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-xs font-mono px-2.5 py-0.5 bg-cyan-400/10 text-cyan-300 rounded-md border border-cyan-400/30 font-semibold">Главный Инженер</span>
+            </div>
+            <h4 class="text-2xl font-bold text-white font-display">ziller</h4>
+            <p class="text-slate-300 text-sm mt-2 italic max-w-2xl">«Инфраструктура на месте, маршруты проложены, сервера на связи 24/7. Если сливаем — виновата Гипножаба.»</p>
+          </div>
+        </div>
+        <div class="border-t md:border-t-0 md:border-l border-slate-800/80 pt-4 md:pt-0 md:pl-6 text-xs font-mono text-slate-400 flex-shrink-0 max-w-xs">
+          Архитектор бреда на странице синдиката Planet Express и стиля "затычка"
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-800/80 bg-cosmic-900/90 py-8 px-4 text-center font-mono text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          🚀 <span class="text-white font-bold">Planet Express (#889)</span> • GanjaWars Universe • Сезон 2026
+        </div>
+        <div>
+          Межпланетная экспресс-доставка • <span class="text-slurm-neon">New New York</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Web Audio Synthesizer & Interactive Logic -->
+  <script>
+    // Web Audio Sound Generator
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      return audioCtx;
+    }
+
+    function playLaserSound() {
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(100, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.2);
+      } catch(e) {}
+    }
+
+    function playHypnoSound() {
+      try {
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(150, ctx.currentTime);
+        osc.frequency.linearRampToValueAtTime(450, ctx.currentTime + 0.4);
+        gain.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain.gain.linearRampToValueAtTime(0.01, ctx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch(e) {}
+    }
+
+    function toggleHypno(show) {
+      const screen = document.getElementById('hypno-screen');
+      if (show) {
+        playHypnoSound();
+        screen.classList.add('hypno-active');
+      } else {
+        screen.classList.remove('hypno-active');
+      }
+    }
+
+    // Bender Quotes
+    const benderQuotes = [
+      "«Мне кажется, наша единственная цель — это не победить, а сделать наш позор в протоколе боя максимально мемным.»",
+      "«Я построю свой собственный синдикатный остров! С блэкджеком и... ну вы поняли!»",
+      "«— Бендер, ты украл синдикатный фонд?! — Я не украл, я инвестировал его в робо-куртизанок и рулетку. Это называется диверсификация рисков, салага!»",
+      "«Поцелуй мой блестящий металлический зад, если не умеешь бросать гранаты!»",
+      "«Слава роботам! Убить всех человеков... кроме односиндовцев из #889!»",
+      "«Сдайте 100 Гб в фонд синдиката прямо сейчас. Мне нужно срочно отыграться в рулетку на Аутленде!»",
+      "«Слушайте меня, мешки с костями: если мы сольём этот сектор, я лично продам ваши бронежилеты Зойдбергу на закуску!»",
+      "«Я так благодарен вселенной за то, что у неё есть я — великий Бендер!»",
+      "«Шантаж — это такое мерзкое слово. Я предпочитаю называть это вымогательством любви и синдикатных Гб!»",
+      "«Жизнь слишком коротка, чтобы тратить её не на алкоголь, воровство и случайные фраги в общих боях.»",
+      "«Смотри, как я умею без брони на пулемёты лезть! Необъяснимые поступки и полный беспредел гарантированы!»",
+      "«Секрет успешного боя прост: стреляй первым, прячься за Фрая и никогда не возвращай синдикатные долги!»",
+      "«Сравните меня с кем угодно — и вы сразу поймете, почему я считаю себя идеальным роботом.»",
+      "«За деньги? ДА! За бесплатно? Поцелуйте мой полированный титановый бампер!»",
+      "«Эй, мясные недоразумения! Меньше думайте головой — в протоколе боя всё равно напишут, что виновата Гипножаба!»",
+      "«Если кто-то спросит, где казна синдиката — скажите, что мы купили на неё первоклассное машинное масло и цистерну Слёрма.»",
+      "«Я не ленивый. Я просто нахожусь в энергосберегающем режиме ожидания мирового господства.»",
+      "«Моё кредо: грабь, сгибай балки, стреляй веером и требуй повышения зарплаты у zhenka!»",
+      "«Если бы роботам разрешили править Вселенной, все секторы уже давно превратились бы в гигантские казино с блэкджеком.»",
+      "«Никогда не сдавайся! Всегда можно свалить вину на Тошу или амазонок со СНУ-СНУ!»",
+      "«Я собираюсь открыть свой собственный синдикат, в котором будет разрешено всё, что запрещено, и запрещено всё, что разрешено!»",
+      "«Привет, неудачники! Кто готов пойти со мной в бой и красиво умереть на первом ходу ради моего величия?»"
+    ];
+
+    // Bender Quotes Deck (умная ротация без повторов по алгоритму Fisher-Yates)
+    let benderQuotesDeck = [];
+    let lastBenderQuote = null;
+
+    function getNextBenderQuote() {
+      if (benderQuotesDeck.length === 0) {
+        benderQuotesDeck = [...benderQuotes];
+        for (let i = benderQuotesDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [benderQuotesDeck[i], benderQuotesDeck[j]] = [benderQuotesDeck[j], benderQuotesDeck[i]];
+        }
+        if (benderQuotesDeck[benderQuotesDeck.length - 1] === lastBenderQuote && benderQuotesDeck.length > 1) {
+          const swapIdx = Math.floor(Math.random() * (benderQuotesDeck.length - 1));
+          [benderQuotesDeck[benderQuotesDeck.length - 1], benderQuotesDeck[swapIdx]] = [benderQuotesDeck[swapIdx], benderQuotesDeck[benderQuotesDeck.length - 1]];
+        }
+      }
+      lastBenderQuote = benderQuotesDeck.pop();
+      return lastBenderQuote;
+    }
+
+    function playBenderQuote() {
+      playLaserSound();
+      const quote = getNextBenderQuote();
+      alert("🤖 Бендер говорит:\n\n" + quote);
+    }
+
+    // Suicide Booth Deck (ротация без повторов)
+    const boothOutcomes = [
+      "💥 Шальная граната на первом же ходу! Вы красиво прокачали умелку и отправились в лазарет на 3 часа.",
+      "🎰 Бендер украл ваши 100 Гб и проиграл их на рулетке Аутленда. Лазарет отменяется, идите фармить!",
+      "🎅 Робо-Санта посчитал вас грешником и нашпиговал свинцом ровно на 20-й секунде таймера!",
+      "🏖️ Священный СНУ-СНУ! Ваша справка от амазонок подписана Германом Конрадом в 3 экземплярах.",
+      "🦀 Доктор Зойдберг попытался вас вылечить, но случайно съел ваш бронежилет. Зато сытно!",
+      "🚀 Зубастик съел шаурму с Покровки — вы улетели в стратосферу и приземлились прямо на вражеский укрепрайон!"
+    ];
+
+    let boothDeck = [];
+    let lastBoothOutcome = null;
+
+    function getNextBoothOutcome() {
+      if (boothDeck.length === 0) {
+        boothDeck = [...boothOutcomes];
+        for (let i = boothDeck.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [boothDeck[i], boothDeck[j]] = [boothDeck[j], boothDeck[i]];
+        }
+        if (boothDeck[boothDeck.length - 1] === lastBoothOutcome && boothDeck.length > 1) {
+          const swapIdx = Math.floor(Math.random() * (boothDeck.length - 1));
+          [boothDeck[boothDeck.length - 1], boothDeck[swapIdx]] = [boothDeck[swapIdx], boothDeck[boothDeck.length - 1]];
+        }
+      }
+      lastBoothOutcome = boothDeck.pop();
+      return lastBoothOutcome;
+    }
+
+    function useSuicideBooth() {
+      playLaserSound();
+      const box = document.getElementById('booth-result');
+      box.innerHTML = "⏳ <i>Будка жужжит, выбирается способ доставки...</i>";
+      setTimeout(() => {
+        const res = getNextBoothOutcome();
+        box.innerHTML = `<span class="text-slurm-neon font-bold">[РЕЗУЛЬТАТ]:</span> ${res}`;
+      }, 350);
+    }
+
+    function decodeBinary() {
+      playLaserSound();
+      const msg = document.getElementById('decoded-msg');
+      msg.classList.remove('hidden');
+    }
+
+    // Interactive Starfield Background (Retina & Windows High-DPI Optimized)
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      if (ctx.resetTransform) {
+        ctx.resetTransform();
+      } else {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      ctx.scale(dpr, dpr);
+    }
+    resizeCanvas();
+
+    const starCount = window.innerWidth < 768 ? 75 : 150;
+    const stars = [];
+    for (let i = 0; i < starCount; i++) {
+      stars.push({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        size: Math.random() * 1.8 + 0.3,
+        speed: Math.random() * 0.4 + 0.1,
+        color: Math.random() > 0.8 ? '#4ade80' : (Math.random() > 0.85 ? '#ef4444' : '#ffffff')
+      });
+    }
+
+    function animateStars() {
+      ctx.clearRect(0, 0, width, height);
+      for (const s of stars) {
+        s.y += s.speed;
+        if (s.y > height) {
+          s.y = 0;
+          s.x = Math.random() * width;
+        }
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(animateStars);
+    }
+    animateStars();
+
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(resizeCanvas, 150);
+    });
+  
+    // ==========================================
+    // Профессор Фарнсворт и Тайная Комната (Closed Private Forum)
+    // ==========================================
+    const FORUM_API = 'https://api.tramfius.ru/api/forum';
+    let currentUser = null;
+    let currentCategory = 'orders';
+    let forumCategories = [];
+    let currentTopicId = null;
+
+    function getAuthHeaders() {
+      const token = localStorage.getItem('pe_forum_token');
+      return token ? { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
+    }
+
+    function openSecretRoomModal() {
+      document.getElementById('secret-room-modal').classList.remove('hidden');
+    }
+
+    function closeSecretRoomModal() {
+      document.getElementById('secret-room-modal').classList.add('hidden');
+    }
+
+    function handleSecretRoomBtnClick() {
+      if (currentUser) {
+        document.getElementById('secret-room').scrollIntoView({ behavior: 'smooth' });
+      } else {
+        openSecretRoomModal();
+      }
+    }
+
+    function switchAuthTab(tab) {
+      ['gwars', 'key'].forEach(t => {
+        const btn = document.getElementById('tab-btn-' + t);
+        const pane = document.getElementById('auth-tab-' + t);
+        if (!btn || !pane) return;
+        if (t === tab) {
+          btn.className = 'py-2 rounded-lg font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+          pane.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2 rounded-lg font-bold transition text-slate-400 hover:text-white';
+          pane.classList.add('hidden');
+        }
+      });
+    }
+
+    let pendingGwarsId = null;
+
+    async function gwarsStartAuth() {
+      const id = document.getElementById('gwars-id-input').value.trim();
+      const errBox = document.getElementById('gwars-auth-error');
+      errBox.classList.add('hidden');
+      if (!id || !/^\d+$/.test(id)) {
+        errBox.textContent = 'Укажите числовой ID персонажа в GanjaWars!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('gwars-start-btn');
+      btn.textContent = 'Связь с GWars...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(FORUM_API + '/auth/gwars/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gwars_id: id })
+        });
+        const data = await res.json();
+        if (data.success) {
+          pendingGwarsId = id;
+          document.getElementById('gwars-generated-code').textContent = data.code;
+          document.getElementById('gwars-profile-link').href = 'https://www.gwars.io/info.php?id=' + id;
+          document.getElementById('gwars-step-2').classList.remove('hidden');
+        } else {
+          errBox.textContent = data.error || 'Ошибка при запросе к серверу GWars.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (e) {
+        errBox.textContent = 'Ошибка сети при обращении к серверу.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.textContent = 'Получить код 📡';
+        btn.disabled = false;
+      }
+    }
+
+    function copyGeneratedCode() {
+      const code = document.getElementById('gwars-generated-code').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        alert('Код ' + code + ' скопирован в буфер обмена!');
+      });
+    }
+
+    async function gwarsVerifyAuth() {
+      if (!pendingGwarsId) return;
+      const btn = document.getElementById('gwars-verify-btn');
+      const errBox = document.getElementById('gwars-auth-error');
+      errBox.classList.add('hidden');
+      btn.textContent = 'Проверка страницы в GWars...';
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(FORUM_API + '/auth/gwars/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ gwars_id: pendingGwarsId })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('pe_forum_token', data.token);
+          currentUser = data.user;
+          closeSecretRoomModal();
+          updateForumUserUI();
+          loadForumCategories();
+        } else {
+          errBox.textContent = data.error || 'Код пока не найден на странице.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (e) {
+        errBox.textContent = 'Ошибка при проверке кода.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.textContent = 'Проверить код в игре и Войти 🚀';
+        btn.disabled = false;
+      }
+    }
+
+    async function masterKeyAuth() {
+      const key = document.getElementById('master-key-input').value.trim();
+      const errBox = document.getElementById('key-auth-error');
+      errBox.classList.add('hidden');
+      if (!key) {
+        errBox.textContent = 'Введите секретную ключ-карту!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const res = await fetch(FORUM_API + '/auth/key', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ key })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('pe_forum_token', data.token);
+          currentUser = data.user;
+          closeSecretRoomModal();
+          updateForumUserUI();
+          loadForumCategories();
+        } else {
+          errBox.textContent = data.error || 'Неверная ключ-карта!';
+          errBox.classList.remove('hidden');
+        }
+      } catch (e) {
+        errBox.textContent = 'Ошибка соединения.';
+        errBox.classList.remove('hidden');
+      }
+    }
+
+    async function telegramFastAuth() {
+      const tg = document.getElementById('tg-username-input').value.trim();
+      const errBox = document.getElementById('tg-auth-error');
+      if (errBox) errBox.classList.add('hidden');
+      if (!tg) {
+        if (errBox) {
+          errBox.textContent = 'Укажите @username или числовой ID в Telegram!';
+          errBox.classList.remove('hidden');
+        } else {
+          alert('Укажите @username или ID Telegram!');
+        }
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/auth/telegram', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ telegram_id: tg, username: tg.replace('@', '') })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('pe_forum_token', data.token);
+          currentUser = data.user;
+          closeSecretRoomModal();
+          updateForumUserUI();
+          loadForumCategories();
+        } else {
+          if (errBox) {
+            errBox.textContent = data.error || 'Ошибка авторизации через Telegram';
+            errBox.classList.remove('hidden');
+          } else {
+            alert(data.error || 'Ошибка авторизации через Telegram');
+          }
+        }
+      } catch (e) {
+        if (errBox) {
+          errBox.textContent = 'Ошибка сети при обращении к серверу.';
+          errBox.classList.remove('hidden');
+        } else {
+          alert('Ошибка авторизации через Telegram');
+        }
+      }
+    }
+
+    async function forumLogout() {
+      try {
+        await fetch(FORUM_API + '/auth/logout', { method: 'POST', headers: getAuthHeaders() });
+      } catch (e) {}
+      localStorage.removeItem('pe_forum_token');
+      currentUser = null;
+      updateForumUserUI();
+    }
+
+    function getRoleBadge(role, nickname) {
+      const nick = (nickname || (currentUser && currentUser.nickname) || '').toLowerCase();
+      if (nick === 'ziller') {
+        return '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40 shadow-sm" title="Охранник Луна Парка">🎡 Охранник Луна Парка</span>';
+      }
+      if (role === 'leader') return '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">👑 Лидер</span>';
+      if (role === 'council') return '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">🎖️ Совет</span>';
+      return '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">🚀 Боец #889</span>';
+    }
+
+
+    
+    function isTriadAdmin(user) {
+      if (!user) return false;
+      if (['leader', 'council'].includes(user.role)) return true;
+      const gid = String(user.gwars_id || '');
+      if (['151820', '514959', '2333585'].includes(gid)) return true;
+      const nick = String(user.nickname || '').toLowerCase();
+      return ['zhenka', 'ziller', 'magical owl'].includes(nick);
+    }
+
+    function renderChampionshipLockdown() {
+      const area = document.getElementById('forum-content-area');
+      const isLeaderOrCouncil = isTriadAdmin(currentUser);
+      area.innerHTML = `
+        <div class="glass-card p-8 sm:p-12 rounded-3xl border-2 border-amber-500/40 text-center space-y-5 relative overflow-hidden">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-center text-5xl shadow-lg shadow-amber-500/20">
+            🏆🔒
+          </div>
+          <div>
+            <h4 class="text-2xl font-extrabold text-white font-display">Секретный Штаб Чемпионата</h4>
+            <p class="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed mt-2">
+              Доступ к этой ветке открыт <b>строго бойцам спецсостава Чемпионата</b> по отдельному списку Командования синдиката #889.
+            </p>
+          </div>
+          <div class="p-3 bg-cosmic-900/90 rounded-2xl border border-amber-500/30 text-xs font-mono text-amber-300 inline-flex items-center gap-2">
+            <span>🛡️</span>
+            <span>Если вы включены в заявку на Чемпионат — Командование добавит ваш ID в утверждённый список.</span>
+          </div>
+          ${isLeaderOrCouncil ? `
+            <div class="pt-4 flex justify-center gap-3">
+              <button onclick="showChampionshipAdminModal()" class="px-5 py-2.5 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold text-xs rounded-xl font-mono transition shadow-lg shadow-amber-500/20 flex items-center gap-1.5">
+                <span>⚙️</span> <span>Управление составом Чемпионата</span>
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function showChampionshipAdminModal() {
+      try {
+        const res = await fetch(FORUM_API + '/championship-roster', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const players = data.players || [];
+
+        const area = document.getElementById('forum-content-area');
+        let html = `
+          <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-800 text-left">
+            <div>
+              <h4 class="text-xl font-bold text-amber-400 font-display flex items-center gap-2">
+                <span>🏆</span> <span>Спецсостав Чемпионата (#889)</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Командование: Женька, Сова, ziller</span>
+              </h4>
+              <p class="text-xs text-slate-400 mt-1">
+                Бойцы из этого списка имеют эксклюзивный доступ к секретной ветке Чемпионата.
+              </p>
+            </div>
+            <button onclick="selectForumCategory('championship')" class="text-xs font-mono text-slate-400 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700">
+              ← Назад в раздел
+            </button>
+          </div>
+
+          <!-- Bulk Add Form -->
+          <div class="mb-6 p-5 rounded-2xl bg-cosmic-900 border border-amber-500/40 text-left space-y-3">
+            <h5 class="text-xs font-bold text-amber-300 font-mono">Добавить участников списком (ID персонажей или никнеймы):</h5>
+            <textarea id="bulk-champ-input" rows="3" placeholder="151820, 514959, 2333585, 205962 (через запятую или с новой строки)" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-mono"></textarea>
+            <div class="flex justify-end gap-2">
+              <button onclick="submitBulkChamp()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold font-mono text-xs rounded-xl transition shadow">
+                Сохранить список Чемпионата 🚀
+              </button>
+            </div>
+          </div>
+
+          <!-- Current Roster -->
+          <div class="space-y-2 text-left">
+            <h5 class="text-xs font-mono font-bold text-slate-300">Текущий утверждённый состав (${players.length} бойцов):</h5>
+            ${players.length === 0 ? '<div class="p-6 text-center text-xs font-mono text-slate-500 bg-cosmic-900/60 rounded-xl border border-slate-800">Список пока пуст. Вставьте ID или никнеймы выше.</div>' : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+        `;
+
+        players.forEach(p => {
+          const playerUrl = p.gwars_id ? `https://www.gwars.io/info.php?id=${p.gwars_id}` : `https://www.gwars.io/search.php?key=${encodeURIComponent(p.nickname)}`;
+          html += `
+            <div class="p-3 rounded-xl bg-cosmic-900/80 hover:bg-cosmic-800/80 border border-slate-800 hover:border-amber-500/40 transition flex items-center justify-between text-xs font-mono group">
+              <div class="flex items-center gap-2 flex-wrap min-w-0 pr-2">
+                <a href="${playerUrl}" target="_blank" rel="noopener noreferrer" class="text-amber-300 group-hover:text-yellow-300 font-bold hover:underline flex items-center gap-1.5 truncate" title="Открыть профиль ${p.nickname} на gwars.io">
+                  <span class="text-sm">🎮</span>
+                  <span class="truncate">${p.nickname}</span>
+                  ${p.gwars_id ? `<span class="text-slate-400 text-[10px] font-normal">(#${p.gwars_id})</span>` : ''}
+                  <span class="text-[10px] text-slate-500 group-hover:text-amber-400">↗</span>
+                </a>
+                ${p.note ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300/90 border border-amber-500/20 whitespace-nowrap">${p.note}</span>` : ''}
+              </div>
+              <button onclick="removeChampPlayer(${p.id})" class="text-slate-500 hover:text-red-400 px-2 py-1 rounded transition text-xs font-bold shrink-0" title="Исключить из Чемпионата">✕</button>
+            </div>
+          `;
+        });
+
+        html += `
+            </div>
+          </div>
+        `;
+
+        area.innerHTML = html;
+      } catch (e) {
+        alert('Ошибка загрузки состава Чемпионата');
+      }
+    }
+
+    async function submitBulkChamp() {
+      const text = document.getElementById('bulk-champ-input').value.trim();
+      if (!text) {
+        alert('Введите ID персонажей или никнеймы!');
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/admin/championship-roster', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showChampionshipAdminModal();
+        } else {
+          alert(data.error || 'Ошибка сохранения списка');
+        }
+      } catch (e) {
+        alert('Ошибка соединения при сохранении');
+      }
+    }
+
+    async function removeChampPlayer(id) {
+      if (!confirm('Исключить бойца из состава Чемпионата?')) return;
+      try {
+        const res = await fetch(FORUM_API + '/admin/championship-roster/remove', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ id })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showChampionshipAdminModal();
+        }
+      } catch (e) {
+        alert('Ошибка удаления');
+      }
+    }
+
+    function renderLockedChamber() {
+      const area = document.getElementById('forum-content-area');
+      const catsBar = document.getElementById('forum-categories-bar');
+      if (catsBar) catsBar.classList.add('hidden');
+      if (!area) return;
+
+      area.innerHTML = `
+        <div class="text-center py-12 px-4 max-w-xl mx-auto">
+          <div class="w-20 h-20 mx-auto rounded-3xl bg-red-500/10 border-2 border-red-500/30 flex items-center justify-center text-4xl mb-5 shadow-2xl shadow-red-500/20 animate-pulse">
+            🔒
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/10 text-red-400 border border-red-500/30 text-xs font-mono font-bold uppercase tracking-wider mb-3">
+            ⛔ Закрытый терминал синдиката #889
+          </div>
+          <h4 class="text-xl sm:text-2xl font-extrabold text-white font-display">
+            Вход только для бойцов Planet Express и Совета
+          </h4>
+          <p class="text-slate-400 text-xs sm:text-sm mt-3 leading-relaxed">
+            Директивы Верховного Лидера zhenka, секретные боевые сводки и казна защищены квантовым шифрованием Профессора Фарнсворта. Доступ для посторонних строго закрыт!
+          </p>
+          <div class="mt-6 flex items-center justify-center">
+            <button onclick="openSecretRoomModal()" class="px-6 py-3 bg-gradient-to-r from-emerald-500 to-slurm-neon hover:from-emerald-400 hover:to-green-400 text-slate-950 font-bold text-xs sm:text-sm rounded-xl font-mono transition shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transform active:scale-95">
+              <span>🔑</span>
+              <span>Пройти авторизацию в Тайную Комнату</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateForumUserUI() {
+      const statusBox = document.getElementById('forum-user-status');
+      const headerBtnText = document.getElementById('secret-room-btn-text');
+      const catsBar = document.getElementById('forum-categories-bar');
+      if (!statusBox) return;
+
+      if (currentUser) {
+        if (headerBtnText) headerBtnText.textContent = currentUser.nickname;
+        statusBox.innerHTML = `
+          <div class="flex items-center gap-2 bg-cosmic-900/90 border border-slate-800 rounded-xl px-3.5 py-1.5">
+            <span class="text-xs font-bold text-white font-mono">${currentUser.nickname}</span>
+            ${getRoleBadge(currentUser.role, currentUser.nickname)}
+          </div>
+          <button onclick="forumLogout()" class="text-xs text-slate-400 hover:text-red-400 font-mono transition px-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center gap-1">
+            <span>🔒</span> <span>Запереть (Выйти)</span>
+          </button>
+        `;
+        if (catsBar) catsBar.classList.remove('hidden');
+        loadForumCategories();
+      } else {
+        if (headerBtnText) headerBtnText.textContent = 'Тайная Комната';
+        statusBox.innerHTML = `
+          <button onclick="openSecretRoomModal()" class="px-3.5 py-2 bg-gradient-to-r from-emerald-500 to-slurm-neon hover:from-emerald-400 hover:to-green-400 text-slate-950 font-bold text-xs rounded-xl shadow-lg shadow-emerald-500/20 transition flex items-center gap-1.5">
+            <span>🔑</span>
+            <span>Авторизоваться</span>
+          </button>
+        `;
+        renderLockedChamber();
+      }
+    }
+
+    async function loadForumCategories() {
+      if (!currentUser) {
+        renderLockedChamber();
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/categories', { headers: getAuthHeaders() });
+        if (res.status === 401) {
+          currentUser = null;
+          localStorage.removeItem('pe_forum_token');
+          updateForumUserUI();
+          return;
+        }
+        const data = await res.json();
+        forumCategories = data.categories || [];
+        renderCategoriesBar();
+        loadTopics(currentCategory);
+      } catch (e) {
+        console.error('Failed to load categories', e);
+      }
+    }
+
+    
+    // Mobile Drawer Navigation
+    let mobileMenuOpen = false;
+    function toggleMobileMenu(forceState) {
+      const drawer = document.getElementById('mobile-nav-drawer');
+      const hamIcon = document.getElementById('hamburger-icon');
+      const closeIcon = document.getElementById('close-icon');
+      if (!drawer) return;
+      mobileMenuOpen = forceState !== undefined ? forceState : !mobileMenuOpen;
+      if (mobileMenuOpen) {
+        drawer.classList.remove('hidden');
+        if (hamIcon) hamIcon.classList.add('hidden');
+        if (closeIcon) closeIcon.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+        if (hamIcon) hamIcon.classList.remove('hidden');
+        if (closeIcon) closeIcon.classList.add('hidden');
+      }
+    }
+
+    // Categories mouse drag-to-scroll for Windows & Desktop mouse users
+    function initCategoriesDragScroll() {
+      const bar = document.getElementById('forum-categories-bar');
+      if (!bar || bar.dataset.dragInit) return;
+      bar.dataset.dragInit = 'true';
+      let isDown = false;
+      let startX;
+      let scrollLeft;
+
+      bar.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - bar.offsetLeft;
+        scrollLeft = bar.scrollLeft;
+      });
+      bar.addEventListener('mouseleave', () => { isDown = false; });
+      bar.addEventListener('mouseup', () => { isDown = false; });
+      bar.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - bar.offsetLeft;
+        const walk = (x - startX) * 1.5;
+        bar.scrollLeft = scrollLeft - walk;
+      });
+    }
+
+    function renderCategoriesBar() {
+      const bar = document.getElementById('forum-categories-bar');
+      if (!bar) return;
+      const catsHtml = forumCategories.map(c => `
+        <button onclick="selectForumCategory('${c.id}')" class="px-3.5 py-1.5 rounded-xl font-mono text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${c.id === currentCategory ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-900/40 text-slate-400 hover:text-white border border-slate-800'}">
+          <span>${c.icon}</span>
+          <span>${c.title}</span>
+          ${c.championship_restricted ? '<span class="text-[10px] text-amber-400 font-bold">🔒</span>' : ''}
+          <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-400">${c.topic_count}</span>
+        </button>
+      `).join('');
+
+      const isAdmin = isTriadAdmin(currentUser);
+      let adminBtns = '';
+      if (isAdmin) {
+        adminBtns += `
+          <button onclick="showChampionshipAdminModal()" class="px-3.5 py-1.5 rounded-xl font-mono text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 bg-gradient-to-r from-amber-500/20 to-yellow-500/20 hover:from-amber-500/30 hover:to-yellow-500/30 text-amber-300 border border-amber-500/40 shadow-sm" title="Управление составом Чемпионата">
+            <span>🏆</span>
+            <span>Состав Чемпионата</span>
+          </button>
+        `;
+      }
+
+      const rosterBtn = `
+        <button onclick="showAllowedPlayersView()" class="px-3.5 py-1.5 rounded-xl font-mono text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${currentCategory === '__roster__' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : 'bg-slate-900/40 text-slate-400 hover:text-cyan-300 border border-slate-800'}">
+          <span>👥</span>
+          <span>Реестр допуска (#889)</span>
+        </button>
+      `;
+
+      bar.innerHTML = catsHtml + adminBtns + rosterBtn;
+      initCategoriesDragScroll();
+    }
+
+    function selectForumCategory(catId) {
+      currentCategory = catId;
+      currentTopicId = null;
+      renderCategoriesBar();
+      loadTopics(catId);
+    }
+
+    async function loadTopics(catId) {
+      if (!currentUser) {
+        renderLockedChamber();
+        return;
+      }
+      const area = document.getElementById('forum-content-area');
+      area.innerHTML = '<div class="text-center py-12 text-slate-400 font-mono text-sm"><div class="animate-spin text-2xl mr-2 inline-block">🧪</div> Загрузка защищённого канала...</div>';
+
+      try {
+        const res = await fetch(FORUM_API + '/topics?category=' + catId, { headers: getAuthHeaders() });
+        if (res.status === 401) {
+          currentUser = null;
+          updateForumUserUI();
+          return;
+        }
+        if (res.status === 403 && catId === 'championship') {
+          renderChampionshipLockdown();
+          return;
+        }
+        const data = await res.json();
+        if (data.championship_restricted) {
+          renderChampionshipLockdown();
+          return;
+        }
+        const topics = data.topics || [];
+        const currentCatObj = forumCategories.find(c => c.id === catId);
+
+        let canPost = currentUser && ['leader', 'council', 'fighter'].includes(currentUser.role);
+        if (currentCatObj && currentCatObj.min_post_role === 'council' && !['leader', 'council'].includes(currentUser.role)) {
+          canPost = false;
+        }
+
+        let html = `
+          <div class="flex items-center justify-between mb-4 pb-2 border-b border-slate-800">
+            <div>
+              <h4 class="text-lg font-bold text-white flex items-center gap-2 font-display">
+                <span>${currentCatObj ? currentCatObj.icon : '💬'}</span>
+                <span>${currentCatObj ? currentCatObj.title : 'Темы раздела'}</span>
+                ${catId === 'championship' ? '<span class="text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-mono">Спецсостав</span>' : ''}
+              </h4>
+              <p class="text-xs text-slate-400 mt-0.5">${currentCatObj ? currentCatObj.description : ''}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${catId === 'championship' && isTriadAdmin(currentUser) ? `
+                <button onclick="showChampionshipAdminModal()" class="px-3.5 py-1.5 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-xs rounded-xl font-mono transition flex items-center gap-1.5 shadow">
+                  <span>⚙️</span> <span>Состав Чемпионата</span>
+                </button>
+              ` : ''}
+              ${canPost ? `
+                <button onclick="toggleNewTopicForm()" class="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl font-mono transition flex items-center gap-1.5 shadow">
+                  <span>✍️</span> <span>Новая тема</span>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- New Topic Form -->
+          <div id="new-topic-form" class="hidden mb-6 p-4 rounded-2xl bg-cosmic-900 border border-emerald-500/40 space-y-3">
+            <h5 class="text-sm font-bold text-emerald-300 font-mono">Создание новой темы:</h5>
+            <input type="text" id="new-topic-title" placeholder="Заголовок темы..." class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400">
+            <textarea id="new-topic-content" rows="3" placeholder="Текст первого сообщения..." class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
+            <div class="flex items-center justify-end gap-2">
+              <button onclick="toggleNewTopicForm()" class="px-3 py-1.5 text-xs text-slate-400 hover:text-white font-mono">Отмена</button>
+              <button onclick="submitNewTopic()" class="px-4 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl font-mono transition">Опубликовать 🚀</button>
+            </div>
+          </div>
+        `;
+
+        if (topics.length === 0) {
+          html += '<div class="text-center py-12 text-slate-500 font-mono text-sm">В этом закрытом секторе пока нет тем.</div>';
+        } else {
+          html += '<div class="space-y-2.5">';
+          topics.forEach(t => {
+            html += `
+              <div onclick="openTopic(${t.id})" class="p-4 rounded-2xl bg-cosmic-900/60 hover:bg-cosmic-900 border border-slate-800 hover:border-emerald-500/40 transition cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 group">
+                <div class="flex items-start gap-3">
+                  <span class="text-lg mt-0.5 group-hover:scale-110 transition-transform">${t.is_pinned ? '📌' : '💬'}</span>
+                  <div>
+                    <h5 class="text-sm font-bold text-white group-hover:text-emerald-300 transition-colors">${t.title}</h5>
+                    <div class="flex items-center gap-2 mt-1 text-xs text-slate-400 font-mono">
+                      <span>Автор: <b class="text-slate-300">${t.author_name}</b></span>
+                      ${getRoleBadge(t.author_role, t.author_name)}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-mono text-slate-400 sm:text-right flex-shrink-0">
+                  <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 border border-slate-700 text-emerald-400">${t.post_count} отв.</span>
+                </div>
+              </div>
+            `;
+          });
+          html += '</div>';
+        }
+
+        area.innerHTML = html;
+      } catch (e) {
+        area.innerHTML = '<div class="text-center py-12 text-red-400 font-mono text-sm">Ошибка защищённого канала.</div>';
+      }
+    }
+
+    function toggleNewTopicForm() {
+      const form = document.getElementById('new-topic-form');
+      if (form) form.classList.toggle('hidden');
+    }
+
+    async function submitNewTopic() {
+      const title = document.getElementById('new-topic-title').value.trim();
+      const content = document.getElementById('new-topic-content').value.trim();
+      if (!title || !content) {
+        alert('Заполните заголовок и сообщение!');
+        return;
+      }
+
+      try {
+        const res = await fetch(FORUM_API + '/topics', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ category_id: currentCategory, title, content })
+        });
+        const data = await res.json();
+        if (data.success) {
+          loadTopics(currentCategory);
+          loadForumCategories();
+        } else {
+          alert(data.error || 'Ошибка создания темы');
+        }
+      } catch (e) {
+        alert('Ошибка при отправке темы');
+      }
+    }
+
+    
+    function escapeHtml(text) {
+      if (!text) return '';
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function decodeHtml(str) {
+      if (!str) return '';
+      const txt = document.createElement("textarea");
+      txt.innerHTML = str;
+      return txt.value;
+    }
+
+    function formatPostContent(raw) {
+      if (!raw) return '';
+      // Decode HTML entities to handle raw > or &gt; from server
+      let decoded = decodeHtml(raw);
+      const lines = decoded.split('\n');
+      let out = [];
+      let inQuote = false;
+      let quoteAuthor = null;
+      let quoteLines = [];
+
+      function flushQuote() {
+        if (quoteLines.length > 0) {
+          const authorHeader = quoteAuthor ? `
+            <div class="flex items-center gap-1.5 text-xs text-amber-300 font-mono font-bold mb-1.5 pb-1 border-b border-slate-700/50">
+              <span class="text-amber-400 text-xs">❝</span>
+              <span>${escapeHtml(quoteAuthor)}</span>
+            </div>
+          ` : '';
+          const bodyHtml = quoteLines.map(l => escapeHtml(l)).join('<br>');
+          out.push(`
+            <div class="bg-slate-800/40 border border-slate-700/60 border-l-4 border-amber-400/90 rounded-r-2xl rounded-l-md p-3.5 my-3 backdrop-blur-sm text-xs text-slate-300 shadow-md">
+              ${authorHeader}
+              <div class="text-slate-300/90 leading-relaxed font-sans pl-1 italic">
+                ${bodyHtml}
+              </div>
+            </div>
+          `);
+          quoteLines = [];
+          quoteAuthor = null;
+        }
+        inQuote = false;
+      }
+
+      for (let line of lines) {
+        const trimmed = line.trim();
+        if (trimmed.startsWith('>') || trimmed.startsWith('&gt;')) {
+          inQuote = true;
+          let clean = trimmed.replace(/^(&gt;|>)\s?/, '').trim();
+          
+          // Check for author header format: **Author:** or **Author**
+          let mAuthor = clean.match(/^\*\*(.*?)\*\*:?$/);
+          if (mAuthor && !quoteAuthor) {
+            quoteAuthor = mAuthor[1];
+          } else {
+            // Check inline author: **Author:** message
+            let mInline = clean.match(/^\*\*(.*?)\*\*:\s*(.*)$/);
+            if (mInline && !quoteAuthor) {
+              quoteAuthor = mInline[1];
+              if (mInline[2]) quoteLines.push(mInline[2]);
+            } else {
+              quoteLines.push(clean);
+            }
+          }
+        } else {
+          if (inQuote) flushQuote();
+          let formattedLine = escapeHtml(line);
+          
+          // Bold **text**
+          formattedLine = formattedLine.replace(/\*\*(.*?)\*\*/g, '<b class="text-white font-bold">$1</b>');
+          
+          // Mention @Nick, or @Nick
+          formattedLine = formattedLine.replace(/(^|\s)@([a-zA-Zа-яА-Я0-9_\-\(\)\*]+)/g, '$1<span class="text-cyan-300 font-bold bg-cyan-500/10 px-1.5 py-0.5 rounded border border-cyan-500/30 text-xs font-mono">@$2</span>');
+          
+          // Auto link URLs
+          formattedLine = formattedLine.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:text-emerald-300 underline font-mono break-all">$1</a>');
+
+          out.push(formattedLine);
+        }
+      }
+      if (inQuote) flushQuote();
+
+      return out.join('<br>');
+    }
+
+    
+    function insertFormat(type) {
+      const input = document.getElementById('forum-reply-input');
+      if (!input) return;
+      const start = input.selectionStart || 0;
+      const end = input.selectionEnd || 0;
+      const selected = input.value.substring(start, end);
+      let replacement = '';
+      if (type === 'bold') replacement = `**${selected || 'текст'}**`;
+      else if (type === 'italic') replacement = `*${selected || 'текст'}*`;
+      else if (type === 'quote') replacement = `> ${selected || 'цитата'}\n`;
+      input.setRangeText(replacement, start, end, 'select');
+      input.focus();
+    }
+
+    function replyToPost(authorName) {
+      const input = document.getElementById('forum-reply-input');
+      if (!input) return;
+      const tag = `@${authorName}, `;
+      if (!input.value.startsWith(tag)) {
+        input.value = tag + input.value;
+      }
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function quotePost(postId, authorName) {
+      const input = document.getElementById('forum-reply-input');
+      if (!input) return;
+
+      // Check if user selected text inside post with mouse
+      let selectedText = window.getSelection ? window.getSelection().toString().trim() : '';
+      let textToQuote = '';
+
+      if (selectedText) {
+        textToQuote = selectedText;
+      } else {
+        const postEl = document.getElementById(`post-content-${postId}`);
+        if (postEl) {
+          const raw = postEl.getAttribute('data-raw');
+          textToQuote = raw ? decodeURIComponent(raw) : postEl.innerText.trim();
+        }
+      }
+
+      if (!textToQuote) textToQuote = '...';
+
+      // Format as clean quote lines
+      const lines = textToQuote.split('\n').filter(l => !l.trim().startsWith('>'));
+      const quoted = lines.map(l => `> ${l}`).join('\n');
+      const quoteBlock = `> **${authorName}:**\n${quoted}\n\n@${authorName}, `;
+
+      input.value = (input.value ? input.value + '\n\n' : '') + quoteBlock;
+      input.focus();
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    async function openTopic(topicId) {
+      if (!currentUser) {
+        renderLockedChamber();
+        return;
+      }
+      currentTopicId = topicId;
+      const area = document.getElementById('forum-content-area');
+      area.innerHTML = '<div class="text-center py-12 text-slate-400 font-mono text-sm"><div class="animate-spin text-2xl mr-2 inline-block">🧪</div> Открытие засекреченного документа...</div>';
+
+      try {
+        const res = await fetch(FORUM_API + '/topics/' + topicId, { headers: getAuthHeaders() });
+        const t = await res.json();
+        if (!t || t.error) {
+          area.innerHTML = '<div class="text-center py-12 text-red-400 font-mono">Тема не найдена или доступ ограничен</div>';
+          return;
+        }
+
+        let html = `
+          <div class="mb-6">
+            <button onclick="selectForumCategory('${t.category_id}')" class="text-xs font-mono text-emerald-400 hover:underline mb-3 inline-flex items-center gap-1">
+              ← Назад в «${t.category_title}»
+            </button>
+            <div class="flex items-center justify-between gap-4 border-b border-slate-800 pb-3">
+              <div>
+                <h4 class="text-xl font-bold text-white font-display">${t.title}</h4>
+                <div class="flex items-center gap-2 mt-1 text-xs text-slate-400 font-mono">
+                  <span>Создатель: <b class="text-slate-300">${t.author_name}</b></span>
+                  ${getRoleBadge(t.author_role, t.author_name)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Posts Thread -->
+          <div class="space-y-4 mb-8">
+        `;
+
+        (t.posts || []).forEach((p, idx) => {
+          const reactions = p.reactions || {};
+          html += `
+            <div class="p-5 rounded-2xl bg-cosmic-900/70 border border-slate-800 text-left">
+              <div class="flex items-center justify-between mb-3 border-b border-slate-800/60 pb-2">
+                <div class="flex items-center gap-2">
+                  <div class="w-7 h-7 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center font-bold text-xs text-emerald-300 font-mono">
+                    ${p.author_name.charAt(0).toUpperCase()}
+                  </div>
+                  <span class="text-xs font-bold text-white font-mono">${p.author_name}</span>
+                  ${getRoleBadge(p.author_role, p.author_name)}
+                  ${p.author_gwars_id ? `<a href="https://www.gwars.io/info.php?id=${p.author_gwars_id}" target="_blank" class="text-[11px] text-emerald-400/80 hover:underline">#${p.author_gwars_id}</a>` : ''}
+                </div>
+                <span class="text-[10px] font-mono text-slate-500">#${idx + 1}</span>
+              </div>
+              <div id="post-content-${p.id}" data-raw="${encodeURIComponent(p.content)}" class="text-slate-200 text-sm leading-relaxed mb-4">${formatPostContent(p.content)}</div>
+
+              <!-- Reactions & Actions Bar -->
+              <div class="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-800/60 flex-wrap">
+                <!-- Reactions -->
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button onclick="forumReact(${p.id}, 'bender')" class="px-2 py-1 rounded-lg bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 text-xs font-mono transition flex items-center gap-1" title="Бендер одобряет">
+                    <span>🤖</span> <span class="text-slate-300 text-[11px]">${reactions.bender || 0}</span>
+                  </button>
+                  <button onclick="forumReact(${p.id}, 'hypno')" class="px-2 py-1 rounded-lg bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 text-xs font-mono transition flex items-center gap-1" title="Слава Гипножабе">
+                    <span>🐸</span> <span class="text-slate-300 text-[11px]">${reactions.hypno || 0}</span>
+                  </button>
+                  <button onclick="forumReact(${p.id}, 'zoidberg')" class="px-2 py-1 rounded-lg bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 text-xs font-mono transition flex items-center gap-1" title="Зойдберг рад гильзам">
+                    <span>🦀</span> <span class="text-slate-300 text-[11px]">${reactions.zoidberg || 0}</span>
+                  </button>
+                  <button onclick="forumReact(${p.id}, 'lightning')" class="px-2 py-1 rounded-lg bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 text-xs font-mono transition flex items-center gap-1" title="Молния инженера">
+                    <span>⚡</span> <span class="text-slate-300 text-[11px]">${reactions.lightning || 0}</span>
+                  </button>
+                  <button onclick="forumReact(${p.id}, 'gold')" class="px-2 py-1 rounded-lg bg-slate-800/50 hover:bg-slate-800 border border-slate-700/60 text-xs font-mono transition flex items-center gap-1" title="100 Гб в фонд">
+                    <span>🪙</span> <span class="text-slate-300 text-[11px]">${reactions.gold || 0}</span>
+                  </button>
+                </div>
+
+                <!-- Action Buttons: Quote & Reply -->
+                <div class="flex items-center gap-1.5">
+                  <button onclick="quotePost(${p.id}, '${p.author_name.replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-amber-500/20 text-slate-300 hover:text-amber-300 border border-slate-700 hover:border-amber-500/40 text-xs font-mono transition flex items-center gap-1.5 shadow-sm" title="Цитировать сообщение (выделите текст для точной цитаты)">
+                    <span class="text-amber-400 font-bold">❝</span> <span>Цитировать</span>
+                  </button>
+                  <button onclick="replyToPost('${p.author_name.replace(/'/g, "\\'")}')" class="px-3 py-1 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 hover:border-emerald-500/50 text-xs font-mono font-semibold transition flex items-center gap-1.5 shadow-sm" title="Ответить автору">
+                    <span>↩️</span> <span>Ответить</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        html += '</div>';
+
+        // Reply Box
+        html += `
+          <div class="p-5 rounded-2xl bg-cosmic-900 border border-emerald-500/40 text-left">
+            <div class="flex items-center justify-between mb-2">
+              <h5 class="text-xs font-bold text-emerald-300 font-mono">Ответить в тему как ${currentUser.nickname}:</h5>
+              <div class="flex items-center gap-1.5 text-[11px] font-mono">
+                <button type="button" onclick="insertFormat('bold')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 font-bold" title="Жирный шрифт">B</button>
+                <button type="button" onclick="insertFormat('italic')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 italic" title="Курсив">I</button>
+                <button type="button" onclick="insertFormat('quote')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700" title="Вставить цитату">❝</button>
+              </div>
+            </div>
+            <textarea id="forum-reply-input" rows="3" placeholder="Введите ваше сообщение в эфир Planet Express..." class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 mb-3"></textarea>
+            <div class="flex justify-end">
+              <button onclick="submitReply(${t.id})" class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-slurm-neon hover:from-emerald-400 hover:to-green-400 text-slate-950 font-bold text-xs rounded-xl font-mono transition shadow-lg shadow-emerald-500/20">
+                Отправить в эфир 🚀
+              </button>
+            </div>
+          </div>
+        `;
+
+        area.innerHTML = html;
+      } catch (e) {
+        area.innerHTML = '<div class="text-center py-12 text-red-400 font-mono">Ошибка загрузки темы</div>';
+      }
+    }
+
+    async function submitReply(topicId) {
+      const input = document.getElementById('forum-reply-input');
+      const content = input ? input.value.trim() : '';
+      if (!content) {
+        alert('Введите текст ответа!');
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/topics/' + topicId + '/posts', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ content })
+        });
+        const data = await res.json();
+        if (data.success) {
+          openTopic(topicId);
+        } else {
+          alert(data.error || 'Ошибка добавления ответа');
+        }
+      } catch (e) {
+        alert('Ошибка соединения при отправке ответа');
+      }
+    }
+
+
+    async function showAllowedPlayersView() {
+      if (!currentUser) {
+        renderLockedChamber();
+        return;
+      }
+      currentCategory = '__roster__';
+      currentTopicId = null;
+      renderCategoriesBar();
+
+      const area = document.getElementById('forum-content-area');
+      area.innerHTML = '<div class="text-center py-12 text-slate-400 font-mono text-sm"><div class="animate-spin text-2xl mr-2 inline-block">👥</div> Загрузка реестра допуска...</div>';
+
+      try {
+        const res = await fetch(FORUM_API + '/allowed-players', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const players = data.players || [];
+        const isLeaderOrCouncil = isTriadAdmin(currentUser);
+
+        let out = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-800 text-left">
+            <div>
+              <h4 class="text-lg font-bold text-white flex items-center gap-2 font-display">
+                <span>👥</span> <span>Реестр допуска бойцов Planet Express (#889)</span>
+              </h4>
+              <p class="text-xs text-slate-400 mt-1">
+                Отображение закрытого форума и доступ к Тайной Комнате предоставлены <b>строго игрокам по этому списку</b>.
+              </p>
+            </div>
+            ${isLeaderOrCouncil ? `
+              <button onclick="toggleAddPlayerForm()" class="px-3.5 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-xs rounded-xl font-mono transition flex items-center gap-1.5 self-start sm:self-auto shadow-lg shadow-cyan-500/20">
+                <span>➕</span> <span>Внести бойца в допуск</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <!-- Add Player Form -->
+          <div id="add-player-form" class="hidden mb-6 p-5 rounded-2xl bg-cosmic-900 border border-cyan-500/40 text-left space-y-4">
+            <div class="flex items-center justify-between">
+              <h5 class="text-sm font-bold text-cyan-300 font-mono">Внесение бойцов в реестр синдиката #889</h5>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Командование: Женька, Сова, ziller</span>
+            </div>
+            <!-- Bulk add input -->
+            <div class="pt-2 pb-1 border-b border-slate-800">
+              <label class="block text-slate-400 text-xs font-mono mb-1">⚡ Быстрое добавление списком (ID персонажей или никнеймы через запятую/строку):</label>
+              <div class="flex gap-2">
+                <input type="text" id="bulk-whitelist-input" placeholder="например: 151820, 514959, 2333585, Fry_889" class="flex-1 bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
+                <button onclick="submitBulkWhitelist()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold font-mono text-xs rounded-xl transition shadow">Добавить пачкой 🚀</button>
+              </div>
+            </div>
+            <h6 class="text-xs font-bold text-slate-300 font-mono pt-1">Или подробная карточка персонажа:</h6>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+              <div>
+                <label class="block text-slate-400 mb-1">Никнейм в игре *:</label>
+                <input type="text" id="new-player-nick" placeholder="например, Fry_889" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">ID персонажа в GWars (число):</label>
+                <input type="text" id="new-player-gid" placeholder="например, 123456" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400">
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Роль допуска:</label>
+                <select id="new-player-role" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400">
+                  <option value="fighter">Боец синдиката (fighter)</option>
+                  <option value="council">Совет Директоров (council)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Telegram (@username):</label>
+                <input type="text" id="new-player-tg" placeholder="@nickname" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-400">
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 text-xs font-mono mb-1">Примечание / Звание:</label>
+              <input type="text" id="new-player-note" placeholder="Снайпер штурмовой группы / Связист" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button onclick="toggleAddPlayerForm()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono text-xs rounded-xl transition">Отмена</button>
+              <button onclick="submitAddPlayer()" class="px-5 py-2 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold font-mono text-xs rounded-xl transition shadow">Сохранить допуск 🚀</button>
+            </div>
+          </div>
+
+          <!-- Players Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left">
+        `;
+
+        players.forEach(p => {
+          let roleIcon = '⚔️';
+          let roleBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">🚀 Боец #889</span>';
+          if (p.nickname && p.nickname.toLowerCase() === 'ziller') {
+            roleIcon = '🎡';
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-purple-500/20 text-purple-300 border border-purple-400/40 shadow-sm">🎡 Охранник Луна Парка</span>';
+          } else if (p.role === 'leader') {
+            roleIcon = '👑';
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-400/30">👑 Верховный Лидер</span>';
+          } else if (p.role === 'council') {
+            roleIcon = '🎖️';
+            roleBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">🎖️ Совет Директоров</span>';
+          }
+
+          out += `
+            <div class="glass-card p-4 rounded-2xl border border-slate-800/80 hover:border-cyan-500/30 transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-xl">${roleIcon}</span>
+                    <span class="font-bold text-white font-mono text-sm">${p.nickname}</span>
+                  </div>
+                  ${roleBadge}
+                </div>
+                <div class="text-xs font-mono text-slate-400 space-y-1 mb-2">
+                  ${p.gwars_id ? `<div>🎮 GWars: <a href="https://www.gwars.io/info.php?id=${p.gwars_id}" target="_blank" class="text-emerald-400 hover:underline">#${p.gwars_id}</a></div>` : '<div>🎮 GWars: <i>Служебный аккаунт</i></div>'}
+                  ${p.telegram_username ? `<div>✈️ Telegram: <span class="text-cyan-300">@${p.telegram_username}</span></div>` : ''}
+                  ${p.note ? `<div class="text-slate-300 italic">«${p.note}»</div>` : ''}
+                </div>
+              </div>
+              <div class="pt-2 border-t border-slate-800/60 flex items-center justify-between text-[11px] font-mono">
+                <span class="text-emerald-400 flex items-center gap-1">● Допуск активен</span>
+                ${isTriadAdmin(currentUser) && p.role !== 'leader' ? `
+                  <button onclick="togglePlayerStatus(${p.id}, ${p.is_active ? 'false' : 'true'})" class="text-[10px] font-mono hover:underline ${p.is_active ? 'text-red-400' : 'text-emerald-400'}">
+                    ${p.is_active ? 'Отозвать' : 'Восстановить'}
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        });
+
+        out += '</div>';
+        area.innerHTML = out;
+      } catch (e) {
+        area.innerHTML = '<div class="text-center py-12 text-red-400 font-mono">Ошибка загрузки реестра допуска</div>';
+      }
+    }
+
+    function toggleAddPlayerForm() {
+      const f = document.getElementById('add-player-form');
+      if (f) f.classList.toggle('hidden');
+    }
+
+    
+    async function submitBulkWhitelist() {
+      const text = document.getElementById('bulk-whitelist-input').value.trim();
+      if (!text) {
+        alert('Введите ID персонажей или никнеймы списком!');
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/admin/allowed-players', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ text })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert(`Успешно добавлено бойцов в допуск: ${data.added || 1}`);
+          showAllowedPlayersView();
+        } else {
+          alert(data.error || 'Ошибка добавления списка');
+        }
+      } catch (e) {
+        alert('Ошибка соединения при отправке списка');
+      }
+    }
+
+    async function submitAddPlayer() {
+      const nick = document.getElementById('new-player-nick').value.trim();
+      const gid = document.getElementById('new-player-gid').value.trim();
+      const role = document.getElementById('new-player-role').value;
+      const tg = document.getElementById('new-player-tg').value.trim();
+      const note = document.getElementById('new-player-note').value.trim();
+
+      if (!nick) {
+        alert('Укажите никнейм персонажа!');
+        return;
+      }
+
+      try {
+        const res = await fetch(FORUM_API + '/admin/allowed-players', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({
+            nickname: nick,
+            gwars_id: gid || null,
+            role: role,
+            telegram_username: tg || null,
+            note: note || null
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAllowedPlayersView();
+        } else {
+          alert(data.error || 'Ошибка добавления бойца');
+        }
+      } catch (e) {
+        alert('Ошибка соединения при добавлении бойца');
+      }
+    }
+
+    async function togglePlayerStatus(id, active) {
+      if (!confirm('Вы уверены, что хотите изменить статус допуска этого бойца?')) return;
+      try {
+        const res = await fetch(FORUM_API + '/admin/allowed-players/toggle', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ id, active })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showAllowedPlayersView();
+        } else {
+          alert(data.error || 'Ошибка обновления статуса');
+        }
+      } catch (e) {
+        alert('Ошибка соединения');
+      }
+    }
+
+    async function forumReact(postId, reaction) {
+      if (!currentUser) {
+        openSecretRoomModal();
+        return;
+      }
+      try {
+        await fetch(FORUM_API + '/posts/' + postId + '/react', {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ reaction })
+        });
+        if (currentTopicId) {
+          openTopic(currentTopicId);
+        }
+      } catch (e) {
+        console.error('Failed to react', e);
+      }
+    }
+
+    // Auto-check session on page load
+    async function initForumSession() {
+      const token = localStorage.getItem('pe_forum_token');
+      if (token) {
+        try {
+          const res = await fetch(FORUM_API + '/auth/me', { headers: getAuthHeaders() });
+          const data = await res.json();
+          if (data.authenticated && data.user) {
+            currentUser = data.user;
+          } else {
+            localStorage.removeItem('pe_forum_token');
+            currentUser = null;
+          }
+        } catch (e) {
+          currentUser = null;
+        }
+      }
+      updateForumUserUI();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initForumSession();
+    });
+
+  </script>
+</body>
+</html>

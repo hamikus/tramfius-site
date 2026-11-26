@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Энциклопедия XXXI века :: Лор Футурамы | Planet Express #889</title>
+  <meta name="description" content="Полная интерактивная энциклопедия вселенной Футурамы: персонажи, планеты, технологии Фарнсворта, корпорации, хронология, теорема Футурамы и шифратор Alienese 2.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tramfius.ru/encyclopedia.html">
+  <meta property="og:title" content="Энциклопедия XXXI века :: Лор Футурамы | Planet Express #889">
+  <meta property="og:description" content="База знаний Planet Express: 25+ статей, поиск, шифратор Alienese 2 и тест на допуск в экипаж.">
+  <meta property="og:image" content="https://tramfius.ru/planet_express_preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📚</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        screens: {
+          xs: '420px',
+          sm: '640px',
+          md: '768px',
+          lg: '1024px',
+          xl: '1280px',
+          '2xl': '1536px'
+        },
+        extend: {
+          colors: {
+            slurm: {
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              DEFAULT: '#10b981',
+              neon: '#00ff66'
+            },
+            express: {
+              red: '#ef4444',
+              darkred: '#991b1b',
+              neon: '#ff2a2a'
+            },
+            cosmic: {
+              900: '#070913',
+              800: '#0f1326',
+              700: '#1a203c'
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #070913;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+    .glass-card {
+      background: rgba(15, 19, 38, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .glass-card:hover {
+      border-color: rgba(0, 255, 102, 0.38);
+      box-shadow: 0 12px 40px rgba(0, 255, 102, 0.12);
+    }
+    .neon-glow-slurm {
+      text-shadow: 0 0 12px rgba(0, 255, 102, 0.75), 0 0 28px rgba(16, 185, 129, 0.4);
+    }
+    .neon-glow-red {
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.75), 0 0 28px rgba(220, 38, 38, 0.4);
+    }
+    #starfield {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 255, 102, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-slurm-neon selection:text-cosmic-900">
+  <canvas id="starfield"></canvas>
+
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-cosmic-900/85 backdrop-blur-xl">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <a href="/" class="flex items-center space-x-3 group flex-shrink-0">
+          <div class="w-11 h-10 rounded-xl bg-gradient-to-br from-slurm-neon/20 to-emerald-900/40 border border-slurm-neon/40 flex items-center justify-center group-hover:scale-105 transition p-1">
+            <img src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-full h-full object-contain rounded" />
+          </div>
+          <div>
+            <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">PLANET EXPRESS</span>
+            <p class="text-[10px] sm:text-xs font-mono text-slurm-neon tracking-wide">АРХИВ XXXI ВЕКА • #889</p>
+          </div>
+        </a>
+
+        <nav class="hidden lg:flex items-center space-x-6 text-xs lg:text-sm font-medium text-slate-300">
+          <a href="/" class="hover:text-white transition">Главная</a>
+          <a href="/#lore" class="hover:text-slurm-neon transition">Манифест</a>
+          <a href="/#council" class="hover:text-slurm-neon transition">Совет Директоров</a>
+          <a href="/#booth" class="hover:text-slurm-neon transition">Будка Судьбы</a>
+          <span class="px-3 py-1 rounded-lg bg-slurm-neon/15 border border-slurm-neon/40 text-slurm-neon font-mono font-bold">📚 Энциклопедия</span>
+        </nav>
+
+        <div class="flex items-center space-x-2 flex-shrink-0">
+          <button onclick="toggleHypno(true)" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition">
+            <span>🐸</span>
+            <span>ГИПНОЖАБА</span>
+          </button>
+          <button onclick="openRandomArticle()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-slurm-neon/15 hover:bg-slurm-neon/25 border border-slurm-neon/40 text-slurm-neon text-xs font-mono font-bold transition">
+            <span>🎲</span>
+            <span class="hidden sm:inline">Случайный факт</span>
+          </button>
+          <a href="/" class="hidden sm:inline-block px-3 py-1.5 sm:py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+            ← На главную
+          </a>
+          <button id="enc-mobile-toggle" onclick="toggleEncMobileMenu()" class="lg:hidden p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition" aria-label="Меню">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Mobile Nav Drawer -->
+      <div id="enc-mobile-drawer" class="hidden lg:hidden border-t border-slate-800 bg-cosmic-900/95 px-4 py-3 space-y-1.5 text-sm">
+        <a href="/" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">🏠 Главная</a>
+        <a href="/#lore" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">📜 Манифест</a>
+        <a href="/#council" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">👑 Совет Директоров</a>
+        <a href="/#booth" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">☎️ Будка Судьбы</a>
+        <button onclick="toggleHypno(true); toggleEncMobileMenu(false);" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 font-mono text-xs font-bold">🐸 ГИПНОЖАБА</button>
+      </div>
+    </header>
+
+    <!-- Hero & Search -->
+    <section class="pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slurm-neon/10 border border-slurm-neon/30 text-slurm-neon text-xs font-mono mb-4">
+          <span>🛸</span>
+          <span>ОФИЦИАЛЬНАЯ БАЗА ЗНАНИЙ ВСЕЛЕННОЙ FUTURAMA</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white font-display tracking-tight mb-4">
+          Энциклопедия <span class="text-slurm-neon neon-glow-slurm">XXXI века</span>
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-8">
+          Полный каноничный справочник по миру «Футурамы»: от биографии экипажа Planet Express и устройства двигателя тёмной материи до хронологии гибели цивилизации и математической теоремы Кенджи Килера.
+        </p>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-xl mx-auto mb-8">
+          <div class="glass-card rounded-xl p-3 sm:p-4">
+            <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-slurm-neon font-mono">0</div>
+            <div class="text-[11px] sm:text-xs text-slate-400 font-mono uppercase">Статей в базе</div>
+          </div>
+          <div class="glass-card rounded-xl p-3 sm:p-4">
+            <div class="text-2xl sm:text-3xl font-extrabold text-sky-400 font-mono">6</div>
+            <div class="text-[11px] sm:text-xs text-slate-400 font-mono uppercase">Разделов лора</div>
+          </div>
+          <div class="glass-card rounded-xl p-3 sm:p-4">
+            <div class="text-2xl sm:text-3xl font-extrabold text-express-red font-mono">3000+</div>
+            <div class="text-[11px] sm:text-xs text-slate-400 font-mono uppercase">Лет истории</div>
+          </div>
+        </div>
+
+        <!-- Search Box -->
+        <div class="relative max-w-2xl mx-auto">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          </div>
+          <input id="lore-search" type="text" placeholder="Поиск по лору: Фрай, Бендер, тёмная материя, Сну-Сну, Омикрон, Slurm..." class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-cosmic-800/90 border border-slate-700 focus:border-slurm-neon focus:ring-2 focus:ring-slurm-neon/20 text-white placeholder-slate-400 text-sm sm:text-base outline-none transition shadow-xl" />
+          <button id="clear-search" onclick="clearSearch()" class="hidden absolute inset-y-1.5 right-1.5 px-3 rounded-xl bg-slate-700/80 hover:bg-slate-600 text-xs font-mono text-slate-200 transition">Сбросить</button>
+        </div>
+
+        <!-- Quick Search Pills -->
+        <div class="flex flex-wrap justify-center gap-2 mt-4 text-xs">
+          <span class="text-slate-500 font-mono py-1">Часто ищут:</span>
+          <button onclick="quickSearch('тёмная материя')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">Тёмная материя</button>
+          <button onclick="quickSearch('Сну-Сну')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">Сну-Сну</button>
+          <button onclick="quickSearch('Гипножаба')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">Гипножаба</button>
+          <button onclick="quickSearch('MomCorp')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">MomCorp</button>
+          <button onclick="quickSearch('Теорема')" class="px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition">Теорема Футурамы</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filters -->
+    <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full mb-8">
+      <div id="category-tabs" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+    </section>
+
+    <!-- Articles Grid -->
+    <main class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full flex-1 pb-16">
+      <div id="results-meta" class="flex items-center justify-between text-xs font-mono text-slate-400 mb-4 px-1">
+        <span id="results-count">Загрузка базы данных...</span>
+        <span class="hidden sm:inline">Нажмите на любую карточку для открытия полного досье</span>
+      </div>
+
+      <div id="lore-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <div id="empty-state" class="hidden text-center py-16 glass-card rounded-2xl">
+        <div class="text-5xl mb-3">🦞</div>
+        <h3 class="text-xl font-bold text-white font-display mb-2">Ничего не найдено даже Зойдбергом</h3>
+        <p class="text-sm text-slate-400 mb-5">Попробуйте изменить запрос или сбросить фильтр категорий.</p>
+        <button onclick="resetAllFilters()" class="px-4 py-2 rounded-xl bg-slurm-neon/20 border border-slurm-neon/40 text-slurm-neon text-xs font-mono font-bold hover:bg-slurm-neon/30 transition">Показать все статьи</button>
+      </div>
+    </main>
+
+    <!-- Interactive Tools: Alienese & Bureaucracy Rank -->
+    <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-20">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-slate-700/60">
+        <div class="flex flex-col lg:flex-row gap-8 items-start">
+          <div class="flex-1 w-full">
+            <div class="text-xs font-mono uppercase tracking-widest text-slurm-neon mb-1">ИНТЕРАКТИВНЫЙ ТЕРМИНАЛ</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-display mb-3">Конвертер шифра Alienese 2 &amp; Бинарный код</h2>
+            <p class="text-sm text-slate-300 mb-4">
+              Введите любую латинскую фразу (например, <code class="text-slurm-neon font-mono">PLANET EXPRESS</code> или <code class="text-slurm-neon font-mono">DRINK SLURM</code>), чтобы получить её сдвиговый шифр по алгоритму Alienese 2 (суммирование позиций по mod 26) и 6-битный код сферы времени.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-3 mb-4">
+              <input id="alien-input" type="text" value="PLANET EXPRESS" maxlength="40" class="flex-1 px-4 py-2.5 rounded-xl bg-cosmic-900 border border-slate-700 focus:border-slurm-neon text-white font-mono text-sm outline-none" placeholder="Введите текст латиницей..." />
+              <button onclick="encodeAlienese()" class="px-5 py-2.5 rounded-xl bg-slurm-neon text-cosmic-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-400 transition">Зашифровать</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+              <div class="p-3.5 rounded-xl bg-cosmic-900/90 border border-slate-800">
+                <div class="text-slate-400 mb-1">Alienese 2 (сдвиг mod 26):</div>
+                <div id="alien2-out" class="text-slurm-neon font-bold break-all">P A N M R H  D M J E S Q S M</div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-cosmic-900/90 border border-slate-800">
+                <div class="text-slate-400 mb-1">Бинарный поток времени (фрагмент):</div>
+                <div id="binary-out" class="text-sky-400 font-bold break-all">001100 010010 011110 ...</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="w-full lg:w-96 p-5 rounded-2xl bg-cosmic-900/70 border border-slate-800">
+            <div class="text-xs font-mono text-amber-400 uppercase tracking-wider mb-2">ЦЕНТРАЛЬНАЯ БЮРОКРАТИЯ</div>
+            <h3 class="text-lg font-bold text-white font-display mb-2">Узнай свой ранг бюрократа</h3>
+            <p class="text-xs text-slate-400 mb-4">Нажми на печать Гермеса Конрада, чтобы пройти внеочередную переаттестацию XXXI века.</p>
+            <button onclick="rollBureaucracyRank()" class="w-full py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 font-mono font-bold text-xs transition mb-3">
+              📋 ПРОШТАМПОВАТЬ БЛАНК #34-B
+            </button>
+            <div id="rank-result" class="text-xs font-mono text-slate-300 p-3 rounded-xl bg-slate-900/80 border border-slate-800 min-h-[56px] flex items-center">
+              Ожидание подачи заявления в трёх экземплярах...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- Quiz Section: Crew Admission Test -->
+    <section class="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full pb-16">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-express-red/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-widest text-express-red mb-1">КАДРОВАЯ КОМИССИЯ #889</div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-display">Тест: Допуск в экипаж Planet Express</h2>
+            <p class="text-sm text-slate-300 mt-1">Проверь, достоин ли ты доставлять грузы на Омикрон Персей 8 или тебя съест Зубастик.</p>
+          </div>
+          <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider transition flex-shrink-0">
+            🚀 Начать / Пересдать тест
+          </button>
+        </div>
+        <div id="quiz-box" class="p-5 rounded-2xl bg-cosmic-900/80 border border-slate-800 text-sm text-slate-300">
+          Нажмите «Начать тест», чтобы ответить на 6 каноничных вопросов по вселенной XXXI века.
+        </div>
+      </div>
+    </section>
+
+    <!-- Hypnotoad Overlay -->
+    <div id="hypno-overlay" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-black/95 text-center p-6" onclick="toggleHypno(false)">
+      <div class="text-7xl sm:text-9xl mb-6 animate-pulse">🐸</div>
+      <h2 class="text-3xl sm:text-5xl font-extrabold text-slurm-neon neon-glow-slurm font-display uppercase tracking-widest mb-3">СЛАВА ГИПНОЖАБЕ!</h2>
+      <p class="text-slate-300 font-mono text-sm max-w-md mb-6">Все статьи энциклопедии одобрены Гипножабой. Нажмите в любом месте, чтобы вернуться в реальность.</p>
+      <span class="px-4 py-2 rounded-xl border border-slurm-neon/40 text-slurm-neon font-mono text-xs">[ ВЫЙТИ ИЗ ТРАНСА ]</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 bg-cosmic-900/90 py-8 px-4 text-center text-xs text-slate-500 font-mono">
+      <p>Planet Express #889 • Энциклопедия XXXI века • «Наш экипаж заменим, ваши посылки — нет!»</p>
+      <p class="mt-2"><a href="/" class="text-slurm-neon hover:underline">Вернуться на главную tramfius.ru</a></p>
+    </footer>
+  </div>
+
+  <!-- Article Detail Modal -->
+  <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md" onclick="if(event.target===this) closeModal()">
+    <div class="glass-card w-full max-w-3xl max-h-[90vh] rounded-3xl border border-slate-700 flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-6 py-5 border-b border-slate-800 flex items-start justify-between gap-4 bg-cosmic-800/80">
+        <div class="flex items-start gap-4">
+          <div id="modal-icon" class="w-14 h-14 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-3xl flex-shrink-0">🚀</div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1">
+              <span id="modal-badge" class="px-2.5 py-0.5 rounded-md bg-slurm-neon/15 border border-slurm-neon/30 text-slurm-neon text-[10px] font-mono font-bold">КАТЕГОРИЯ</span>
+              <span id="modal-category-label" class="text-xs font-mono text-slate-400"></span>
+            </div>
+            <h2 id="modal-title" class="text-xl sm:text-2xl font-extrabold text-white font-display leading-tight"></h2>
+            <p id="modal-subtitle" class="text-xs sm:text-sm text-slate-400 mt-1"></p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition flex-shrink-0" aria-label="Закрыть">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto custom-scroll space-y-6">
+        <!-- Quote -->
+        <blockquote id="modal-quote" class="p-4 rounded-2xl bg-slurm-neon/5 border-l-4 border-slurm-neon text-sm sm:text-base italic text-emerald-200 font-medium"></blockquote>
+
+        <!-- Specs Table -->
+        <div id="modal-specs" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Main Lore Paragraphs -->
+        <div id="modal-content" class="space-y-3 text-sm sm:text-base text-slate-200 leading-relaxed"></div>
+
+        <!-- Facts -->
+        <div class="p-4 rounded-2xl bg-cosmic-900/80 border border-slate-800">
+          <div class="text-xs font-mono uppercase tracking-wider text-amber-400 mb-2.5">📌 Каноничные факты и детали</div>
+          <ul id="modal-facts" class="space-y-2 text-xs sm:text-sm text-slate-300 list-disc list-inside"></ul>
+        </div>
+
+        <!-- Related Articles -->
+        <div id="modal-related-wrap" class="pt-2 border-t border-slate-800">
+          <div class="text-xs font-mono uppercase tracking-wider text-slate-400 mb-2.5">🔗 Связанные статьи энциклопедии</div>
+          <div id="modal-related" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-3.5 border-t border-slate-800 bg-cosmic-800/60 flex items-center justify-between gap-3">
+        <button id="copy-link-btn" onclick="copyArticleLink()" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-300 transition">
+          🔗 Скопировать ссылку на статью
+        </button>
+        <button onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-slurm-neon text-cosmic-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-400 transition">
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="lore_data.js"></script>
+  <script>
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let currentArticleId = null;
+
+    const categoryMap = {};
+    (window.LORE_CATEGORIES || []).forEach(c => { categoryMap[c.id] = c; });
+
+    function initPage() {
+      document.getElementById('stat-total').textContent = window.FUTURAMA_LORE.length;
+      renderCategoryTabs();
+      renderCards();
+      encodeAlienese();
+      checkUrlHash();
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = '';
+      window.LORE_CATEGORIES.forEach(cat => {
+        const count = cat.id === 'all'
+          ? window.FUTURAMA_LORE.length
+          : window.FUTURAMA_LORE.filter(item => item.category === cat.id).length;
+
+        const isActive = activeCategory === cat.id;
+        const btn = document.createElement('button');
+        btn.className = `px-3.5 py-2 rounded-xl text-xs font-mono font-bold border transition flex items-center gap-2 ${
+          isActive
+            ? 'bg-slurm-neon/20 border-slurm-neon text-slurm-neon shadow-lg shadow-slurm-neon/10'
+            : 'bg-cosmic-800/80 border-slate-700/80 text-slate-300 hover:border-slate-500 hover:text-white'
+        }`;
+        btn.innerHTML = `<span>${cat.icon}</span><span>${cat.name}</span><span class="px-1.5 py-0.5 rounded bg-black/30 text-[10px]">${count}</span>`;
+        btn.onclick = () => {
+          activeCategory = cat.id;
+          renderCategoryTabs();
+          renderCards();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function getFilteredArticles() {
+      const q = searchQuery.trim().toLowerCase();
+      return window.FUTURAMA_LORE.filter(item => {
+        const catOk = activeCategory === 'all' || item.category === activeCategory;
+        if (!catOk) return false;
+        if (!q) return true;
+        const haystack = [
+          item.title,
+          item.subtitle,
+          item.summary,
+          item.quote,
+          item.badge,
+          ...(item.tags || []),
+          ...(item.content || []),
+          ...(item.facts || [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(q);
+      });
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('lore-grid');
+      const empty = document.getElementById('empty-state');
+      const countEl = document.getElementById('results-count');
+      const items = getFilteredArticles();
+
+      countEl.textContent = `Показано статей: ${items.length} из ${window.FUTURAMA_LORE.length}`;
+      grid.innerHTML = '';
+
+      if (items.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      items.forEach(item => {
+        const cat = categoryMap[item.category] || { name: item.category, icon: '📄' };
+        const card = document.createElement('article');
+        card.className = 'glass-card rounded-2xl p-6 flex flex-col justify-between cursor-pointer group';
+        card.onclick = () => openArticle(item.id);
+
+        const tagsHtml = (item.tags || []).slice(0, 4).map(t =>
+          `<span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-700/70 text-[11px] font-mono text-slate-300">#${t}</span>`
+        ).join('');
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-12 h-12 rounded-xl bg-slate-800/80 border border-slate-700/80 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                ${item.icon}
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-[10px] font-mono text-slurm-neon uppercase tracking-wider">
+                ${item.badge}
+              </span>
+            </div>
+            <div class="text-[11px] font-mono text-slate-400 mb-1">${cat.icon} ${cat.name}</div>
+            <h3 class="text-lg sm:text-xl font-bold text-white font-display group-hover:text-slurm-neon transition mb-1.5 leading-snug">
+              ${item.title}
+            </h3>
+            <p class="text-xs text-slate-400 mb-3 line-clamp-1">${item.subtitle}</p>
+            <p class="text-sm text-slate-300 leading-relaxed mb-4">${item.summary}</p>
+          </div>
+          <div>
+            <div class="flex flex-wrap gap-1.5 mb-4">${tagsHtml}</div>
+            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slurm-neon">
+              <span>Открыть досье</span>
+              <span class="group-hover:translate-x-1 transition">→</span>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openArticle(id) {
+      const item = window.FUTURAMA_LORE.find(x => x.id === id);
+      if (!item) return;
+      currentArticleId = id;
+      const cat = categoryMap[item.category] || { name: '', icon: '' };
+
+      document.getElementById('modal-icon').textContent = item.icon;
+      document.getElementById('modal-badge').textContent = item.badge;
+      document.getElementById('modal-category-label').textContent = `${cat.icon} ${cat.name}`;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-subtitle').textContent = item.subtitle;
+      document.getElementById('modal-quote').textContent = item.quote;
+
+      const specsEl = document.getElementById('modal-specs');
+      specsEl.innerHTML = (item.specs || []).map(s => `
+        <div class="p-3 rounded-xl bg-cosmic-900/80 border border-slate-800">
+          <div class="text-[11px] font-mono text-slate-400 uppercase">${s.label}</div>
+          <div class="text-xs sm:text-sm font-semibold text-white mt-0.5">${s.value}</div>
+        </div>
+      `).join('');
+
+      const contentEl = document.getElementById('modal-content');
+      contentEl.innerHTML = (item.content || []).map(p => `<p>${p}</p>`).join('');
+
+      const factsEl = document.getElementById('modal-facts');
+      factsEl.innerHTML = (item.facts || []).map(f => `<li>${f}</li>`).join('');
+
+      const relWrap = document.getElementById('modal-related-wrap');
+      const relEl = document.getElementById('modal-related');
+      const relatedItems = (item.relatedIds || [])
+        .map(rid => window.FUTURAMA_LORE.find(x => x.id === rid))
+        .filter(Boolean);
+
+      if (relatedItems.length > 0) {
+        relWrap.classList.remove('hidden');
+        relEl.innerHTML = '';
+        relatedItems.forEach(rel => {
+          const btn = document.createElement('button');
+          btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slurm-neon/20 border border-slate-700 hover:border-slurm-neon/50 text-xs font-mono text-slate-200 hover:text-slurm-neon transition flex items-center gap-1.5';
+          btn.innerHTML = `<span>${rel.icon}</span><span>${rel.title}</span>`;
+          btn.onclick = () => openArticle(rel.id);
+          relEl.appendChild(btn);
+        });
+      } else {
+        relWrap.classList.add('hidden');
+      }
+
+      const modal = document.getElementById('article-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      history.replaceState(null, '', '#article=' + id);
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('article-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+      currentArticleId = null;
+      if (location.hash.startsWith('#article=')) {
+        history.replaceState(null, '', location.pathname);
+      }
+    }
+
+    function copyArticleLink() {
+      if (!currentArticleId) return;
+      const url = location.origin + location.pathname + '#article=' + currentArticleId;
+      navigator.clipboard.writeText(url).then(() => {
+        const btn = document.getElementById('copy-link-btn');
+        btn.textContent = '✅ Ссылка скопирована!';
+        setTimeout(() => { btn.textContent = '🔗 Скопировать ссылку на статью'; }, 2000);
+      });
+    }
+
+    function openRandomArticle() {
+      const idx = Math.floor(Math.random() * window.FUTURAMA_LORE.length);
+      openArticle(window.FUTURAMA_LORE[idx].id);
+    }
+
+    function quickSearch(term) {
+      const input = document.getElementById('lore-search');
+      input.value = term;
+      searchQuery = term;
+      document.getElementById('clear-search').classList.remove('hidden');
+      activeCategory = 'all';
+      renderCategoryTabs();
+      renderCards();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('lore-search');
+      input.value = '';
+      searchQuery = '';
+      document.getElementById('clear-search').classList.add('hidden');
+      renderCards();
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'all';
+      clearSearch();
+      renderCategoryTabs();
+      renderCards();
+    }
+
+    document.getElementById('lore-search').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      const clearBtn = document.getElementById('clear-search');
+      if (searchQuery.trim()) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      renderCards();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    function checkUrlHash() {
+      if (location.hash.startsWith('#article=')) {
+        const id = location.hash.replace('#article=', '');
+        openArticle(id);
+      }
+    }
+
+    // Alienese 2 & Binary Encoder
+    function encodeAlienese() {
+      const raw = (document.getElementById('alien-input').value || '').toUpperCase();
+      let sum = 0;
+      let alien2 = [];
+      let bin = [];
+      for (let ch of raw) {
+        if (ch >= 'A' && ch <= 'Z') {
+          const val = ch.charCodeAt(0) - 65;
+          sum = (sum + val) % 26;
+          alien2.push(String.fromCharCode(65 + sum));
+          bin.push(val.toString(2).padStart(6, '0'));
+        } else if (ch === ' ') {
+          alien2.push(' ');
+        }
+      }
+      document.getElementById('alien2-out').textContent = alien2.join(' ') || '—';
+      document.getElementById('binary-out').textContent = bin.slice(0, 6).join(' ') + (bin.length > 6 ? ' ...' : '') || '—';
+    }
+
+    function rollBureaucracyRank() {
+      const ranks = [
+        'Ранг 38: Стажёр по скрепкам. Заявление на дыхание не одобрено.',
+        'Ранг 34: Мастер-бюрократ! Как Гермес Конрад. Технически вы правы!',
+        'Ранг 19: Старший инспектор пневмотруб. Вам положен дополнительный манвич.',
+        'Ранг 11: Хранитель синих и розовых бланков Центральной Бюрократии.',
+        'Ранг 2: Заместитель Номер Один-Ноль. Ваша папка сияет чистотой!',
+        'ОШИБКА #404: Вы забыли поставить печать на обратной стороне. Понижены до курьера!'
+      ];
+      const pick = ranks[Math.floor(Math.random() * ranks.length)];
+      document.getElementById('rank-result').textContent = pick;
+    }
+
+    // Lightweight Starfield
+    (function initStars() {
+      const canvas = document.getElementById('starfield');
+      const ctx = canvas.getContext('2d');
+      let w, h, stars = [];
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        stars = Array.from({ length: 110 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.4 + 0.3,
+          a: Math.random() * 0.7 + 0.2,
+          s: Math.random() * 0.25 + 0.05
+        }));
+      }
+      function draw() {
+        ctx.clearRect(0, 0, w, h);
+        for (const st of stars) {
+          ctx.fillStyle = `rgba(226, 232, 240, ${st.a})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+          st.y += st.s;
+          if (st.y > h) { st.y = 0; st.x = Math.random() * w; }
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+
+    // Hypnotoad & Quiz
+    function toggleHypno(show) {
+      const el = document.getElementById('hypno-overlay');
+      if (show) {
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(110, ctx.currentTime);
+          g.gain.setValueAtTime(0.08, ctx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.6);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(); osc.stop(ctx.currentTime + 0.6);
+        } catch(e) {}
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    const QUIZ_QUESTIONS = [
+      { q: 'Почему Фрай невосприимчив к контролю Мозговых Слизней?', opts: ['Носит шапочку из фольги', 'У него нет дельта-волн (он собственный дедушка)', 'Он пьёт слишком много Slurm'], a: 1 },
+      { q: 'Как на самом деле работает двигатель тёмной материи корабля Planet Express?', opts: ['Сжигает антивещество в турбинах', 'Двигает всю Вселенную вокруг неподвижного корабля', 'Использует гиперпространственные паруса'], a: 1 },
+      { q: 'Кем на самом деле был Инспектор №5, одобривший бракованного Бендера?', opts: ['Гермес Конрад', 'Профессор Фарнсворт', 'Скрэффи'], a: 0 },
+      { q: 'Сколько стоила Будка Судьбы «Stop-and-Drop» для Фрая и Бендера?', opts: ['1 доллар', '25 центов', '100 Гб'], a: 1 },
+      { q: 'Сколько новых людей нужно по Теореме Футурамы, чтобы вернуть все разумы в свои тела?', opts: ['Ровно 2 человека', 'Половина экипажа', 'Бесконечно много'], a: 0 },
+      { q: 'Какая единственная уважительная причина неявки на бой закреплена в лоре Амазонии и #889?', opts: ['Отпуск на Марсе', 'Священный Сну-Сну', 'Похмелье от Löbrau'], a: 1 }
+    ];
+    let quizIdx = 0, quizScore = 0;
+
+    function startQuiz() {
+      quizIdx = 0;
+      quizScore = 0;
+      renderQuizStep();
+    }
+
+    function renderQuizStep() {
+      const box = document.getElementById('quiz-box');
+      if (quizIdx >= QUIZ_QUESTIONS.length) {
+        let rank = 'Зойдберг из мусорного бака (0–2)';
+        if (quizScore >= 5) rank = '👑 Верховный Бюрократ 34-го ранга и Капитан Экспресса!';
+        else if (quizScore >= 3) rank = '🚀 Годен в основной экипаж Planet Express #889!';
+        box.innerHTML = `<div class="text-center py-4">
+          <div class="text-3xl font-extrabold text-slurm-neon font-mono mb-2">Результат: ${quizScore} / ${QUIZ_QUESTIONS.length}</div>
+          <div class="text-lg font-bold text-white mb-4">${rank}</div>
+          <button onclick="startQuiz()" class="px-4 py-2 rounded-xl bg-slurm-neon/20 border border-slurm-neon/40 text-slurm-neon text-xs font-mono font-bold">Пройти ещё раз</button>
+        </div>`;
+        return;
+      }
+      const cur = QUIZ_QUESTIONS[quizIdx];
+      box.innerHTML = `
+        <div class="text-xs font-mono text-slurm-neon mb-2">Вопрос ${quizIdx + 1} из ${QUIZ_QUESTIONS.length}</div>
+        <div class="text-base font-bold text-white mb-4">${cur.q}</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          ${cur.opts.map((o, i) => `<button onclick="answerQuiz(${i})" class="p-3 rounded-xl bg-slate-800/90 hover:bg-slurm-neon/20 border border-slate-700 hover:border-slurm-neon text-left text-xs sm:text-sm text-slate-200 transition">${o}</button>`).join('')}
+        </div>
+      `;
+    }
+
+    function answerQuiz(choice) {
+      if (choice === QUIZ_QUESTIONS[quizIdx].a) quizScore++;
+      quizIdx++;
+      renderQuizStep();
+    }
+
+    initPage();
+  </script>
+</body>
+</html>
