@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+
+<meta http-equiv="Keywords" name="Keywords" content="игра, онлайн-игра, онлайн, on, line">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>НОВОГОДНИЙ ЭКСПРЕСС ::  GWars.io</title>
+<style>
+html { height: 100%; overflow-y: scroll; }
+body { height: 100%; }
+
+.gw-container {min-height: 100%;width: 100%px;}
+* html .gw-container {height: 100%;}
+.wbmap {  border-collapse: collapse; border: 1px #336633 dashed; }
+
+.topill {background:url(https://images.gwars.io/img/v2/top-snaiper.gif) right 0 no-repeat;}
+</style>
+<link href="https://images.gwars.io/i/iconfont/material-icons.css" rel="stylesheet">
+
+<!--- link href="https://fonts.w.tools/icon?family=Material+Icons" rel="stylesheet" --->
+<!--- link href="https://images.gwars.io/i/material_icons.css" rel="stylesheet" --->
+<!--- link rel="stylesheet" href="https://images.gwars.io/img/fonts/font.css?166270" type="text/css" --->
+<link rel="stylesheet" href="https://images.gwars.io/i/gw.css?166274" type="text/css">
+<link rel="apple-touch-icon" sizes="72x72" href="https://images.gwars.io/img/apple72.png">
+<link rel="apple-touch-icon" sizes="114x114" href="https://images.gwars.io/img/apple114.png">
+<link rel="apple-touch-icon" sizes="144x144" href="https://images.gwars.io/img/apple144.png">
+
+<script src="https://images.gwars.io/images/jquery-latest.js"></script><script src="https://images.gwars.io/i/gw.js?166270"></script>
+<script>
+
+var supernavy_loading = 0;
+
+function show_supernavy() {
+  if ($("#pdanavyfader").length) {
+    $("#pdanavyfader").show();
+    return false;
+  }
+
+  if (supernavy_loading == 1) return false;
+  supernavy_loading = 1;
+
+  $.ajax({
+    url: "/items.php?supernavy=1&r=" + (new Date().getTime()),
+    success: function(html) {
+      $("body").append(html);
+      $("#pdanavyfader").show();
+    },
+    complete: function() {
+      supernavy_loading = 0;
+    }
+  });
+
+  return false;
+}
+
+function disabledEventPropagation(event) 
+{ 
+   if (event.stopPropagation){ 
+       event.stopPropagation(); 
+   } 
+   else if(window.event){ 
+      window.event.cancelBubble=true; 
+   } 
+}
+
+function hpupdate_header()
+{
+if (hptimer_header>=0) clearTimeout(hptimer_header);
+hptimer_header=setTimeout('hpupdate_header()',1000);
+hp_current=hp_current+hp_tick_speed(hp_ticks); hp_ticks++;
+if (hp_current>hp_max) hp_current=hp_max;
+rnd=1;
+var res=Math.round(hp_current*rnd)/rnd;
+if (hp_current<hp_max*0.8) res='<font color=#AAAAAA>'+res+'</font>';
+
+rectime='';
+if (hp_speed>0) {
+  time_to_recovery=hp_time_to(hp_max*0.8);
+  if (time_to_recovery>0) rectime="["+timer_two_digits(time_to_recovery)+"]"; 
+  }
+
+$("#hpheader").html("["+res+"/"+hp_max+"]"+rectime);
+if ($("#hpheader1").length) $("#hpheader1").html(res);
+}
+var hp_start=2321;var hp_max=2321;
+var hp_speed=2.58;var hp_boost=1;var hp_boost_from=0;var hp_boost_till=0;var hp_ticks=0;function hp_tick_speed(t){ if ((hp_boost>1)&&(t>=hp_boost_from)&&(t<hp_boost_till)) return hp_speed*hp_boost; return hp_speed; }function hp_time_to(target){ var need=target-hp_current; if (need<=0) return 0; if (hp_speed<=0) return -1; var t=hp_ticks; var total=0; var s; if (t<hp_boost_from) { s=Math.min(hp_boost_from-t,need/hp_speed); need-=s*hp_speed; total+=s; t+=s; } if ((need>0)&&(t<hp_boost_till)) { var v=hp_tick_speed(t); s=Math.min(hp_boost_till-t,need/v); need-=s*v; total+=s; t+=s; } if (need>0) total+=need/hp_speed; return Math.round(total); }var hp_current=hp_start;
+wb=0; window.onblur = function() { wb=1; }; wo=0; var ltd=new Date(); loadtime=ltd.getTime(); window.onfocus = function() { var ctd=new Date(); if ((wb!=1) && (ctd.getTime()-loadtime>1000)) wo=1; }; wop=1; wof=0; function wbt() { if ((wop==0) && (wo==1)) { wof=1; } wop=wo; setTimeout(wbt, 150); }
+
+</script></head>
+
+
+<body class="txt" leftmargin="0" rightmargin="0" topmargin="0" height="100%" marginwidth="0" marginheight="0" style="background:#f5fff5 url(https://images.gwars.io/img/v2/top-bg.gif) 0 0 repeat-x">
+<div onclick="pip_close();" id="pipfader" style="z-index:199999;position:absolute;top:0;left:0;width:100%;min-height:100%;background:rgba(0,51,0,0.4);display:none;">
+<div onclick="disabledEventPropagation(event);" id="pipcontainer" style="position:absolute;right:20px;top:20px;z-index:101001;">
+<div width="100%" onclick="pip_close();" style="margin-bottom:0px;margin-right:0px;" align="right"><span class="greenlightbg_div" style="cursor:pointer;"><font style="border-bottom:1px dotted #006600;">Скрыть</font></span></div>
+<div width="100%" id="pipbar" class="greenlightbg_div panelfloat">Загружается...</div></div></div><!--- pipader --->
+<div class="gw-container">	
+
+
+<table width="100%" cellspacing="0" cellpadding="0" border="0" align="left" style="position:relative;float:none;margin-bottom:10px">
+<tbody><tr><td width="104" height="61" rowspan="2"><a href="#" onclick="return show_supernavy();"><img src="https://images.gwars.io/i/t.gif" style="opacity:1;margin-top: 3px;margin-left: 3px;width:101px;height:58px;background:url(https://images.gwars.io/img/v2/toplogo3.png) 0 0 no-repeat;background-size: 94px 45px;" alt=""></a></td>
+<td class="gw-header-col2">
+<table cellpadding="0" cellspacing="0" border="0">
+<tbody><tr><td width="50%" valign="middle">
+<nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" style="style=" vertical-align:-2px;''="" title="#889"></a><a href="/info.php?id=514959"><b>ziller</b></a>&nbsp;<div style="display:inline" id="hpheader">[2321/2321]</div></nobr></td>
+<td width="50%" valign="top" align="right" style="padding-right:20px;">
+
+<script>
+hptimer_header=setTimeout('hpupdate_header()',1000);
+hpupdate_header();
+</script>
+<table cellpadding="0" cellspacing="1"><tbody><tr>
+<td valign="middle" width="25" id="header_hands_image"><img src="https://images.gwars.io/img/items/hpr_s.jpg" width="25" height="25" border="0" style="padding-right:2px;"></td>
+<td valign="middle" id="header_hands_weapon"><nobr><b><a href="/items.php" onclick="return pip_load(&quot;/items.php&quot;,&quot;right&quot;,&quot;30px&quot;)" style="text-decoration:none;border-bottom:1px dotted #007700;font-weight:bold;color:#007700">HPR .338 [P+D]</a></b>&nbsp;[10/43]</nobr></td>
+</tr></tbody></table>
+
+</td>
+<td align="right" valign="middle"><nobr><div style="padding-right:10px">23:13, 2421 онлайн</div></nobr></td>
+</tr></tbody></table>
+
+</td>
+</tr>
+<tr>
+<td class="txt" valign="middle" align="center">
+<div align="center" class="begunok">
+<a href="/items.php"><img src="https://images.gwars.io/i/wargroup/skill_combat_snipe.svg" width="16" style="vertical-align:-1px;margin-top:0px;margin-bottom:-3px;" height="16" border="0" title="На страницу вооружения"></a><span style="padding:0 0px; background:url(https://images.gwars.io/img/v2/menubg.gif) 0 0 repeat-x"><a style="text-decoration:none" href="/me.php" title="Наличность: 72,095,819"><b style="color:#990000">Персонаж</b></a>
+ | 
+<a style="text-decoration:none" href="/map.php"><b>Карта острова</b></a> | 
+<a style="text-decoration:none" href="/roulette.php"><b>Рулетка</b></a> | 
+<a style="text-decoration: none" href="/war.php">Бой</a> | 
+<a style="text-decoration:none" href="/sites.php" onclick="return pip_load(&quot;/sites.php&quot;,&quot;center&quot;,&quot;75px&quot;)">Сайты</a> | 
+<a style="text-decoration:none" href="/ratings.php">Рейтинги</a> | 
+<a style="text-decoration:none" href="/forum.php"><b>Форум</b></a> | <a href="/object.php?id=158136" style="text-decoration:none;"><b>База [G]</b></a> | <a style="text-decoration:none;" id="chathref" href="#" onclick="header_switchchat();return false;"><b>Чат</b></a></span>
+</div>			
+</td>
+</tr>	
+</tbody></table>
+
+<div style="position:relative;margin-top:-13px;"><div style="position: relative; left: 0; top: 0; width:100%; font-size:7pt;color:#669966;">
+<center><a href="https://www.gwars.io/object.php?id=163882" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ДОМ Z</a> | <a href="https://www.gwars.io/realty.php" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ЛОТО</a> | <a href="https://www.gwars.io/sets.php" style="color:#2e7d32;font-size:8.5pt;font-weight:bold;text-decoration:none;">СЕТЫ</a> | <a href="https://www.gwars.io/map.move.php?seaway=1&amp;sectorin=13&amp;sectorout=4&amp;confirm=1" style="color:#2e7d32;font-size:8.5pt;font-weight:bold;text-decoration:none;">АУТ</a> | <a href="https://www.gwars.io/wargroup.php?war=attacks" style="color:#c0292b;font-size:8.5pt;font-weight:bold;text-decoration:none;">НАПАД</a> | <a href="https://www.gwars.io/warlist.php?war=armed&amp;do=1" style="color:#c0292b;font-size:8.5pt;font-weight:bold;text-decoration:none;">ОДИНОЧКИ</a> | <a href="https://www.gwars.io/home.do.php?putset=1" style="color:#7b1fa2;font-size:8.5pt;font-weight:bold;text-decoration:none;">СИНДОВЫЕ</a> | <a href="https://www.gwars.io/syndicate.edit.php?id=9563&amp;key=messages" style="color:#7b1fa2;font-size:8.5pt;font-weight:bold;text-decoration:none;">9563</a> | <a href="https://www.gwars.io/syndicate.edit.php?id=889&amp;key=messages" style="color:#7b1fa2;font-size:8.5pt;font-weight:bold;text-decoration:none;">889</a> | <a href="https://www.gwars.io/object.php?id=68981&amp;page=oncoming1&amp;sid=889" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ПОРТЫ</a> | <a href="https://www.gwars.io/golf.php?new_round=15&amp;gotb=0&amp;earn=1" style="color:#2e7d32;font-size:8.5pt;font-weight:bold;text-decoration:none;">ГОЛЬФ</a> | <a href="https://www.gwars.io/objects-upgrade.php?id=176052" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">МОДУЛИ</a> | <a href="https://www.gwars.io/info.realty.php?id=2364749" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ИНСТАСАМКА</a> | <a href="https://www.gwars.io/info.rent.php?id=514959" style="color:#2e7d32;font-size:8.5pt;font-weight:bold;text-decoration:none;">В АРЕНДЕ</a> | <a href="https://www.gwars.io/war-current.php?sid=9563&amp;type=3" style="color:#c0292b;font-size:8.5pt;font-weight:bold;text-decoration:none;">НАШИ БОИ</a> | <a href="https://www.gwars.io/cup.php" style="color:#c0292b;font-size:8.5pt;font-weight:bold;text-decoration:none;">ЧЕМП</a> | <a href="https://gwtools.ru/g/u/" style="color:#2e7d32;font-size:8.5pt;font-weight:bold;text-decoration:none;">СТАТИСТИКА</a> | <a href="https://gw-utils.ru/" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">РУДНИКИ</a> | <a href="https://www.gwars.io/map.move.php?gps=1&amp;sxy=49x49&amp;sr=o.5748&amp;md=168" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ТЕРМИНАЛ</a> | <a href="https://www.gwars.io/map.move.php?gps=1&amp;sxy=47x47&amp;sr=o.176052&amp;md=168" style="color:#0055b3;font-size:8.5pt;font-weight:bold;text-decoration:none;">ЗАВОД</a></center></div></div>
+<script>
+var chat_hidden=1;
+var chat_locked=0;
+if (getcookie("chat_locked")==1) chat_locked=1;
+
+function header_relockchat() {
+ if (chat_locked==1) { 
+     setcookie('chat_locked',0,'');
+     chat_locked=0;
+     $("#chatlocker").css('color', '#99cc99');
+     } else {
+     setcookie('chat_locked',1,'');
+     $("#chatlocker").css('color', '#339933');
+     chat_locked=1;
+     }
+  }
+function chat_online_switch() {
+if (chat_online_sw==0) {
+    chat_online_sw=1;
+    $("#chat_online_div").show();
+    } else {
+    chat_online_sw=0;
+    $("#chat_online_div").hide();
+    }
+  }
+
+function header_hidechat() {
+ $("#chatbar").hide();
+ setcookie('chat_hidden',1,'');
+ chat_hidden=1;
+ }
+function header_showchat() {
+ chat_refresher_started=unixtime();
+ chat_timer_id=setTimeout('chatupdate(0)',1);
+ $("#chatbar").show();
+ setcookie('chat_hidden',0,'');
+ chat_hidden=0;
+ ptr_ignore=1;
+ }
+function chat_height(d) {
+ var height = $("#chattimeline").height();
+ if (d==1) height=height+25;
+ if (d==0) height=Math.max(50,height-25);
+ $("#chattimeline").height(height);
+ $("#chattimeline").scrollTop($("#chattimeline")[0].scrollHeight);
+ setcookie("chat_height",height,0);
+ return false;
+ }
+function chat_message_sound(msguid) {
+Global_Notifications_Volume_before=Global_Notifications_Volume;
+Global_Notifications_Volume=1;
+play_notification('/sounds/chatmsg.ogg',msguid,60);
+Global_Notifications_Volume=Global_Notifications_Volume_before;
+ }
+
+function header_switchchat() { if (chat_hidden==1) header_showchat(); else header_hidechat(); }
+function unixtime() { return new Date().getTime()/1000; }
+
+var chat_so=0;
+var chat_timer_id=0;
+var chat_update_start=unixtime();
+var chat_update_mainservice=0;
+var chat_update_delay=5;
+var chat_update_real_delay=chat_update_delay;
+var chat_prev_id=1;
+var main_chat_url='/chatdata.php';
+var chat_refresh_counter=0;
+var chat_refresher_started=unixtime();
+var chat_ping_delay=20;
+var chat_ping_counter=0;
+var chat_online_sw=0;
+var chat_useractive=unixtime();
+
+var frontend_ping_started=0;
+var gfile_ping_started=0;
+
+function report_frontend_latency(ms) {
+  var xhr=new XMLHttpRequest();
+  xhr.onreadystatechange=function() {
+    if (xhr.readyState!=4) return;
+    if (xhr.status==0) return;
+    };
+  xhr.open('GET','/ping.php?lastpingms='+ms+'&r='+(new Date().getTime()),true);
+  xhr.send(null);
+  }
+
+function pingfrontend_old() {
+  if (frontend_ping_started==1) return;
+  frontend_ping_started=1;
+  var ping_started_at=(window.performance && window.performance.now) ? window.performance.now() : new Date().getTime();
+  var xhr=new XMLHttpRequest();
+  xhr.onreadystatechange=function() {
+    if (xhr.readyState!=4) return;
+    if (xhr.status==0) return;
+    var ping_finished_at=(window.performance && window.performance.now) ? window.performance.now() : new Date().getTime();
+    report_frontend_latency(Math.round(ping_finished_at-ping_started_at));
+    };
+  xhr.open('GET','/ping.txt?r='+(new Date().getTime()),true);
+  xhr.send(null);
+  }
+
+function pingfrontend() {
+  if (frontend_ping_started == 1) return;
+  frontend_ping_started = 1;
+
+  var pingurl = new URL('/ping.txt?r=' + Date.now(), window.location.href).href;
+  var xhr = new XMLHttpRequest();
+
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState != 4) return;
+    if (xhr.status == 0) return;
+
+    var entries = performance.getEntriesByName(pingurl, 'resource');
+    var entry = entries.length ? entries[entries.length - 1] : null;
+    if (!entry) return;
+
+    var lastpingms = Math.round(entry.responseEnd - entry.fetchStart);
+
+    var reportxhr = new XMLHttpRequest();
+    reportxhr.open('GET', '/ping.php?lastpingms=' + lastpingms + '&r=' + Date.now(), true);
+    reportxhr.send(null);
+    console.log("frontend ping "+lastpingms);
+    pinggfileio();
+  };
+
+  xhr.open('GET', pingurl, true);
+  xhr.send(null);
+}
+
+
+function pinggfileio() {
+  if (gfile_ping_started == 1) return;
+  gfile_ping_started = 1;
+
+  var pingurl = new URL('https://www.ganjafile.io/ping.txt?r=' + Date.now(), window.location.href).href;
+  var xhr = new XMLHttpRequest();
+
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState != 4) return;
+    if (xhr.status == 0) return;
+
+    var entries = performance.getEntriesByName(pingurl, 'resource');
+    var entry = entries.length ? entries[entries.length - 1] : null;
+    if (!entry) return;
+
+    var lastpingms = Math.round(entry.responseEnd - entry.fetchStart);
+    console.log("ganjafile.io init ping "+lastpingms);
+    pinggfileio_fast();
+  };
+
+  xhr.open('GET', pingurl, true);
+  xhr.send(null);
+}
+
+function pinggfileio_fast() {
+
+  var pingurl = new URL('https://www.ganjafile.io/ping.txt?r=' + Date.now(), window.location.href).href;
+  var xhr = new XMLHttpRequest();
+
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState != 4) return;
+    if (xhr.status == 0) return;
+
+    var entries = performance.getEntriesByName(pingurl, 'resource');
+    var entry = entries.length ? entries[entries.length - 1] : null;
+    if (!entry) return;
+
+    var lastpingms = Math.round(entry.responseEnd - entry.fetchStart);
+
+    var reportxhr = new XMLHttpRequest();
+    reportxhr.open('GET', '/ping.php?lastgfpingms=' + lastpingms + '&r=' + Date.now(), true);
+    reportxhr.send(null);
+    console.log("ganjafile.io ping "+lastpingms);
+  };
+
+  xhr.open('GET', pingurl, true);
+  xhr.send(null);
+}
+
+
+function chatping() {
+
+  chat_ping_counter++;
+  delay_to_use=chat_ping_delay;
+  if (window_focus==false) delay_to_use=chat_ping_delay*2;
+  if (chat_ping_counter>1000) delay_to_use=chat_ping_delay*3;
+  if (unixtime()-chat_useractive>60) chat_so=1; else chat_so=0;
+
+  if (unixtime()-chat_update_mainservice>60) {
+	$("#chatpingdiv").load(main_chat_url+'?ping=1&so='+chat_so+'&r='+unixtime(), 
+		function (responseTxt, statusTxt, xhr) {
+		chatping_timer_id=setTimeout('chatping()',delay_to_use*1000); 
+		} );
+	} else chatping_timer_id=setTimeout('chatping()',delay_to_use*1000);
+     }
+
+function chatupdate(say) {
+
+  if (chat_timer_id>=0) clearTimeout(chat_timer_id);
+
+  if ((say==0) || (document.getElementById('saytext').value.length==0)) {
+	 url=main_chat_url+'?pid='+chat_prev_id+'&so='+chat_so+'&d='+chat_update_real_delay+'&r='+unixtime();
+ 	 } else {
+	 chat_useractive=unixtime();
+	 url=main_chat_url+'?pid='+chat_prev_id+'&post=1&pn=4035154494&message='+encodeURIComponent(document.getElementById('saytext').value);
+	 document.getElementById('saytext').value='';
+	 }
+   chat_update_start = unixtime();
+   chat_update_mainservice = unixtime();
+
+   if (chat_update_start-chat_refresher_started>10*60) {
+     $("#chattimeline").html("Чтобы продолжить работу чата, пожалуйста, обновите страницу");
+     $("#chatbar").css('opacity', '0.50');
+     skip_load=1;
+     } else  skip_load=0;
+   if (chat_hidden==1) skip_load=0;
+
+   if (skip_load==0) {
+   chat_refresh_counter++;
+   $("#chattimeline").load(url, function (responseTxt, statusTxt, xhr){
+   if (statusTxt == "success") { chat_update_real_delay=Math.round(Math.min(15,Math.max(chat_update_delay,(unixtime()-chat_update_start)*2))); }
+   			  else { chat_update_real_delay=Math.max(chat_update_delay,10); }
+   if (chat_refresh_counter>600) chat_update_real_delay=Math.max(chat_update_real_delay,8);
+   if (chat_refresh_counter>1000) chat_update_real_delay=Math.max(chat_update_real_delay,12);
+   if (chat_timer_id>=0) clearTimeout(chat_timer_id);
+   chat_timer_id=setTimeout('chatupdate(0)',chat_update_real_delay*1000);
+   });
+   } // skip_load
+
+return false; 
+ } 
+var window_focus=true;
+
+$(window).focus(function() { 
+	if ((window_focus==false) && (chat_hidden==0)) {
+		setTimeout('chatupdate(0)',1);
+ 		chat_refresher_started=unixtime();
+		}
+	chat_update_delay=5;
+	window_focus = true; 
+	})
+    	 .blur(function() { 
+	chat_update_delay=12;
+	window_focus = false; 
+	});
+
+</script>
+<div id="chatbar" style="display:none;opacity:0.95;position:absolute;right:10px;top:10px;z-index:1000;" onmouseover="$(&quot;#chatbar&quot;).css(&quot;opacity&quot;,&quot;1&quot;);">
+<div id="chatbar_inner" style="background-color:#f0fff0;width:300px;" class="panelfloat">
+<table width="100%" cellpadding="3" cellspacing="1" bgcolor="#f0fff0"><tbody><tr>
+<td class="greenbg" style="cursor:pointer;" onclick="chat_height(0);return false;" align="center"><div id="chat_smaller" style="color:#99cc99;position:relative;top:-2px;" title="Уменьшить высоту">&nbsp;&nbsp;↑&nbsp;&nbsp;</div></td>
+<td class="greenbg" style="cursor:pointer;" onclick="chat_height(1);return false;" align="center"><div id="chat_bigger" style="color:#99cc99;position:relative;top:-2px;" title="Увеличить высоту">&nbsp;&nbsp;↓&nbsp;&nbsp;</div></td>
+<td width="100%" class="greenbg" align="center"><b>Чат #889</b><span id="chat_online_holder"></span></td>
+<td class="greenbg" style="cursor:pointer;" onclick="header_relockchat()" align="center"><div id="chatlocker" style="color:#99cc99;" title="Держать чат открытым">&nbsp;&nbsp;@&nbsp;&nbsp;</div></td>
+<td class="greenbg" style="cursor:pointer;" onclick="header_hidechat()" align="center">&nbsp;&nbsp;X&nbsp;&nbsp;</td></tr></tbody></table>
+<div id="chat_online_div" class="overflow_for_y" style="display:none;width:100%;"></div>
+<!---- chattimeline ---><div id="chattimeline" class="thin_scrollbar overflow_for_y" style="margin-bottom:2px;height:300px;width:100%;"></div><!---- chattimeline --->
+<div id="chatpingdiv" style="display:none;"></div>
+<form style="display:inline;" onsubmit="chatupdate(1);return false;"><!--- postform_div --->
+<table width="100%" class="greenbg">
+<tbody><tr><td width="95%"><input type="text" placeholder="Чат синдиката..." style="width:100%;font-size:8pt;" id="saytext" autocomplete="off" value=""></td><td><input type="submit" value="»"></td>
+</tr></tbody></table>
+</form><!--- /postform_div --->
+</div><!--- /innerdiv ---->
+</div><!--- chat div ---->
+<script>if (chat_locked==1) { $("#chatbar").css('opacity', '0.70'); setTimeout('header_showchat()',1); }</script><br>
+<table class="bordersupdown" width="600" cellspacing="1" cellpadding="5" align="center">
+<tbody><tr>
+<td class="greenbg" align="center" valign="middle" width="30">
+<img src="img/889_01_classic_medallion_60x42.gif" width="60" height="42"></td>
+<td class="greenbg" align="left" width="100%">&nbsp;&nbsp;<b>НОВОГОДНИЙ ЭКСПРЕСС</b>&nbsp;&nbsp;&nbsp;
+<br>
+&nbsp;&nbsp;69 бойцов<br>
+&nbsp;&nbsp;39 LVL<br>
+</td>
+<td class="greenbg" align="right">
+<nobr>
+<b style="color:#006600;">$61,218,524</b><br>
+<b>142,787 EXP</b><br>
+<b>249,802 PTS</b>
+</nobr></td>
+</tr>
+<tr><td class="greengreenbg" colspan="3">
+&nbsp;»&nbsp;<b>Управляющий синдикатом:</b> <a href="/info.php?id=2364749"><b>Инстасамка</b></a><br>
+&nbsp;»&nbsp;Ваше имя есть в списке управляющих | <a href="/syndicate.edit.php?id=889">Управлять</a><br>&nbsp;»&nbsp;<b>Статус:</b> Боевой синдикат, автокредит: 1.5 pts, 30% прибыли, Бонус опыта x 3<br>
+&nbsp;»&nbsp;<b>Заполнение:</b> 39 бойцов, 98% (<a href="/syndicate.php?id=889&amp;page=capacity">1950/2000</a>)<br></td></tr>
+<tr><td class="greenlightbg" colspan="3">
+&nbsp;»&nbsp;<b>URL:</b> <a href="https://tramfius.ru/" target="_blank" style="text-decoration:none;">https://tramfius.ru/</a><br>
+Cиндикат контролирует сектора (6): 
+<a href="/map.php?sx=52&amp;sy=47" style="color:#C91C1C">[G] Freestylers</a>, <a href="/map.php?sx=49&amp;sy=51" style="color:#E18A00">[G] Shoreside Vale</a>, <a href="/map.php?sx=51&amp;sy=52" style="color:#E18A00">[G] Vault 15</a>, <a href="/map.php?sx=53&amp;sy=53" style="color:#E18A00">[G] Black Brooklyn</a>, <a href="/map.php?sx=47&amp;sy=47" style="color:#398B1C">[G] West Village</a>, <a href="/map.php?sx=50&amp;sy=49" style="color:#398B1C">[G] Katamza Hills</a><br>
+
+Cиндикат контролирует бары в секторах (2): 
+
+<script>
+wl_msg='';
+function hide_sectors_list() {
+window.document.getElementById('barsectors').innerHTML=wl_msg;
+ }
+function show_sectors_list() {
+wl_msg=window.document.getElementById('barsectors').innerHTML;
+window.document.getElementById('barsectors').innerHTML='<a href=/map.php?sx=51&sy=51 style="color:#398B1C">[G] China-Town</a>, <a href=/map.php?sx=48&sy=49 style="color:#398B1C">[G] Old Dublin</a> (<a href=# onClick="hide_sectors_list()" style="color:#C91C1C">убрать список</a>)';
+return false;
+ }
+</script>
+
+<div id="barsectors" style="display:inline"><a href="/map.php?sx=51&amp;sy=51" style="color:#398B1C">[G] China-Town</a>, <a href="/map.php?sx=48&amp;sy=49" style="color:#398B1C">[G] Old Dublin</a> (<a href="#" onclick="hide_sectors_list()" style="color:#C91C1C">убрать список</a>)</div><br>
+</td></tr>
+
+<tr><td colspan="3" class="greenlightbg" align="left">
+&nbsp;Ваш баланс в синдикате: 5,180,120 Гб, 4,530 PTS, 16 Rp
+</td></tr>
+
+<tr><td colspan="3" class="greengraybg" align="right">
+<a href="/syndicate.log.php?id=889">Протокол синдиката</a> | <a href="/syndicate.log.php?id=889&amp;warstats=1">Протокол боёв</a> | <a href="/syndicate.log.php?id=889&amp;ptslog=1">Расход PTS</a> | <a href="/syndicate.php?id=889&amp;page=stats">Статистика</a>
+</td></tr>
+
+</tbody></table>
+
+<br><center>
+<a href="/syndicate.php?id=889&amp;page=info">Информация</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=online" style="font-weight:bold;">Онлайн</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=members">Состав</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=control">Контроль</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=own">Производство</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=politics">Политика</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=targets">Цели</a>&nbsp;|&nbsp;<a href="/sshop.php">Магазин</a>&nbsp;|&nbsp;<a href="/syndicate.php?id=889&amp;page=bases">Базы и склады</a>
+</center>
+<br>
+
+
+
+<table align="center" width="600" cellspacing="0" cellpadding="0"><tbody><tr><td>
+
+<table class="bordersupdown" width="100%" cellspacing="1" cellpadding="4" align="center">
+<tbody><tr><td colspan="8" class="greenbg" align="center"><b>28 бойцов онлайн</b></td></tr>
+<tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;2&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=151820"><b>zhenka</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[71][61]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">3131/3131</font></td><td width="80%" style="" class="greengreenbg">МИСТЕР ИКС </td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;3&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2333585"><b>Magical Owl</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[71][53]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1349/1349</font></td><td width="80%" style="" class="greengreenbg">выгледит как галина патеткина</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;4&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=514959"><b>ziller</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[65][49]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2321/2321</font></td><td width="80%" style="" class="greengreenbg">Охранник Луна Парка</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;6&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=205962"><b>Тошибкин</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[71][54]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">1529/1529</font></td><td width="80%" style="" class="greengreenbg">Сметанный Король...</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;8&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=1904443"><b>*Dock*</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[70][52]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2674/2674</font></td><td width="80%" style="" class="greengreenbg"> Дохтур ХаОс</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;9&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=834162"><b>slavjan79</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[71][53]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[O]</td><td class="greengraybg"><font color="#009900">1121/1121</font></td><td width="80%" style="" class="greengraybg">Просто Славка )</td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196507600&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;12&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=1623715"><b>-CTAXAHbI4-</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[69][53]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2595/2595</font></td><td width="80%" style="" class="greengreenbg">Не Перевелись еще Богатыри , нынче...</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;15&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=769436"><b>BEL_SITH</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[71][54]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">1445/1445</font></td><td width="80%" style="" class="greengreenbg">Работник КГБ</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;18&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=261005"><b>Slk Forevor</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[67][47]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2533/2533</font></td><td width="80%" style="" class="greengreenbg">RpForevеr </td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;26&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2393822"><b>Dart_beidar</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[70][51]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">850/850</font></td><td width="80%" style="" class="greengreenbg">Казань брал, Астрахань брал ….</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;28&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2290995"><b>Winnetou</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[68][53]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1202/1202</font></td><td width="80%" style="" class="greengreenbg">Но черный список всегда везде при нём…</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;30&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=295451"><b>Lucky_man</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[70][56]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[G]</td><td class="greengraybg"><font color="#009900">1108/1108</font></td><td width="80%" style="" class="greengraybg">Но почему в ответ,брови нахмурил ДЕД?   </td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196506457&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;32&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2297331"><b>Пузььь</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[69][49]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[O]</td><td class="greengraybg"><font color="#009900">843/843</font></td><td width="80%" style="" class="greengraybg">Слабоумие и Отвага.</td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196507505&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;35&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2300325"><b>Дедуля-пердуля</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[69][52]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[O]</td><td class="greengraybg"><font color="#009900">1223/1311</font></td><td width="80%" style="" class="greengraybg">Наш ДЕД </td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196507614&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;36&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=658789"><b>METELUK</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[72][57]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[G]</td><td class="greengraybg"><font color="#009900">1662/1662</font></td><td width="80%" style="" class="greengraybg">ЦВЕТ МЕТ </td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196506457&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;37&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=135397"><b>Shmel</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[70][53]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1162/1162</font></td><td width="80%" style="" class="greengreenbg">Shmel</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;45&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=462381"><b>Tapo4ki</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[71][54]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1241/1241</font></td><td width="80%" style="" class="greengreenbg">Всегда теряет пару под кроватью..</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;51&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=1108529"><b>Resident_NA</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[65][47]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">966/966</font></td><td width="80%" style="" class="greengreenbg">Робинзон Крузо </td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;52&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=454080"><b>GValerik</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[69][51]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2643/2643</font></td><td width="80%" style="" class="greengreenbg">Лесной Охотник</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;56&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=1949394"><b>(Drumer)</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[68][52]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2558/2558</font></td><td width="80%" style="" class="greengreenbg">Кто шагает дружно в ряд? Тра та та та та</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;59&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=1536190"><b>-_киска_-</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[66][48]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank8.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2376/2376</font></td><td width="80%" style="" class="greengreenbg">Мужчина -друг!</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;60&nbsp;</b></td>
+<td class="greengraybg" style="color:#666666;"><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a style="color:#666666;" href="/info.php?id=501008"><b>-Зараза-</b></a></nobr></td>
+<td class="greengraybg" style="color:#666666;"><nobr>[69][48]</nobr></td>
+<td class="greengraybg" style="color:#666666;"><nobr><img src="https://images.gwars.io/img/rank9.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[G]</td><td class="greengraybg"><font color="#990000">295/837</font></td><td width="80%" style="color:#666666;" class="greengraybg">Редкий Индивидуум .</td>
+<td width="15" class="greengraybg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;63&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=882552"><b>Achilleas</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[70][50]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank9.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1318/1318</font></td><td width="80%" style="" class="greengreenbg">Бушующая Стихия…</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;64&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=298370"><b>SATANA from KZ</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[68][49]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">848/848</font></td><td width="80%" style="" class="greengreenbg">Байконур-запускает Космонавт !</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;65&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=2305026"><b>Витто Молдовану</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[69][49]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2295/2295</font></td><td width="80%" style="" class="greengreenbg">Не грози Южному Централу…</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;66&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=394866"><b>Silent Assassin</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[72][51]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank11.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[O]</td><td class="greengreenbg"><font color="#009900">1164/1164</font></td><td width="80%" style="" class="greengreenbg">Бесшумный Убийца .</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;68&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=246437"><b>TEHb1</b></a></nobr></td>
+<td class="greengreenbg" style=""><nobr>[65][49]</nobr></td>
+<td class="greengreenbg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">2069/2069</font></td><td width="80%" style="" class="greengreenbg">- В тени</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;69&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><a href="/syndicate.php?id=889"><img src="img/889_01_classic_medallion_20x14.gif" width="20" height="14" border="0" class="usersign" title="#889"></a><a href="/info.php?id=451820"><b>3D Spy</b></a></nobr></td>
+<td class="greengraybg" style=""><nobr>[69][49]</nobr></td>
+<td class="greengraybg" style=""><nobr><img src="https://images.gwars.io/img/rank10.gif" width="23" height="13"></nobr></td><td align="center" class="greengraybg">[G]</td><td class="greengraybg"><font color="#009900">2601/2601</font></td><td width="80%" style="" class="greengraybg">Первое Разведывательное Управление СССР</td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196501214&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr><tr><td width="1" class="greengreenbg" align="center"><b>&nbsp;1&nbsp;</b></td>
+<td class="greengreenbg" style=""><nobr><span style="opacity:0.5;"><a href="/info.php?id=2364749"><b>Инстасамка</b></a></span></nobr></td>
+<td class="greengreenbg" style=""><nobr>[5][0]</nobr></td>
+<td class="greengreenbg" style=""><nobr></nobr></td><td align="center" class="greengreenbg">[G]</td><td class="greengreenbg"><font color="#009900">41/41</font></td><td width="80%" style="" class="greengreenbg">Дикпиковая дама.</td>
+<td width="15" class="greengreenbg" align="center"><img src="https://images.gwars.io/i/gon.gif" width="16" height="15"></td></tr><tr><td width="1" class="greengraybg" align="center"><b>&nbsp;27&nbsp;</b></td>
+<td class="greengraybg" style=""><nobr><span style="opacity:0.5;"><a href="/syndicate.php?id=119"><img src="https://images.gwars.io/img/synds_hd/119.gif" width="20" height="14" border="0" class="usersign" title="#119"></a><a href="/info.php?id=2364727"><b>IBIZA.</b></a></span></nobr></td>
+<td class="greengraybg" style=""><nobr>[62][49]</nobr></td>
+<td class="greengraybg" style=""><nobr></nobr></td><td align="center" class="greengraybg">[O]</td><td class="greengraybg"><font color="#009900">1149/1149</font></td><td width="80%" style="" class="greengraybg">Не выгонять (с) zhenka</td>
+<td width="15" class="greengraybg" align="center"><a href="/warlog.php?bid=3196507607&amp;rev=1"><img src="https://images.gwars.io/i/icons/left_automat.gif" border="0"></a></td></tr> 
+</tbody></table>
+</td></tr>
+
+<tr><td>
+<table class="bordersupdown" width="100%" cellspacing="1" cellpadding="4" align="center" style="margin-top:15px;">
+<tbody><tr><td colspan="8" class="greenbg" align="center"><b>0 бойцов союзного синдиката <a href="/syndicate.php?id=8348">#8348</a> онлайн</b></td></tr>
+ 
+</tbody></table>
+</td></tr>
+
+</tbody></table>
+
+
+
+
+
+
+
+
+
+
+<!--- div class="clearfooter"></div--->
+</div>
+
+<div style="margin:0px;background:url(https://images.gwars.io/img/v2/bot-bg.gif) 0 top repeat-x; vertical-align: bottom;">
+<div style="height:20px;"></div>
+<div style="background:url(https://images.gwars.io/img/v2/line.gif) 0 bottom repeat-x;">
+<table style="padding-left:20px;padding-right:20px;" border="0" cellpadding="0" cellspacing="0" width="100%"><tbody><tr>
+<td width="50%" style="color:#408040;"></td>
+<td width="50%" align="right" style="color:#408040;">© 2003—2026 GWars.io</td></tr></tbody></table>
+</div><div style="height:10px;"></div>
+</div>
+
+
+<div id="gw889-switcher" style="position:fixed;bottom:14px;right:14px;z-index:99999;background:#f0fff0;border:2px solid #004400;border-radius:8px;padding:8px 12px;font-family:Verdana,Arial,sans-serif;font-size:12px;color:#003300;box-shadow:0 4px 16px rgba(0,0,0,0.28);display:flex;align-items:center;gap:8px;">
+  <span style="font-weight:bold;">#889 Тест:</span>
+  <span>01. Classic Medallion (3D)</span>
+  <a href="00_original.html" style="padding:3px 8px;background:#d0eed0;border:1px solid #336633;border-radius:4px;color:#003300;text-decoration:none;font-weight:bold;">&larr;</a>
+  <a href="index.html" style="padding:3px 8px;background:#d0eed0;border:1px solid #336633;border-radius:4px;color:#003300;text-decoration:none;">Все (9+1)</a>
+  <a href="02_futurama_mint.html" style="padding:3px 8px;background:#d0eed0;border:1px solid #336633;border-radius:4px;color:#003300;text-decoration:none;font-weight:bold;">&rarr;</a>
+  <button onclick="document.getElementById('gw889-switcher').style.display='none'" style="margin-left:4px;background:none;border:none;cursor:pointer;font-weight:bold;color:#666;" title="Скрыть панель">&times;</button>
+</div>
+
+</body></html>
