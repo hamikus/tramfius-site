@@ -62,6 +62,365 @@
         }
       }
     }
+
+    // ==========================================
+    // HUD Themes, Command Palette & Museum Tools
+    // ==========================================
+    const HUD_THEMES = [
+      { id: 'space', icon: '🌌', label: 'Космос Planet Express' },
+      { id: 'alert', icon: '🚨', label: 'Боевая тревога' },
+      { id: 'terminal', icon: '📟', label: 'Терминал GWars' }
+    ];
+    let currentHudThemeIdx = 0;
+
+    function applyHudTheme(themeId) {
+      document.body.classList.remove('theme-alert', 'theme-terminal');
+      if (themeId === 'alert') document.body.classList.add('theme-alert');
+      if (themeId === 'terminal') document.body.classList.add('theme-terminal');
+      const idx = HUD_THEMES.findIndex(t => t.id === themeId);
+      currentHudThemeIdx = idx >= 0 ? idx : 0;
+      const iconEl = document.getElementById('hud-theme-icon');
+      const btnEl = document.getElementById('hud-theme-btn');
+      if (iconEl) iconEl.textContent = HUD_THEMES[currentHudThemeIdx].icon;
+      if (btnEl) btnEl.title = 'HUD-тема: ' + HUD_THEMES[currentHudThemeIdx].label;
+      localStorage.setItem('pe_hud_theme', HUD_THEMES[currentHudThemeIdx].id);
+    }
+
+    function cycleHudTheme() {
+      currentHudThemeIdx = (currentHudThemeIdx + 1) % HUD_THEMES.length;
+      applyHudTheme(HUD_THEMES[currentHudThemeIdx].id);
+    }
+
+    let currentMuseumSrc = '';
+    const origOpenMuseumLightbox = window.openMuseumLightbox;
+    if (typeof origOpenMuseumLightbox === 'function') {
+      window.openMuseumLightbox = function(src, caption) {
+        currentMuseumSrc = src;
+        origOpenMuseumLightbox(src, caption);
+      };
+    }
+
+    function copyMuseumAsset(mode) {
+      if (!currentMuseumSrc) return;
+      const fullUrl = currentMuseumSrc.startsWith('http') ? currentMuseumSrc : ('https://tramfius.ru/' + currentMuseumSrc.replace(/^\/+/, ''));
+      const text = mode === 'bb' ? `[img]${fullUrl}[/img]` : fullUrl;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById(mode === 'bb' ? 'museum-copy-bb' : 'museum-copy-url');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Скопировано';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+
+    // Command Palette (Cmd+K)
+    let loreDataLoaded = false;
+    function openCommandPalette() {
+      const modal = document.getElementById('cmd-palette-modal');
+      const input = document.getElementById('cmd-palette-input');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (input) { input.value = ''; input.focus(); }
+      if (!loreDataLoaded && typeof LORE_ARTICLES === 'undefined') {
+        const s = document.createElement('script');
+        s.src = 'lore_data.js';
+        s.onload = () => { loreDataLoaded = true; filterCommandPalette(); };
+        document.head.appendChild(s);
+      }
+      filterCommandPalette();
+    }
+
+    function closeCommandPalette() {
+      const modal = document.getElementById('cmd-palette-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function filterCommandPalette() {
+      const input = document.getElementById('cmd-palette-input');
+      const box = document.getElementById('cmd-palette-results');
+      if (!box) return;
+      const q = (input ? input.value : '').trim().toLowerCase();
+
+      const items = [
+        { icon: '📜', title: 'Манифест синдиката #889', sub: 'Раздел на главной', action: "closeCommandPalette(); location.hash='#lore';" },
+        { icon: '👑', title: 'Совет Директоров (Триада)', sub: 'Руководство Planet Express', action: "closeCommandPalette(); location.hash='#council';" },
+        { icon: '🏛️', title: 'Музей символики #889', sub: 'Значки 60×42 и HD-баннеры', action: "closeCommandPalette(); location.hash='#museum';" },
+        { icon: '☎️', title: 'Будка Судьбы им. Бендера', sub: 'Генератор исходов боя', action: "closeCommandPalette(); location.hash='#booth';" },
+        { icon: '📚', title: 'Энциклопедия XXXI века', sub: 'Отдельный раздел лора', action: "window.location.href='encyclopedia.html';" },
+        { icon: '🧪', title: 'Тайная Комната Профессора', sub: 'Закрытый форум синдиката', action: "closeCommandPalette(); location.hash='#secret-room';" }
+      ];
+
+      if (currentUser) {
+        items.unshift({
+          icon: '🛠️',
+          title: 'Арсенал и Скрипты #889 (Сессия)',
+          sub: 'CoordBattle, Планировщик Чемпионата, BB-коды',
+          action: "closeCommandPalette(); location.hash='#secret-room'; showSyndicateArsenalView();"
+        });
+      }
+
+      if (typeof LORE_ARTICLES !== 'undefined' && Array.isArray(LORE_ARTICLES)) {
+        LORE_ARTICLES.forEach(a => {
+          items.push({
+            icon: a.icon || '📖',
+            title: a.title,
+            sub: 'Энциклопедия • ' + (a.category || 'Лор'),
+            action: `window.location.href='encyclopedia.html#article=${a.id}';`
+          });
+        });
+      }
+
+      const filtered = q ? items.filter(i => (i.title + ' ' + i.sub).toLowerCase().includes(q)) : items.slice(0, 8);
+      if (!filtered.length) {
+        box.innerHTML = '<div class="p-4 text-center text-xs font-mono text-slate-500">Ничего не найдено</div>';
+        return;
+      }
+      box.innerHTML = filtered.slice(0, 12).map(i => `
+        <button onclick="${i.action}" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-emerald-500/10 border border-transparent hover:border-emerald-500/30 transition text-left">
+          <span class="text-xl flex-shrink-0">${i.icon}</span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm font-bold text-white truncate">${escapeHtml(i.title)}</div>
+            <div class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(i.sub)}</div>
+          </div>
+          <span class="text-xs font-mono text-slate-500">↵</span>
+        </button>
+      `).join('');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openCommandPalette();
+      } else if (e.key === 'Escape') {
+        closeCommandPalette();
+      }
+    });
+
+    // ==========================================
+    // Secret Room Fullscreen & Syndicate Arsenal
+    // (Strictly gated behind active currentUser session)
+    // ==========================================
+    let secretRoomExpanded = false;
+    function toggleSecretRoomFullscreen() {
+      if (!currentUser) return;
+      const sec = document.getElementById('secret-room');
+      const lbl = document.getElementById('secret-room-fs-label');
+      const icon = document.getElementById('secret-room-fs-icon');
+      if (!sec) return;
+      secretRoomExpanded = !secretRoomExpanded;
+      sec.classList.toggle('secret-room-expanded', secretRoomExpanded);
+      document.body.style.overflow = secretRoomExpanded ? 'hidden' : '';
+      if (lbl) lbl.textContent = secretRoomExpanded ? 'Свернуть' : 'На весь экран';
+      if (icon) icon.textContent = secretRoomExpanded ? '🗗' : '⛶';
+    }
+
+    let activeArsenalTab = 'scripts';
+    let champRosterPlan = JSON.parse(localStorage.getItem('pe_champ_plan_889') || '[{"nick":"ziller","role":"Штурм","steps":12,"note":"Центр"},{"nick":"zhenka","role":"Снайпер","steps":22,"note":"Фланг"}]');
+
+    function showSyndicateArsenalView() {
+      if (!currentUser) {
+        renderLockedChamber();
+        openSecretRoomModal();
+        return;
+      }
+      currentCategory = '__arsenal__';
+      currentTopicId = null;
+      renderCategoriesBar();
+      renderArsenalContent();
+    }
+
+    function switchArsenalTab(tab) {
+      if (!currentUser) return;
+      activeArsenalTab = tab;
+      renderArsenalContent();
+    }
+
+    function renderArsenalContent() {
+      if (!currentUser) {
+        renderLockedChamber();
+        return;
+      }
+      const area = document.getElementById('forum-content-area');
+      if (!area) return;
+
+      const tabsHtml = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchArsenalTab('scripts')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'scripts' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">📜 Скрипты (CoordBattle)</button>
+            <button onclick="switchArsenalTab('planner')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'planner' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">🎯 Планировщик Чемпионата</button>
+            <button onclick="switchArsenalTab('bbcode')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'bbcode' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">✍️ Генератор BB-кодов GWars</button>
+          </div>
+          <span class="text-[11px] font-mono text-emerald-400/90 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 rounded-lg">🔒 Доступ: ${escapeHtml(currentUser.nickname)} (#889)</span>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (activeArsenalTab === 'scripts') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
+            <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-emerald-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-base font-extrabold text-white font-display">⚔️ CoordBattle NextGen (v2.0)</h4>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/40">Актуально</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">Тактический юзерскрипт для боёв в GWars.io: отображение дистанции в шагах, подсветка целей, быстрая координация ходов синдиката #889.</p>
+              <ul class="text-[11px] font-mono text-slate-400 space-y-1">
+                <li>• Требуется: Tampermonkey / Violentmonkey</li>
+                <li>• Дистрибутив выдаётся строго бойцам #889</li>
+              </ul>
+              <div class="pt-2 flex flex-wrap gap-2">
+                <button onclick="selectForumCategory('tactics')" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition">📂 Открыть раздел Тактики</button>
+              </div>
+            </div>
+            <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-cyan-500/30 space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-base font-extrabold text-white font-display">🎖️ Чистовые ассеты #889</h4>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">HD 60×42 / 20×14</span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">Набор ремастеренных значков (классика, неон, новогодние, серия с Бендером) и HD-баннеров 1200×600 для профилей и форума GWars.</p>
+              <div class="pt-2 flex flex-wrap gap-2">
+                <a href="https://drive.google.com/drive/folders/1QsyicG92W-M_yNNTxFC5EZoNaNP7Kjxn?usp=sharing" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono font-bold transition">☁️ Google Диск (Чистовик 2026)</a>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (activeArsenalTab === 'planner') {
+        const rows = champRosterPlan.map((p, idx) => `
+          <tr class="border-b border-slate-800/80 text-xs font-mono">
+            <td class="py-2 pr-2 font-bold text-white">${escapeHtml(p.nick)}</td>
+            <td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-slate-800 text-amber-300">${escapeHtml(p.role)}</span></td>
+            <td class="py-2 px-2 text-slurm-neon">${Number(p.steps) || 0} шаг.</td>
+            <td class="py-2 px-2 text-slate-400">${escapeHtml(p.note || '')}</td>
+            <td class="py-2 pl-2 text-right"><button onclick="removeChampPlanRow(${idx})" class="text-red-400 hover:text-red-300">✕</button></td>
+          </tr>
+        `).join('');
+        bodyHtml = `
+          <div class="space-y-4 text-left">
+            <div class="grid grid-cols-1 sm:grid-cols-5 gap-2 p-3 rounded-2xl bg-cosmic-900/90 border border-slate-800">
+              <input id="cp-nick" type="text" placeholder="Ник бойца" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+              <select id="cp-role" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+                <option value="Штурм">Штурм</option>
+                <option value="Снайпер">Снайпер</option>
+                <option value="Гранатомёт">Гранатомёт</option>
+                <option value="Саппорт">Саппорт</option>
+              </select>
+              <input id="cp-steps" type="number" min="1" max="50" value="15" placeholder="Шаги" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+              <input id="cp-note" type="text" placeholder="Сектор / задача" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+              <button onclick="addChampPlanRow()" class="px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs font-mono transition">+ Добавить</button>
+            </div>
+            <div class="overflow-x-auto rounded-2xl bg-cosmic-900/80 border border-slate-800 p-4">
+              <table class="w-full text-left border-collapse">
+                <thead><tr class="border-b border-slate-700 text-[11px] font-mono text-slate-400"><th class="pb-2">Боец</th><th class="pb-2 px-2">Роль</th><th class="pb-2 px-2">Дистанция</th><th class="pb-2 px-2">Задача</th><th class="pb-2"></th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="5" class="py-4 text-center text-slate-500 font-mono text-xs">Список пуст</td></tr>'}</tbody>
+              </table>
+            </div>
+            <div class="flex flex-wrap gap-2 justify-end">
+              <button onclick="copyChampPlanText()" id="cp-copy-btn" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition">📋 Скопировать заявку для GWars / ТГ</button>
+            </div>
+          </div>
+        `;
+      } else if (activeArsenalTab === 'bbcode') {
+        bodyHtml = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-left">
+            <div class="space-y-2">
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="insertArsenalBB('[b]', '[/b]')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-white font-bold">B</button>
+                <button onclick="insertArsenalBB('[i]', '[/i]')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-white italic">I</button>
+                <button onclick="insertArsenalBB('[color=#008000]', '[/color]')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-emerald-400">Цвет</button>
+                <button onclick="insertArsenalBB('[img]https://tramfius.ru/assets/889_02_futurama_mint_60x42.gif[/img]', '')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300">+ Значок #889</button>
+                <button onclick="insertArsenalBB('[url=https://tramfius.ru]Planet Express #889[/url]', '')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-amber-300">+ Ссылка</button>
+              </div>
+              <textarea id="bb-editor-input" oninput="renderArsenalBBPreview()" rows="7" class="w-full bg-cosmic-900 border border-slate-700 rounded-xl p-3 text-xs text-white font-mono focus:outline-none focus:border-cyan-400" placeholder="Введите текст с BB-кодами для форума gwars.io...">[b]Planet Express #889[/b] собирает экипаж!
+[img]https://tramfius.ru/assets/889_02_futurama_mint_60x42.gif[/img]
+Дистанция выхода: [color=#990000]12 шагов[/color].</textarea>
+              <button onclick="copyArsenalBB()" id="bb-copy-btn" class="px-4 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-300 border border-cyan-500/40 text-xs font-mono font-bold transition">📋 Копировать BB-код</button>
+            </div>
+            <div class="space-y-2">
+              <div class="text-[11px] font-mono text-slate-400">Предпросмотр в стиле форума GWars.io:</div>
+              <div id="bb-editor-preview" class="p-4 rounded-xl min-h-[168px] text-xs leading-relaxed border border-[#d0eed0]" style="background:#f5fff5; color:#003300; font-family:Verdana, Arial, sans-serif;"></div>
+            </div>
+          </div>
+        `;
+      }
+
+      area.innerHTML = tabsHtml + bodyHtml;
+      if (activeArsenalTab === 'bbcode') renderArsenalBBPreview();
+    }
+
+    function addChampPlanRow() {
+      const nick = document.getElementById('cp-nick')?.value.trim();
+      const role = document.getElementById('cp-role')?.value || 'Штурм';
+      const steps = parseInt(document.getElementById('cp-steps')?.value || '15', 10);
+      const note = document.getElementById('cp-note')?.value.trim() || '';
+      if (!nick) return;
+      champRosterPlan.push({ nick, role, steps, note });
+      localStorage.setItem('pe_champ_plan_889', JSON.stringify(champRosterPlan));
+      renderArsenalContent();
+    }
+
+    function removeChampPlanRow(idx) {
+      champRosterPlan.splice(idx, 1);
+      localStorage.setItem('pe_champ_plan_889', JSON.stringify(champRosterPlan));
+      renderArsenalContent();
+    }
+
+    function copyChampPlanText() {
+      const lines = ['🚀 Расстановка Planet Express #889:'];
+      champRosterPlan.forEach((p, i) => {
+        lines.push(`${i + 1}. ${p.nick} — ${p.role} (${p.steps} шаг.)${p.note ? ' [' + p.note + ']' : ''}`);
+      });
+      navigator.clipboard.writeText(lines.join('\n')).then(() => {
+        const btn = document.getElementById('cp-copy-btn');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Скопировано!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+
+    function insertArsenalBB(openTag, closeTag) {
+      const ta = document.getElementById('bb-editor-input');
+      if (!ta) return;
+      const start = ta.selectionStart, end = ta.selectionEnd;
+      const sel = ta.value.substring(start, end);
+      ta.value = ta.value.substring(0, start) + openTag + sel + closeTag + ta.value.substring(end);
+      renderArsenalBBPreview();
+    }
+
+    function renderArsenalBBPreview() {
+      const ta = document.getElementById('bb-editor-input');
+      const prev = document.getElementById('bb-editor-preview');
+      if (!ta || !prev) return;
+      let s = escapeHtml(ta.value);
+      s = s.replace(/\[b\](.*?)\[\/b\]/gs, '<strong>$1</strong>');
+      s = s.replace(/\[i\](.*?)\[\/i\]/gs, '<em>$1</em>');
+      s = s.replace(/\[color=(#[0-9a-fA-F]{3,6}|[a-zA-Z]+)\](.*?)\[\/color\]/gs, '<span style="color:$1">$2</span>');
+      s = s.replace(/\[img\](https?:\/\/[^\s\[]+)\[\/img\]/g, '<img src="$1" style="display:inline-block;vertical-align:middle;margin:2px 0;" />');
+      s = s.replace(/\[url=(https?:\/\/[^\s\]]+)\](.*?)\[\/url\]/g, '<a href="$1" target="_blank" style="color:#005500;text-decoration:underline;">$2</a>');
+      s = s.replace(/\n/g, '<br>');
+      prev.innerHTML = s;
+    }
+
+    function copyArsenalBB() {
+      const ta = document.getElementById('bb-editor-input');
+      if (!ta) return;
+      navigator.clipboard.writeText(ta.value).then(() => {
+        const btn = document.getElementById('bb-copy-btn');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Скопировано!';
+          setTimeout(() => { btn.textContent = orig; }, 1600);
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('pe_hud_theme');
+      if (savedTheme) applyHudTheme(savedTheme);
+    });
+
   </script>
   <style>
     /* Cross-browser and OS optimizations */
@@ -178,6 +537,59 @@
       0% { filter: hue-rotate(0deg) contrast(150%); }
       100% { filter: hue-rotate(360deg) contrast(150%); }
     }
+
+    /* HUD Themes */
+    body.theme-alert {
+      background-color: #120608;
+    }
+    body.theme-alert .glass-card {
+      background: rgba(28, 10, 14, 0.90);
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    body.theme-alert .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.45);
+      box-shadow: 0 12px 40px -10px rgba(239, 68, 68, 0.25);
+    }
+
+    body.theme-terminal {
+      background-color: #030a05;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    body.theme-terminal::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: repeating-linear-gradient(0deg, rgba(0, 255, 102, 0.03) 0px, rgba(0, 255, 102, 0.03) 1px, transparent 1px, transparent 3px);
+    }
+    body.theme-terminal .glass-card {
+      background: rgba(5, 18, 9, 0.94);
+      border-color: rgba(0, 255, 102, 0.25);
+    }
+
+    /* Secret Room Fullscreen Workspace */
+    .secret-room-expanded {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 65 !important;
+      max-width: 100vw !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      margin: 0 !important;
+      padding: 1rem !important;
+      background: rgba(5, 7, 17, 0.97) !important;
+      backdrop-filter: blur(16px);
+      overflow-y: auto !important;
+    }
+    .secret-room-expanded > .glass-card {
+      min-height: calc(100vh - 2rem);
+      display: flex;
+      flex-direction: column;
+    }
+    .secret-room-expanded #forum-content-area {
+      flex: 1;
+    }
   </style>
 </head>
 <body class="relative min-h-screen selection:bg-slurm-neon selection:text-black">
@@ -224,6 +636,15 @@
 
         <!-- Right Action Buttons -->
         <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
+          <!-- Quick Search (Cmd+K) & HUD Theme -->
+          <button onclick="openCommandPalette()" class="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-slate-300 hover:text-white text-xs font-mono transition flex-shrink-0" title="Быстрый поиск (Cmd+K / Ctrl+K)">
+            <span>🔍</span>
+            <span class="hidden xl:inline text-[10px] text-slate-400 border border-slate-600 rounded px-1">⌘K</span>
+          </button>
+          <button onclick="cycleHudTheme()" id="hud-theme-btn" class="inline-flex items-center space-x-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-700 border border-slate-700/70 text-slate-300 hover:text-white text-xs font-mono transition flex-shrink-0" title="Переключить HUD-тему">
+            <span id="hud-theme-icon">🌌</span>
+          </button>
+
           <!-- Secret Room Button -->
           <button onclick="handleSecretRoomBtnClick()" id="secret-room-header-btn" class="inline-flex items-center space-x-1 sm:space-x-1.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition flex-shrink-0">
             <span>🧪</span>
@@ -700,7 +1121,11 @@
         <img id="museum-lb-img" src="" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl border border-slate-700 shadow-2xl mx-auto" />
         <div class="mt-4 flex items-center justify-between gap-4 px-2">
           <span id="museum-lb-cap" class="text-sm font-mono text-slate-200"></span>
-          <button onclick="closeMuseumLightbox()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-white border border-slate-700">Закрыть ✕</button>
+          <div class="flex items-center gap-2 flex-wrap justify-end">
+            <button onclick="copyMuseumAsset('bb')" id="museum-copy-bb" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-xs font-mono text-emerald-300 border border-emerald-500/40 transition">📋 BB-код</button>
+            <button onclick="copyMuseumAsset('url')" id="museum-copy-url" class="px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-xs font-mono text-cyan-300 border border-cyan-500/40 transition">🔗 Ссылка</button>
+            <button onclick="closeMuseumLightbox()" class="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-white border border-slate-700">Закрыть ✕</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1515,6 +1940,9 @@
             <span class="text-xs font-bold text-white font-mono">${currentUser.nickname}</span>
             ${getRoleBadge(currentUser.role, currentUser.nickname)}
           </div>
+          <button onclick="toggleSecretRoomFullscreen()" id="secret-room-fs-btn" class="text-xs text-cyan-300 hover:text-white font-mono transition px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 flex items-center gap-1" title="Развернуть на весь экран">
+            <span id="secret-room-fs-icon">⛶</span> <span class="hidden sm:inline" id="secret-room-fs-label">На весь экран</span>
+          </button>
           <button onclick="forumLogout()" class="text-xs text-slate-400 hover:text-red-400 font-mono transition px-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center gap-1">
             <span>🔒</span> <span>Запереть (Выйти)</span>
           </button>
@@ -1630,7 +2058,14 @@
         </button>
       `;
 
-      bar.innerHTML = catsHtml + adminBtns + rosterBtn;
+      const arsenalBtn = `
+        <button onclick="showSyndicateArsenalView()" class="px-3.5 py-1.5 rounded-xl font-mono text-xs font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${currentCategory === '__arsenal__' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50 shadow-sm' : 'bg-slate-900/40 text-emerald-300 hover:text-slurm-neon border border-emerald-500/30'}">
+          <span>🛠️</span>
+          <span>Арсенал и Скрипты #889</span>
+        </button>
+      `;
+
+      bar.innerHTML = catsHtml + arsenalBtn + adminBtns + rosterBtn;
       initCategoriesDragScroll();
     }
 
@@ -2324,5 +2759,18 @@
     });
 
   </script>
+
+  <!-- Command Palette (Cmd+K / Ctrl+K) -->
+  <div id="cmd-palette-modal" class="hidden fixed inset-0 z-[80] bg-black/80 backdrop-blur-md flex items-start justify-center pt-16 sm:pt-24 p-4" onclick="closeCommandPalette()">
+    <div class="glass-card max-w-2xl w-full rounded-2xl border border-emerald-500/40 shadow-2xl overflow-hidden" onclick="event.stopPropagation()">
+      <div class="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
+        <span class="text-lg">🔍</span>
+        <input type="text" id="cmd-palette-input" oninput="filterCommandPalette()" placeholder="Поиск по сайту и Энциклопедии XXXI века..." class="flex-1 bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none font-mono" />
+        <button onclick="closeCommandPalette()" class="text-xs font-mono text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">ESC</button>
+      </div>
+      <div id="cmd-palette-results" class="max-h-80 overflow-y-auto p-2 space-y-1 text-left"></div>
+    </div>
+  </div>
+
 </body>
 </html>
