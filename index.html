@@ -550,8 +550,8 @@
       z-index: 100;
       opacity: 0;
       transition: opacity 0.5s ease;
-      background: radial-gradient(circle, rgba(0,255,102,0.4) 0%, rgba(239,68,68,0.4) 50%, rgba(5,7,17,0.95) 100%);
-      mix-blend-mode: color-dodge;
+      background: radial-gradient(circle, rgba(0,255,102,0.18) 0%, rgba(239,68,68,0.15) 45%, rgba(5,7,17,0.96) 100%); backdrop-filter: blur(8px);
+      mix-blend-mode: normal;
     }
     .hypno-active {
       opacity: 1;
@@ -624,7 +624,7 @@
 
   <!-- Hypno-Toad Overlay -->
   <div id="hypno-screen" class="hypno-overlay flex flex-col items-center justify-center p-6 text-center">
-    <div class="text-8xl mb-4 animate-bounce">🐸</div>
+    <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-48 h-48 sm:w-64 sm:h-64 rounded-3xl object-cover border-2 border-slurm-neon/60 shadow-[0_0_60px_rgba(0,255,102,0.5)] mb-5 animate-pulse" />
     <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-widest uppercase neon-glow-slurm mb-4">СЛАВА ГИПНОЖАБЕ!</h1>
     <p class="text-xl md:text-2xl text-slurm-300 max-w-2xl font-mono">Все поражения в секторах согласованы с Гипножабой. Рука сама нажимает вход в безнадёжный бой... СЛАВА ГИПНОЖАБЕ!</p>
     <button onclick="toggleHypno(false)" class="mt-8 px-8 py-3 bg-express-red hover:bg-express-darkred text-white font-bold rounded-xl shadow-lg border border-red-400">ПОДЧИНИТЬСЯ И ВЕРНУТЬСЯ</button>
