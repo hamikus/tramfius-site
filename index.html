@@ -315,7 +315,8 @@
                 <tbody>${rows || '<tr><td colspan="5" class="py-4 text-center text-slate-500 font-mono text-xs">Список пуст</td></tr>'}</tbody>
               </table>
             </div>
-            <div class="flex flex-wrap gap-2 justify-end">
+            <div class="flex flex-wrap gap-2 justify-between items-center">
+              <button onclick="importChampPlanFromServer()" id="cp-import-btn" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 text-xs font-mono font-bold transition">📥 Подтянуть из состава Чемпионата</button>
               <button onclick="copyChampPlanText()" id="cp-copy-btn" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition">📋 Скопировать заявку для GWars / ТГ</button>
             </div>
           </div>
@@ -346,6 +347,30 @@
 
       area.innerHTML = tabsHtml + bodyHtml;
       if (activeArsenalTab === 'bbcode') renderArsenalBBPreview();
+    }
+
+
+    async function importChampPlanFromServer() {
+      if (!currentUser) return;
+      const btn = document.getElementById('cp-import-btn');
+      if (btn) btn.textContent = '⏳ Загрузка...';
+      try {
+        const res = await fetch(FORUM_API + '/championship-roster', { headers: getAuthHeaders() });
+        const data = await res.json();
+        const players = data.players || [];
+        if (players.length) {
+          champRosterPlan = players.slice(0, 15).map(p => ({
+            nick: p.nickname,
+            role: 'Штурм',
+            steps: 15,
+            note: p.note || ''
+          }));
+          localStorage.setItem('pe_champ_plan_889', JSON.stringify(champRosterPlan));
+          renderArsenalContent();
+        }
+      } catch (e) {
+        if (btn) btn.textContent = '⚠️ Ошибка сети';
+      }
     }
 
     function addChampPlanRow() {
@@ -1174,7 +1199,7 @@
           </div>
 
           <!-- Auth Status / Action -->
-          <div id="forum-user-status" class="flex items-center gap-3 w-full md:w-auto justify-end">
+          <div id="forum-user-status" class="flex flex-wrap items-center gap-2 w-full md:w-auto justify-start md:justify-end">
             <!-- Dynamically populated by JS -->
           </div>
         </div>
@@ -1788,12 +1813,24 @@
     }
 
     async function showChampionshipAdminModal() {
+      const area = document.getElementById('forum-content-area');
+      if (area) {
+        area.innerHTML = '<div class="text-center py-12 text-amber-300 font-mono text-xs"><div class="animate-spin text-2xl mb-2 inline-block">🏆</div> Загрузка спецсостава Чемпионата...</div>';
+      }
       try {
         const res = await fetch(FORUM_API + '/championship-roster', { headers: getAuthHeaders() });
+        if (res.status === 401) {
+          currentUser = null;
+          localStorage.removeItem('pe_forum_token');
+          updateForumUserUI();
+          return;
+        }
+        if (!res.ok) {
+          throw new Error('HTTP ' + res.status);
+        }
         const data = await res.json();
         const players = data.players || [];
 
-        const area = document.getElementById('forum-content-area');
         let html = `
           <div class="flex items-center justify-between pb-4 mb-6 border-b border-slate-800 text-left">
             <div>
@@ -1853,7 +1890,14 @@
 
         area.innerHTML = html;
       } catch (e) {
-        alert('Ошибка загрузки состава Чемпионата');
+        if (area) {
+          area.innerHTML = `
+            <div class="p-6 rounded-2xl bg-red-500/10 border border-red-500/30 text-center space-y-3">
+              <div class="text-sm font-bold text-red-300 font-mono">⚠️ Не удалось загрузить состав Чемпионата (${escapeHtml(e.message || 'ошибка сети')})</div>
+              <button onclick="showChampionshipAdminModal()" class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-mono font-bold transition">🔄 Повторить</button>
+            </div>
+          `;
+        }
       }
     }
 
@@ -1936,15 +1980,15 @@
       if (currentUser) {
         if (headerBtnText) headerBtnText.textContent = currentUser.nickname;
         statusBox.innerHTML = `
-          <div class="flex items-center gap-2 bg-cosmic-900/90 border border-slate-800 rounded-xl px-3.5 py-1.5">
+          <div class="flex items-center gap-2 bg-cosmic-900/90 border border-slate-800 rounded-xl px-3 py-1.5 whitespace-nowrap">
             <span class="text-xs font-bold text-white font-mono">${currentUser.nickname}</span>
             ${getRoleBadge(currentUser.role, currentUser.nickname)}
           </div>
-          <button onclick="toggleSecretRoomFullscreen()" id="secret-room-fs-btn" class="text-xs text-cyan-300 hover:text-white font-mono transition px-2.5 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 flex items-center gap-1" title="Развернуть на весь экран">
-            <span id="secret-room-fs-icon">⛶</span> <span class="hidden sm:inline" id="secret-room-fs-label">На весь экран</span>
+          <button onclick="toggleSecretRoomFullscreen()" id="secret-room-fs-btn" class="text-xs text-cyan-300 hover:text-white font-mono transition px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 flex items-center gap-1 whitespace-nowrap" title="Развернуть на весь экран">
+            <span id="secret-room-fs-icon">⛶</span> <span class="hidden xl:inline" id="secret-room-fs-label">На весь экран</span>
           </button>
-          <button onclick="forumLogout()" class="text-xs text-slate-400 hover:text-red-400 font-mono transition px-2.5 py-1 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center gap-1">
-            <span>🔒</span> <span>Запереть (Выйти)</span>
+          <button onclick="forumLogout()" class="text-xs text-slate-400 hover:text-red-400 font-mono transition px-2.5 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center gap-1 whitespace-nowrap" title="Запереть и выйти">
+            <span>🔒</span> <span class="hidden sm:inline">Выйти</span>
           </button>
         `;
         if (catsBar) catsBar.classList.remove('hidden');
