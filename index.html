@@ -143,7 +143,7 @@
       const q = (input ? input.value : '').trim().toLowerCase();
 
       const items = [
-        { icon: '📜', title: 'Манифест синдиката #889', sub: 'Раздел на главной', action: "closeCommandPalette(); location.hash='#lore';" },
+        { icon: '📜', title: 'Манифест синдиката #889', sub: 'Раздел на главной', action: "closeCommandPalette(); if (typeof toggleBender === 'function') toggleBender(false); location.hash='#lore';" },
         { icon: '👑', title: 'Совет Директоров (Триада)', sub: 'Руководство Planet Express', action: "closeCommandPalette(); location.hash='#council';" },
         { icon: '🏛️', title: 'Музей символики #889', sub: 'Значки 60×42 и HD-баннеры', action: "closeCommandPalette(); location.hash='#museum';" },
         { icon: '☎️', title: 'Будка Судьбы им. Бендера', sub: 'Генератор исходов боя', action: "closeCommandPalette(); location.hash='#booth';" },
@@ -630,6 +630,20 @@
     <button onclick="toggleHypno(false)" class="mt-8 px-8 py-3 bg-express-red hover:bg-express-darkred text-white font-bold rounded-xl shadow-lg border border-red-400">ПОДЧИНИТЬСЯ И ВЕРНУТЬСЯ</button>
   </div>
 
+  <!-- Bender Quote Overlay -->
+  <div id="bender-screen" class="fixed inset-0 z-[100] hidden flex-col items-center justify-center p-6 text-center bg-black/90 backdrop-blur-md" onclick="toggleBender(false)">
+    <div class="max-w-lg w-full glass-card p-6 sm:p-8 rounded-3xl border-2 border-yellow-400/50 shadow-2xl flex flex-col items-center" onclick="event.stopPropagation()">
+      <img src="assets/bender.jpg" alt="Бендер Сгибатель Родригес" class="w-44 h-44 sm:w-52 sm:h-52 rounded-2xl object-cover object-top border-2 border-yellow-400/60 shadow-[0_0_45px_rgba(250,204,21,0.35)] mb-4" />
+      <div class="text-xs font-mono uppercase tracking-widest text-yellow-400 mb-1">Министр Финансов #889</div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white font-display mb-4">Бендер говорит:</h2>
+      <div id="bender-quote-text" class="w-full p-4 rounded-2xl bg-cosmic-900/90 border border-yellow-400/30 text-slate-100 font-mono text-sm sm:text-base leading-relaxed mb-6"></div>
+      <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+        <button onclick="nextBenderQuoteModal()" class="px-5 py-2.5 bg-gradient-to-r from-yellow-500 to-amber-400 hover:from-yellow-400 hover:to-amber-300 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg">🎲 Ещё цитата</button>
+        <button onclick="toggleBender(false)" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl border border-slate-600 transition">🍻 Закрыть</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Container -->
   <div class="relative z-10 flex flex-col min-h-screen">
 
@@ -678,7 +692,7 @@
 
           <!-- Hypnotoad Button (xl+ only in header, also in mobile menu) -->
           <button onclick="toggleHypno(true)" class="hidden xl:inline-flex items-center space-x-2 px-3.5 py-2 rounded-lg bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex-shrink-0">
-            <span>🐸</span>
+            <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
             <span>ГИПНОЖАБА</span>
           </button>
 
@@ -721,10 +735,10 @@
         </div>
         <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
           <button onclick="toggleHypno(true); toggleMobileMenu(false);" class="flex-1 py-2 px-3 rounded-xl bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
-            <span>🐸</span> <span>ГИПНОЖАБА</span>
+            <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span>
           </button>
           <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="flex-1 py-2 px-3 bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
-            <span>🚀</span> <span>Подать заявку</span>
+            <img src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Подать заявку</span>
           </a>
         </div>
       </div>
@@ -748,15 +762,16 @@
       </p>
 
       <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="px-8 py-4 bg-gradient-to-r from-express-red to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold text-base rounded-xl shadow-xl shadow-red-600/30 transition transform hover:-translate-y-0.5">
-          🚀 Подать заявку в #889
+        <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="px-8 py-4 bg-gradient-to-r from-express-red to-red-600 hover:from-red-600 hover:to-red-700 text-white font-bold text-base rounded-xl shadow-xl shadow-red-600/30 transition transform hover:-translate-y-0.5 flex items-center space-x-2">
+          <img src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" />
+          <span>Подать заявку в #889</span>
         </a>
         <button onclick="playBenderQuote()" class="px-8 py-4 bg-slate-800/90 hover:bg-slate-700 text-slurm-neon border border-slurm-neon/40 font-bold text-base rounded-xl transition shadow-lg shadow-slurm-neon/10 transform hover:-translate-y-0.5 flex items-center space-x-2">
-          <span>🤖</span>
+          <img src="assets/bender.jpg" alt="Бендер" class="w-6 h-6 rounded-md object-cover object-top flex-shrink-0" />
           <span>Цитата Бендера</span>
         </button>
         <button onclick="toggleHypno(true)" class="px-6 py-4 bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-sm rounded-xl transition flex items-center space-x-2">
-          <span>🐸</span>
+          <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
           <span>Аудиенция Гипножабы</span>
         </button>
       </div>
@@ -911,7 +926,7 @@
         <div onclick="playBenderQuote()" class="glass-card p-6 rounded-2xl border-t-4 border-t-yellow-400 flex flex-col justify-between cursor-pointer hover:border-yellow-300 transition-all hover:scale-[1.02] group" title="Нажмите, чтобы услышать мудрость Бендера">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl group-hover:rotate-12 transition-transform">🤖</span>
+              <img src="assets/bender.jpg" alt="Бендер" class="w-14 h-14 rounded-xl object-cover object-top border border-yellow-400/50 group-hover:rotate-6 transition-transform shadow-md" loading="lazy" />
               <span class="text-xs font-mono px-2.5 py-1 bg-yellow-400/10 text-yellow-400 rounded-md border border-yellow-400/30">Министр Финансов</span>
             </div>
             <h4 class="text-2xl font-bold text-white font-display group-hover:text-yellow-300 transition-colors">Бендер Сгибальщик</h4>
@@ -948,7 +963,7 @@
         <div class="glass-card p-6 rounded-2xl border-t-4 border-t-slurm-neon flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl">🐸</span>
+              <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-14 h-14 rounded-xl object-cover border border-slurm-neon/50 shadow-md" loading="lazy" />
               <span class="text-xs font-mono px-2.5 py-1 bg-slurm-neon/10 text-slurm-neon rounded-md border border-slurm-neon/30">Верховный Стратег</span>
             </div>
             <h4 class="text-2xl font-bold text-white font-display">ГИПНОЖАБА</h4>
@@ -1442,10 +1457,29 @@
       return lastBenderQuote;
     }
 
-    function playBenderQuote() {
+    function toggleBender(active) {
+      const el = document.getElementById('bender-screen');
+      const qt = document.getElementById('bender-quote-text');
+      if (!el) return;
+      if (active) {
+        playLaserSound();
+        if (qt) qt.textContent = getNextBenderQuote();
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+    }
+
+    function nextBenderQuoteModal() {
       playLaserSound();
-      const quote = getNextBenderQuote();
-      alert("🤖 Бендер говорит:\n\n" + quote);
+      const qt = document.getElementById('bender-quote-text');
+      if (qt) qt.textContent = getNextBenderQuote();
+    }
+
+    function playBenderQuote() {
+      toggleBender(true);
     }
 
     // Suicide Booth Deck (ротация без повторов)

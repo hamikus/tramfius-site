@@ -128,7 +128,7 @@
 
         <div class="flex items-center space-x-2 flex-shrink-0">
           <button onclick="toggleHypno(true)" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition">
-            <span>🐸</span>
+            <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
             <span>ГИПНОЖАБА</span>
           </button>
           <button onclick="openRandomArticle()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-slurm-neon/15 hover:bg-slurm-neon/25 border border-slurm-neon/40 text-slurm-neon text-xs font-mono font-bold transition">
@@ -149,7 +149,7 @@
         <a href="/#lore" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">📜 Манифест</a>
         <a href="/#council" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">👑 Совет Директоров</a>
         <a href="/#booth" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">☎️ Будка Судьбы</a>
-        <button onclick="toggleHypno(true); toggleEncMobileMenu(false);" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 font-mono text-xs font-bold">🐸 ГИПНОЖАБА</button>
+        <button onclick="toggleHypno(true); toggleEncMobileMenu(false);" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 font-mono text-xs font-bold flex items-center gap-2"><img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span></button>
       </div>
     </header>
 
@@ -278,7 +278,7 @@
             <p class="text-sm text-slate-300 mt-1">Проверь, достоин ли ты доставлять грузы на Омикрон Персей 8 или тебя съест Зубастик.</p>
           </div>
           <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider transition flex-shrink-0">
-            🚀 Начать / Пересдать тест
+            <span class="inline-flex items-center gap-2"><img src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Начать / Пересдать тест</span></span>
           </button>
         </div>
         <div id="quiz-box" class="p-5 rounded-2xl bg-cosmic-900/80 border border-slate-800 text-sm text-slate-300">
