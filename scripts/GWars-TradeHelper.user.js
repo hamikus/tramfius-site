@@ -11,6 +11,8 @@
 // @match        https://*.gwars.io/me.php*
 // @grant        none
 // @run-at       document-end
+// @updateURL    https://tramfius.ru/scripts/GWars-TradeHelper.user.js
+// @downloadURL  https://tramfius.ru/scripts/GWars-TradeHelper.user.js
 // ==/UserScript==
 
 (function () {

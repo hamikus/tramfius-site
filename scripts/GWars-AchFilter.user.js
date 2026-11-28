@@ -8,6 +8,8 @@
 // @match        http://*.gwars.io/info.ach.php*
 // @grant        none
 // @run-at       document-end
+// @updateURL    https://tramfius.ru/scripts/GWars-AchFilter.user.js
+// @downloadURL  https://tramfius.ru/scripts/GWars-AchFilter.user.js
 // ==/UserScript==
 
 (function () {

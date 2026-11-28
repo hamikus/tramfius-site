@@ -10,6 +10,8 @@
 // @match        http://*.gwars.io/b0/b.php*
 // @grant        none
 // @run-at       document-end
+// @updateURL    https://tramfius.ru/scripts/GWars-LauncherHelper.user.js
+// @downloadURL  https://tramfius.ru/scripts/GWars-LauncherHelper.user.js
 // ==/UserScript==
 
 (function () {

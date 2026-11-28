@@ -7,6 +7,8 @@
 // @match        https://*.gwars.io/*
 // @grant        none
 // @run-at       document-end
+// @updateURL    https://tramfius.ru/scripts/GWars-FastOutland.user.js
+// @downloadURL  https://tramfius.ru/scripts/GWars-FastOutland.user.js
 // ==/UserScript==
 
 (function () {

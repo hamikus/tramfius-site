@@ -9,6 +9,8 @@
 // @match        https://*.gwars.io/object.php*
 // @grant        none
 // @run-at       document-end
+// @updateURL    https://tramfius.ru/scripts/GWars-RealtyAnalyzer.user.js
+// @downloadURL  https://tramfius.ru/scripts/GWars-RealtyAnalyzer.user.js
 // ==/UserScript==
 
 (function () {
