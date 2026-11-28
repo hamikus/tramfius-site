@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GWars TradeHelper (Safe Passive HUD)
 // @namespace    https://tramfius.ru/
-// @version      1.4.1
+// @version      1.4.2
 // @description  Помощник для торговли EUN в GWars.io: автопарсинг цены 1 EUN с доски (/market.php?stage=21) для обновления шмоток и переплавки EUN со счёта в Гб, калькулятор доплаты при обновлении арта, курс госбанка и бонус с /me.php, подсветка лотов и шаблоны ЛС.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/threads.php?fid=35*
@@ -584,10 +584,12 @@
                 : '';
             const leftStr = formatLeft(cfg.bonusUntil);
             const modeLabel = cfg.mode === 'bonus' ? 'Порог (с буф.):' : 'Макс. лом (90% без бонуса):';
+            const boardRate = cfg.boardMinEunRate || 0;
+            const boardK = boardRate ? Math.floor(boardRate / 1000) : 180;
             panel.innerHTML = `
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;">
                     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
-                        <span style="font-weight:bold;color:#38bdf8;">GW TradeHelper v1.3</span>
+                        <span style="font-weight:bold;color:#38bdf8;">GW TradeHelper v1.4.2</span>
                         <select id="gwth-mode" style="padding:2px 6px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;">
                             <option value="bonus" ${cfg.mode === 'bonus' ? 'selected' : ''}>Режим: Бонус (на счёт) → Госбанк</option>
                             <option value="spread" ${cfg.mode === 'spread' ? 'selected' : ''}>Режим: Лом → Гос 90% → Счёт</option>
@@ -601,13 +603,14 @@
                             <label>Счёт (рынок): <input id="gwth-mrate" type="number" value="${cfg.marketSchetRate}" style="width:74px;padding:2px 4px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;"></label>
                         `}
                         <span title="Чистый безубыток: ${fmt(breakeven)} Гб">${modeLabel} <b style="color:#4ade80;font-size:13px;">${fmt(threshold)} Гб</b></span>
-                        <span style="font-size:10px;color:#64748b;">(${formatAge(cfg.bankUpdatedAt)})</span>
+                        <span title="Минимальный лом с доски /market.php?stage=21 (${formatAge(cfg.boardUpdatedAt)})" style="padding:2px 7px;border-radius:5px;background:#1e293b;border:1px solid #475569;">Доска (обновление): <b style="color:#fbbf24;">${boardRate ? fmt(boardRate) : '—'} Гб/EUN</b></span>
+                        <button id="gwth-copy-topic" type="button" title="Скопировать заголовок топика об обновлении" style="padding:2px 7px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fbbf24;cursor:pointer;font-size:11px;">📋 [G] обновлю по ${boardK}к</button>
                     </div>
                     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                         <label style="cursor:pointer;"><input id="gwth-g" type="checkbox" ${cfg.onlyG ? 'checked' : ''}> Только [G]</label>
                         <label style="cursor:pointer;"><input id="gwth-schet" type="checkbox" ${cfg.onlySellSchet ? 'checked' : ''}> Продажа на счёт</label>
                         <label style="cursor:pointer;"><input id="gwth-prof" type="checkbox" ${cfg.onlyProfit ? 'checked' : ''}> Только выгодные</label>
-                        <button id="gwth-sync" type="button" style="padding:3px 8px;border-radius:4px;border:none;background:#0f766e;color:#fff;cursor:pointer;font-size:11px;">🔄 Курс/Бонус</button>
+                        <button id="gwth-sync" type="button" style="padding:3px 8px;border-radius:4px;border:none;background:#0f766e;color:#fff;cursor:pointer;font-size:11px;">🔄 Курс/Доска</button>
                         <button id="gwth-check" type="button" style="padding:3px 8px;border-radius:4px;border:none;background:#0284c7;color:#fff;cursor:pointer;font-size:11px;">🔄 Проверить открытые</button>
                     </div>
                 </div>
@@ -635,11 +638,18 @@
             panel.querySelector('#gwth-g').onchange = (e) => { cfg.onlyG = e.target.checked; saveCfg(cfg); processRows(); };
             panel.querySelector('#gwth-schet').onchange = (e) => { cfg.onlySellSchet = e.target.checked; saveCfg(cfg); processRows(); };
             panel.querySelector('#gwth-prof').onchange = (e) => { cfg.onlyProfit = e.target.checked; saveCfg(cfg); processRows(); };
+            panel.querySelector('#gwth-copy-topic').onclick = () => {
+                const txt = `[G] обновлю шмотку по ${boardK}к`;
+                navigator.clipboard?.writeText(txt).catch(() => {});
+                const btn = panel.querySelector('#gwth-copy-topic');
+                btn.textContent = '✓ Скопировано';
+                setTimeout(() => { btn.textContent = `📋 [G] обновлю по ${boardK}к`; }, 1800);
+            };
             panel.querySelector('#gwth-sync').onclick = async () => {
                 const btn = panel.querySelector('#gwth-sync');
                 btn.disabled = true;
                 btn.textContent = '⏳ Синхр...';
-                await syncBankAndBonus(cfg, true);
+                await Promise.all([syncBankAndBonus(cfg, true), syncBoardEunRate(cfg)]);
                 renderPanel();
                 processRows();
             };
@@ -767,6 +777,9 @@
             processRows();
         };
 
+        if (Date.now() - (cfg.boardUpdatedAt || 0) > BANK_TTL_MS) {
+            syncBoardEunRate(cfg).then((ok) => { if (ok) renderPanel(); });
+        }
         renderPanel();
         processRows();
 
