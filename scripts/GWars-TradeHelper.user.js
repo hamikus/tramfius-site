@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         GWars TradeHelper (Safe Passive HUD)
 // @namespace    https://tramfius.ru/
-// @version      1.3.3
-// @description  Безопасный пассивный помощник для торговли EUN в GWars.io: автосинхронизация курса госбанка и бонуса с /me.php, таймер бонуса, буфер от сдвига курса, разбор лотов /market.php?stage=21 (90% без бонуса), режимы Бонус/Спред, ручная проверка закрытых тем и шаблоны ЛС.
+// @version      1.4.0
+// @description  Безопасный помощник для торговли EUN в GWars.io: автосинхронизация и мониторинг обновления курса госбанка, авто-переплавка EUN в Гб по порогу, таймер бонуса, буфер от сдвига курса, разбор лотов /market.php?stage=21 (90% без бонуса), режимы Бонус/Спред и шаблоны ЛС.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/threads.php?fid=35*
 // @match        https://*.gwars.io/bank/cash-change.php*
@@ -36,6 +36,12 @@
             onlyProfit: false,
             bankUpdatedAt: 0,
             bonusUpdatedAt: 0,
+            eunBalance: 0,
+            targetMeltRate: 170000,
+            reserveEun: 0,
+            autoMeltMonitor: false,
+            autoMeltSubmit: false,
+            rateHistory: [],
         };
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -98,6 +104,9 @@
         if (newRate && newRate !== cfg.bankRate) {
             cfg.prevBankRate = cfg.bankRate;
             cfg.bankRate = newRate;
+            cfg.rateHistory = Array.isArray(cfg.rateHistory) ? cfg.rateHistory : [];
+            cfg.rateHistory.unshift({ rate: newRate, prev: cfg.prevBankRate, ts: Date.now() });
+            cfg.rateHistory = cfg.rateHistory.slice(0, 10);
         }
         cfg.bankUpdatedAt = Date.now();
     };
@@ -162,36 +171,179 @@
         return;
     }
 
-    // 1. На странице /bank/cash-change.php считываем курс и добавляем кнопку "Подставить всё"
+    // 1. На странице /bank/cash-change.php — автопарсинг курса, мониторинг обновления и переплавка EUN -> Гб
     if (location.pathname.includes('/bank/cash-change.php')) {
-        const txt = document.body.innerText;
+        const parseBalance = (t) => {
+            const m = t.match(/Ваш счет:\s*([\d.]+)\s*EUN/i);
+            return m ? parseFloat(m[1]) : null;
+        };
+
+        const txt = document.body.innerText || '';
         const cfg = loadCfg();
         const rate = parseBankRate(txt);
-        if (rate) {
-            setBankRate(cfg, rate);
-            saveCfg(cfg);
-        }
+        if (rate) setBankRate(cfg, rate);
+        const balInit = parseBalance(txt);
+        if (balInit !== null) cfg.eunBalance = balInit;
         const b = parseBonusPct(txt);
         if (b !== null) {
             cfg.bonusPct = b;
             cfg.bonusUpdatedAt = Date.now();
-            saveCfg(cfg);
         }
-        const eunM = txt.match(/Ваш счет:\s*([\d.]+)\s*EUN/i);
-        const input = document.querySelector('input[type="text"], input[name*="eun" i], input[name*="sum" i]');
-        if (eunM && input) {
-            const balance = parseFloat(eunM[1]);
-            const totalGb = Math.floor(balance * cfg.bankRate);
-            const helper = document.createElement('div');
-            helper.style.cssText = 'margin:8px 0;padding:8px 12px;background:#0f172a;color:#e2e8f0;border-radius:6px;display:inline-flex;gap:10px;align-items:center;font:12px sans-serif;';
-            helper.innerHTML = `<span>Весь баланс (${balance} EUN) = <b style="color:#4ade80">${fmt(totalGb)} Гб</b></span>`;
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.textContent = 'Подставить всё';
-            btn.style.cssText = 'padding:4px 8px;border-radius:4px;border:none;background:#2563eb;color:#fff;cursor:pointer;font-size:12px;';
-            btn.onclick = () => { input.value = balance.toString(); input.focus(); };
-            helper.appendChild(btn);
-            input.parentNode.insertBefore(helper, input.nextSibling);
+        saveCfg(cfg);
+
+        const form = document.querySelector('form[action*="cash-change.php"]') || document.querySelector('input[name="change"]')?.closest('form');
+        const input = document.querySelector('input[name="change"]') || document.querySelector('input[placeholder*="EUN" i]');
+        if (input && form) {
+            const panel = document.createElement('div');
+            panel.id = 'gwth-melt-panel';
+            panel.style.cssText = 'margin:10px auto;padding:12px 14px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px;max-width:520px;font:12px/1.45 sans-serif;text-align:left;box-shadow:0 4px 16px rgba(0,0,0,.35);';
+
+            const submitMelt = (amount) => {
+                if (!amount || amount <= 0) return;
+                input.value = amount.toFixed(2).replace(/\.00$/, '');
+                const c = loadCfg();
+                c.autoMeltSubmit = false; // защита от повторного автосабмита после перезагрузки
+                saveCfg(c);
+                form.submit();
+            };
+
+            let monitorTimer = null;
+            const renderPanel = (statusMsg = '') => {
+                const c = loadCfg();
+                const bal = Number.isFinite(c.eunBalance) ? c.eunBalance : 0;
+                const reserve = Math.max(0, Number(c.reserveEun) || 0);
+                const toMelt = Math.max(0, +(bal - reserve).toFixed(2));
+                const totalGb = Math.floor(toMelt * c.bankRate);
+                const diff = c.bankRate - (c.prevBankRate || c.bankRate);
+                const diffHtml = diff > 0
+                    ? `<span style="color:#4ade80;">(+${fmt(diff)})</span>`
+                    : (diff < 0 ? `<span style="color:#f87171;">(${fmt(diff)})</span>` : `<span style="color:#94a3b8;">(без изм.)</span>`);
+                const isProfitable = c.bankRate >= (c.targetMeltRate || 0);
+                panel.style.borderColor = (isProfitable && toMelt > 0) ? '#22c55e' : '#334155';
+
+                const histHtml = (c.rateHistory || []).slice(0, 4).map((h) => {
+                    const d = new Date(h.ts).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    return `<span style="background:#1e293b;padding:2px 6px;border-radius:4px;">${d}: <b>${fmt(h.rate)}</b></span>`;
+                }).join(' ');
+
+                panel.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                        <b style="color:#38bdf8;font-size:13px;">🔥 Переплавка EUN → Гб (Госбанк)</b>
+                        <span style="font-size:11px;color:#94a3b8;">Курс: <b style="color:#fff;">${fmt(c.bankRate)}</b> ${diffHtml}</span>
+                    </div>
+                    <div style="margin-bottom:8px;">
+                        На счету: <b>${bal.toFixed(2)} EUN</b> · К переплавке: <b style="color:#fbbf24;">${toMelt} EUN</b> = <b style="color:#4ade80;">${fmt(totalGb)} Гб</b>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                        <label style="font-size:11px;">Порог курса:
+                            <input id="gwth-target-rate" type="number" step="100" value="${c.targetMeltRate}" style="width:82px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;">
+                        </label>
+                        <label style="font-size:11px;">Резерв EUN:
+                            <input id="gwth-reserve-eun" type="number" step="1" min="0" value="${reserve}" style="width:60px;padding:3px 5px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;">
+                        </label>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;">
+                        <button type="button" id="gwth-fill-btn" style="padding:4px 9px;border-radius:5px;border:0;background:#2563eb;color:#fff;cursor:pointer;">Подставить ${toMelt}</button>
+                        <button type="button" id="gwth-melt-now-btn" style="padding:4px 10px;border-radius:5px;border:0;background:#16a34a;color:#fff;font-weight:bold;cursor:pointer;">Переплавить сейчас</button>
+                        <button type="button" id="gwth-mon-btn" style="padding:4px 9px;border-radius:5px;border:0;background:${c.autoMeltMonitor ? '#0d9488' : '#334155'};color:#fff;cursor:pointer;">Монитор 60с: ${c.autoMeltMonitor ? 'ВКЛ' : 'ВЫКЛ'}</button>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:6px;font-size:11px;cursor:pointer;margin-bottom:${histHtml || statusMsg ? '6px' : '0'};">
+                        <input id="gwth-auto-sub" type="checkbox" ${c.autoMeltSubmit ? 'checked' : ''}>
+                        Авто-переплавка сразу в Гб при курсе &ge; ${fmt(c.targetMeltRate)}
+                    </label>
+                    ${histHtml ? `<div style="font-size:11px;color:#94a3b8;display:flex;gap:4px;flex-wrap:wrap;align-items:center;">История: ${histHtml}</div>` : ''}
+                    ${statusMsg ? `<div style="font-size:11px;color:#fbbf24;margin-top:4px;">${statusMsg}</div>` : ''}
+                `;
+
+                panel.querySelector('#gwth-target-rate').onchange = (e) => {
+                    const nc = loadCfg();
+                    nc.targetMeltRate = Math.max(100000, parseInt(e.target.value, 10) || 170000);
+                    saveCfg(nc);
+                    renderPanel();
+                };
+                panel.querySelector('#gwth-reserve-eun').onchange = (e) => {
+                    const nc = loadCfg();
+                    nc.reserveEun = Math.max(0, parseFloat(e.target.value) || 0);
+                    saveCfg(nc);
+                    renderPanel();
+                };
+                panel.querySelector('#gwth-fill-btn').onclick = () => {
+                    input.value = toMelt.toString();
+                    input.focus();
+                };
+                panel.querySelector('#gwth-melt-now-btn').onclick = () => {
+                    if (toMelt <= 0) return;
+                    if (confirm(`Обменять ${toMelt} EUN по курсу ${fmt(c.bankRate)} за ${fmt(totalGb)} Гб?`)) {
+                        submitMelt(toMelt);
+                    }
+                };
+                panel.querySelector('#gwth-auto-sub').onchange = (e) => {
+                    const nc = loadCfg();
+                    if (e.target.checked && !confirm(`Включить АВТО-ОБМЕН ${toMelt} EUN в Гб, как только курс станет >= ${fmt(nc.targetMeltRate)}?`)) {
+                        e.target.checked = false;
+                        return;
+                    }
+                    nc.autoMeltSubmit = e.target.checked;
+                    saveCfg(nc);
+                    renderPanel();
+                };
+                panel.querySelector('#gwth-mon-btn').onclick = () => {
+                    const nc = loadCfg();
+                    nc.autoMeltMonitor = !nc.autoMeltMonitor;
+                    saveCfg(nc);
+                    setupMonitor();
+                    renderPanel(nc.autoMeltMonitor ? 'Мониторинг курса запущен (каждые 60 сек)' : 'Мониторинг остановлен');
+                };
+            };
+
+            const checkBankOnce = async () => {
+                try {
+                    const r = await fetch('/bank/cash-change.php', { credentials: 'same-origin' });
+                    const buf = await r.arrayBuffer();
+                    const html = new TextDecoder('windows-1251').decode(buf);
+                    const doc = new DOMParser().parseFromString(html, 'text/html');
+                    const t = doc.body ? doc.body.innerText : html;
+                    const newRate = parseBankRate(t);
+                    const newBal = parseBalance(t);
+                    const newLopata = doc.querySelector('input[name="lopata"]')?.value;
+                    if (newLopata) {
+                        const curLopata = form.querySelector('input[name="lopata"]');
+                        if (curLopata) curLopata.value = newLopata;
+                    }
+                    const nc = loadCfg();
+                    if (newRate) setBankRate(nc, newRate);
+                    if (newBal !== null) nc.eunBalance = newBal;
+                    saveCfg(nc);
+
+                    const toMelt = Math.max(0, +((nc.eunBalance || 0) - (nc.reserveEun || 0)).toFixed(2));
+                    if (nc.bankRate >= nc.targetMeltRate && toMelt > 0) {
+                        document.title = `🔥 EUN ${fmt(nc.bankRate)}! | Госбанк`;
+                        if (nc.autoMeltSubmit) {
+                            submitMelt(toMelt);
+                            return;
+                        }
+                        renderPanel(`🔥 Порог достигнут (${fmt(nc.bankRate)} >= ${fmt(nc.targetMeltRate)})!`);
+                    } else {
+                        renderPanel(`Проверено в ${new Date().toLocaleTimeString('ru-RU')}`);
+                    }
+                } catch (e) {
+                    renderPanel('Ошибка проверки курса: ' + e.message);
+                }
+            };
+
+            const setupMonitor = () => {
+                if (monitorTimer) {
+                    clearInterval(monitorTimer);
+                    monitorTimer = null;
+                }
+                if (loadCfg().autoMeltMonitor) {
+                    monitorTimer = setInterval(checkBankOnce, 60000);
+                }
+            };
+
+            form.parentNode.insertBefore(panel, form.nextSibling);
+            renderPanel();
+            setupMonitor();
         }
         return;
     }
