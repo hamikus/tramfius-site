@@ -357,6 +357,55 @@
               </div>
             </div>
           </div>
+
+          <div class="mt-6 p-5 rounded-2xl bg-cosmic-900/90 border border-slate-700/80 text-left space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+              <h4 class="text-sm sm:text-base font-extrabold text-white font-display">📖 Подробная инструкция по установке скриптов</h4>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">ПК + iOS + Android</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300 leading-relaxed">
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+                <div class="font-bold text-emerald-300 font-mono">1. Chrome / Edge / Opera / Яндекс (Tampermonkey)</div>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                  <li>Установите расширение <b>Tampermonkey</b> из Chrome Web Store (в настройках расширений Chrome включите <i>«Режим разработчика»</i>, если требует движок).</li>
+                  <li>Нажмите кнопку <b>«⬇️ Установить / Скачать (.user.js)»</b> под нужным скриптом — Tampermonkey сам перехватит файл и откроет вкладку установки. Нажмите <b>«Установить»</b>.</li>
+                  <li>Если вместо установки открылся текст кода: выделите всё (<code>Ctrl+A</code> / <code>Cmd+A</code>) → скопируйте → иконка Tampermonkey → <b>«Создать новый скрипт»</b> → вставьте код → <code>Ctrl+S</code> / <code>Cmd+S</code>.</li>
+                </ol>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+                <div class="font-bold text-amber-300 font-mono">2. Firefox (ПК и Android) — Violentmonkey / Tampermonkey</div>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                  <li>Установите расширение <b>Violentmonkey</b> (рекомендуется для Firefox) или <b>Tampermonkey</b> из каталога Firefox Add-ons.</li>
+                  <li>Нажмите кнопку <b>«⬇️ Установить / Скачать (.user.js)»</b> — расширение сразу предложит установить скрипт. Подтвердите установку.</li>
+                  <li>На Android-версии Firefox установка и обновление работают точно так же внутри браузера.</li>
+                </ol>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+                <div class="font-bold text-cyan-300 font-mono">3. Safari на Mac (macOS) — Userscripts (бесплатно)</div>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                  <li>Установите бесплатное приложение <b>Userscripts</b> из Mac App Store (или платный Tampermonkey for Safari).</li>
+                  <li>Откройте <i>Safari → Настройки → Расширения</i>, включите <b>Userscripts</b> и разрешите доступ для сайта <b>gwars.io</b> (<i>«Всегда разрешать на этом веб-сайте»</i>).</li>
+                  <li>В приложении/иконке Userscripts выберите папку хранения (например, <code>Documents/Scripts</code>) и сохраните туда скачанный файл <code>.user.js</code> — скрипт подхватится автоматически.</li>
+                </ol>
+              </div>
+
+              <div class="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-2">
+                <div class="font-bold text-violet-300 font-mono">4. Safari на iPhone / iPad (iOS) — Userscripts</div>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-slate-300">
+                  <li>Установите <b>Userscripts</b> из App Store. Откройте <i>Настройки iOS → Safari → Расширения → Userscripts</i> → включите и дайте доступ к <b>gwars.io</b>.</li>
+                  <li>Откройте приложение Userscripts и выберите папку в «Файлах» (например, <code>iCloud Drive/Scripts</code>).</li>
+                  <li>Скачайте нужный <code>.user.js</code> с этой страницы и переместите его в ту же папку (или в Safari нажмите иконку <code>АА</code> / пазла → Userscripts → <code>+</code> → вставьте код).</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-300">
+              ✅ После установки обновите страницу в игре (<code>F5</code> / <code>Cmd+R</code>). Если скрипт обновился на сайте — нажмите «Скачать» повторно и подтвердите перезапись/обновление в расширении.
+            </div>
+          </div>
         `;
       } else if (activeArsenalTab === 'planner') {
         const rows = champRosterPlan.map((p, idx) => `
