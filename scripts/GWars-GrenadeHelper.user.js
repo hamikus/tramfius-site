@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         GWars GrenadeHelper
 // @namespace    https://tramfius.ru/
-// @version      1.0.0
-// @description  Автономный тактический помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса (1-5), дальность до 20+ шагов, учет союзников, подсветка сплеша на поле.
+// @version      1.1.0
+// @description  Автономный оптимизированный помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса (1-5), дальность до 20+ шагов, учет союзников, подсветка сплеша без лагов.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/warlog.php*
 // @match        https://*.gwars.io/b0/b.php*
@@ -87,12 +87,8 @@
                 gap: 6px;
                 flex-wrap: wrap;
             }
-            .gw-gh-body {
-                padding: 6px 8px;
-            }
-            .gw-gh-body.collapsed {
-                display: none;
-            }
+            .gw-gh-body { padding: 6px 8px; }
+            .gw-gh-body.collapsed { display: none; }
             .gw-gh-controls {
                 display: flex;
                 flex-wrap: wrap;
@@ -176,7 +172,7 @@
     const init = () => {
         injectStyles();
 
-        const chatLog = document.getElementById('chatlog_block0') || document.querySelector('div[id*="chatlog_block"]');
+        const getChatLog = () => document.getElementById('chatlog_block0') || document.querySelector('div[id*="chatlog_block"]');
         const chatForm = document.getElementById('message_to_warlog')
             ? document.getElementById('message_to_warlog').form
             : (document.querySelector('input[name="msg"]') ? document.querySelector('input[name="msg"]').form : null);
@@ -190,12 +186,15 @@
                 cbRoot.parentNode.insertBefore(root, cbRoot.nextSibling);
             } else if (chatForm && chatForm.parentNode) {
                 chatForm.parentNode.insertBefore(root, chatForm);
-            } else if (chatLog && chatLog.parentNode) {
-                chatLog.parentNode.insertBefore(root, chatLog);
             } else {
-                const mainTable = document.querySelector('table.wbmap') || document.querySelector('table');
-                if (mainTable && mainTable.parentNode) mainTable.parentNode.insertBefore(root, mainTable);
-                else document.body.insertBefore(root, document.body.firstChild);
+                const logEl = getChatLog();
+                if (logEl && logEl.parentNode) {
+                    logEl.parentNode.insertBefore(root, logEl);
+                } else {
+                    const mainTable = document.querySelector('table.wbmap') || document.querySelector('table');
+                    if (mainTable && mainTable.parentNode) mainTable.parentNode.insertBefore(root, mainTable);
+                    else document.body.insertBefore(root, document.body.firstChild);
+                }
             }
         }
 
@@ -204,6 +203,13 @@
         let userRadius = parseInt(st.getItem('GW_GH_Radius') || '0', 10);
         let userRange = parseInt(st.getItem('GW_GH_Range') || '20', 10);
         let avoidAllies = st.getItem('GW_GH_AvoidAllies') !== '0';
+
+        // Кэш состояния для исключения лишних перерисовок при тиках таймера
+        let lastLogLen = -1;
+        let cachedUsedGrenades = new Set();
+        let lastRenderSignature = '';
+        let cachedAllPlayers = [];
+        let activeHighlighted = [];
 
         const getChatInput = () =>
             document.querySelector('input[name="msg"]') ||
@@ -217,12 +223,17 @@
         };
 
         const parseSpentGrenades = () => {
+            const logEl = getChatLog();
+            const txt = logEl ? logEl.textContent : '';
+            if (txt.length === lastLogLen) return cachedUsedGrenades;
+            lastLogLen = txt.length;
             const used = new Set();
-            const txt = chatLog ? chatLog.textContent : (document.body ? document.body.textContent : '');
-            txt.split('\n').forEach((line) => {
-                const m = /([^\s:,[\]]+)(?:\s*\[\d+\])?[\s\S]*?(бросил|метнул|кинул)[\s\S]*?(гранату|свет|дым|ирис|грен|emp)/i.exec(line);
-                if (m) used.add(m[1].trim().toLowerCase());
-            });
+            const re = /([^\s:,[\]]+)(?:\s*\[\d+\])?[^\n]*?(?:бросил|метнул|кинул)[^\n]*?(?:гранату|свет|дым|ирис|грен|emp)/gi;
+            let m;
+            while ((m = re.exec(txt)) !== null) {
+                used.add(m[1].trim().toLowerCase());
+            }
+            cachedUsedGrenades = used;
             return used;
         };
 
@@ -237,29 +248,31 @@
             const tagEl = card.querySelector('span.battletags');
             const pos = tagEl ? tagEl.textContent.trim() : '';
 
-            const hpMatch = /HP:\s*(\d+)\/(\d+)/.exec(card.textContent || '');
+            const cardText = card.textContent || '';
+            const hpMatch = /HP:\s*(\d+)\/(\d+)/.exec(cardText);
             const curHp = hpMatch ? parseInt(hpMatch[1], 10) : 0;
             const maxHp = hpMatch ? parseInt(hpMatch[2], 10) : 1;
             const isAlive = curHp > 0;
 
-            const distMatch = /Расстояние:\s*([^\s<]+)/.exec(card.textContent || '');
+            const distMatch = /Расстояние:\s*([^\s<]+)/.exec(cardText);
             const coord = distMatch ? parseCoordinate(distMatch[1]) : null;
 
             let grenadeId = '';
             let grenadeName = '';
             let grenadeRadius = 0;
 
-            card.querySelectorAll('a[href*="item.php?item_id="]').forEach((link) => {
-                if (grenadeId) return;
-                const m = link.href.match(/\?item_id=([^&$]+)/);
-                if (!m) return;
+            const itemLinks = card.querySelectorAll('a[href*="item.php?item_id="]');
+            for (let i = 0; i < itemLinks.length; i++) {
+                const m = itemLinks[i].href.match(/\?item_id=([^&$]+)/);
+                if (!m) continue;
                 const itemId = m[1].toLowerCase();
                 if (BELT_GRENADE_DB[itemId]) {
                     grenadeId = itemId;
                     grenadeName = BELT_GRENADE_DB[itemId].name;
                     grenadeRadius = BELT_GRENADE_DB[itemId].radius;
+                    break;
                 }
-            });
+            }
 
             return {
                 cardEl: card,
@@ -299,29 +312,24 @@
         };
 
         const highlightSplash = (targetCoord, splashRadius, targetNick) => {
-            document.querySelectorAll('.gw-gh-epicenter, .gw-gh-splash').forEach((el) => {
-                el.classList.remove('gw-gh-epicenter', 'gw-gh-splash');
-            });
+            for (let i = 0; i < activeHighlighted.length; i++) {
+                activeHighlighted[i].classList.remove('gw-gh-epicenter', 'gw-gh-splash');
+            }
+            activeHighlighted = [];
             if (targetCoord === null || targetCoord === undefined) return;
 
-            document.querySelectorAll('.customscroll').forEach((card) => {
-                const distMatch = /Расстояние:\s*([^\s<]+)/.exec(card.textContent || '');
-                const coord = distMatch ? parseCoordinate(distMatch[1]) : null;
-                if (coord === null) return;
-                const nickEl =
-                    card.querySelector('a[href*="/info.php?id="] b') ||
-                    card.querySelector('a[href*="/info.php?id="]') ||
-                    card.querySelector('a[href*="npc"] b') ||
-                    card.querySelector('b');
-                const nick = nickEl ? nickEl.textContent.trim().replace(/\s*\[NPC\]/i, '') : '';
-
-                const d = Math.abs(coord - targetCoord);
-                if (coord === targetCoord && nick === targetNick) {
-                    card.classList.add('gw-gh-epicenter');
+            for (let i = 0; i < cachedAllPlayers.length; i++) {
+                const p = cachedAllPlayers[i];
+                if (p.coord === null || !p.cardEl) continue;
+                const d = Math.abs(p.coord - targetCoord);
+                if (p.coord === targetCoord && p.nick === targetNick) {
+                    p.cardEl.classList.add('gw-gh-epicenter');
+                    activeHighlighted.push(p.cardEl);
                 } else if (d <= splashRadius) {
-                    card.classList.add('gw-gh-splash');
+                    p.cardEl.classList.add('gw-gh-splash');
+                    activeHighlighted.push(p.cardEl);
                 }
-            });
+            }
         };
 
         const computeBestThrow = (myTeam, oppTeam, myNick) => {
@@ -397,7 +405,7 @@
             };
         };
 
-        const render = () => {
+        const render = (force = false) => {
             const usedGrenades = parseSpentGrenades();
             const { leftContainer, rightContainer } = collectContainers();
 
@@ -407,6 +415,7 @@
 
             const leftPlayers = parseList(leftContainer);
             const rightPlayers = parseList(rightContainer);
+            cachedAllPlayers = leftPlayers.concat(rightPlayers);
 
             const myNickEl =
                 document.querySelector('.gw-header-col2 a[href*="/info.php?id="] b') ||
@@ -419,6 +428,20 @@
                 if (leftPlayers.some((p) => p.nick.toLowerCase() === myNick.toLowerCase())) activeSide = 'left';
                 else if (rightPlayers.some((p) => p.nick.toLowerCase() === myNick.toLowerCase())) activeSide = 'right';
             }
+
+            const sigParts = [
+                isCollapsed ? '1' : '0',
+                activeSide,
+                userRadius,
+                userRange,
+                avoidAllies ? '1' : '0',
+                usedGrenades.size,
+                leftPlayers.map((p) => `${p.nick}:${p.coord}:${p.curHp}:${p.grenadeId}`).join(','),
+                rightPlayers.map((p) => `${p.nick}:${p.coord}:${p.curHp}:${p.grenadeId}`).join(',')
+            ];
+            const signature = sigParts.join('|');
+            if (!force && signature === lastRenderSignature) return;
+            lastRenderSignature = signature;
 
             const myTeam = activeSide === 'left' ? leftPlayers : rightPlayers;
             const oppTeam = activeSide === 'left' ? rightPlayers : leftPlayers;
@@ -504,20 +527,20 @@
             document.getElementById('gw-gh-toggle-btn')?.addEventListener('click', () => {
                 isCollapsed = !isCollapsed;
                 st.setItem('GW_GH_Collapsed', isCollapsed ? '1' : '0');
-                render();
+                render(true);
             });
 
             document.getElementById('gw-gh-side-btn')?.addEventListener('click', () => {
                 mySide = activeSide === 'left' ? 'right' : 'left';
                 st.setItem('GW_GH_Side', mySide);
-                render();
+                render(true);
             });
 
             root.querySelectorAll('[data-gh-rad]').forEach((btn) => {
                 btn.addEventListener('click', () => {
                     userRadius = parseInt(btn.getAttribute('data-gh-rad'), 10);
                     st.setItem('GW_GH_Radius', String(userRadius));
-                    render();
+                    render(true);
                 });
             });
 
@@ -525,14 +548,14 @@
                 btn.addEventListener('click', () => {
                     userRange = parseInt(btn.getAttribute('data-gh-range'), 10);
                     st.setItem('GW_GH_Range', String(userRange));
-                    render();
+                    render(true);
                 });
             });
 
             document.getElementById('gw-gh-avoid-allies')?.addEventListener('change', (e) => {
                 avoidAllies = e.target.checked;
                 st.setItem('GW_GH_AvoidAllies', avoidAllies ? '1' : '0');
-                render();
+                render(true);
             });
 
             document.getElementById('gw-gh-send-best')?.addEventListener('click', (e) => {
@@ -568,24 +591,31 @@
             });
         };
 
-        render();
+        render(true);
 
         let renderTimer = null;
         const scheduleRender = () => {
             if (renderTimer) clearTimeout(renderTimer);
             renderTimer = setTimeout(() => {
                 try {
-                    render();
+                    render(false);
                 } catch (e) {
                     console.error('[GWars GrenadeHelper]', e);
                 }
-            }, 300);
+            }, 450);
         };
 
+        // Следим только за ключевыми изменениями (игнорируем тики таймеров и собственные правки)
         const observer = new MutationObserver((mutations) => {
-            const isOwn = mutations.every((m) => root.contains(m.target));
-            if (isOwn) return;
-            scheduleRender();
+            let needUpdate = false;
+            for (let i = 0; i < mutations.length; i++) {
+                const t = mutations[i].target;
+                if (root.contains(t)) continue;
+                if (t.id && /timer|clock|online/i.test(t.id)) continue;
+                needUpdate = true;
+                break;
+            }
+            if (needUpdate) scheduleRender();
         });
         observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
 
