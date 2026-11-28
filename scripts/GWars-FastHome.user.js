@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GWars FastHome (Auto Fly Home)
 // @namespace    https://tramfius.ru/
-// @version      1.0.4
+// @version      1.0.5
 // @description  Добавляет кнопку ДОМОЙ в верхнюю панель навигации и автоматически отправляет персонажа в сектор с домом (по GPS или пошагово по карте с ожиданием таймера). ПКМ по кнопке — выбор дома/координат.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/*
@@ -300,28 +300,40 @@
         return !abortFlag;
     };
 
-    const tryGpsFly = async (doc, target) => {
-        const { sxy, objectId } = target;
-        if (!sxy) return { ok: false };
+    const tryGpsFly = (doc, target) => {
+        const { sxy, objectId, sectorName } = target;
 
-        // 1. Ищем готовую ссылку GPS на /map.php
+        // 1. Ищем точную ссылку GPS в #listmap_sector_select по названию сектора
+        if (sectorName) {
+            const cleanSec = sectorName.replace(/^\[[GZOPS]\]\s*/i, '').trim().toLowerCase();
+            const rows = Array.from(doc.querySelectorAll('#listmap_sector_select [onclick], #listmap_sector_select a'));
+            for (const el of rows) {
+                const txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+                if (!txt.includes(cleanSec)) continue;
+                const oc = el.getAttribute('onclick') || '';
+                const href = el.getAttribute('href') || '';
+                const urlM = oc.match(/['"]([^'"]*map\.move\.php[^'"]*)['"]/i) || href.match(/(.*map\.move\.php.*)/i);
+                if (urlM) {
+                    return new URL(urlM[1], location.origin).toString();
+                }
+            }
+        }
+
+        // 2. Ищем прямую ссылку gps=1 на /map.php
         const gpsLinks = Array.from(doc.querySelectorAll('a[href*="map.move.php"][href*="gps=1"]'));
         const direct = gpsLinks.find((a) => {
             const h = a.getAttribute('href') || '';
             return (sxy && h.includes(`sxy=${sxy}`)) || (objectId && h.includes(`o.${objectId}`));
         });
-
-        let gpsUrl = direct ? new URL(direct.getAttribute('href'), location.origin).toString() : null;
-        if (!gpsUrl) {
-            gpsUrl = `${location.origin}/map.move.php?gps=1&sxy=${encodeURIComponent(sxy)}${objectId ? `&sr=o.${encodeURIComponent(objectId)}` : ''}&md=168`;
+        if (direct) {
+            return new URL(direct.getAttribute('href'), location.origin).toString();
         }
 
-        const res = await fetchDoc(gpsUrl);
-        const txt = res.doc.body?.innerText || '';
-        if (/ошибка|нельзя|невозможно|нет gps|недоступ|далеко|другой остров|недостаточно/i.test(txt)) {
-            return { ok: false, reason: txt.slice(0, 120) };
+        // 3. Fallback: стандартный GPS URL
+        if (sxy) {
+            return `${location.origin}/map.move.php?gps=1&sxy=${encodeURIComponent(sxy)}${objectId ? `&sr=o.${encodeURIComponent(objectId)}` : ''}&md=168`;
         }
-        return { ok: true, res };
+        return null;
     };
 
     const pickBestStepUrl = (doc, targetX, targetY) => {
@@ -407,17 +419,22 @@
                 return;
             }
 
-            // 1. Пробуем GPS-перелёт
-            showToast(`Лечу домой в [${target.sxy}] по GPS...`, { persist: true, showStop: true });
-            const gpsAttempt = await tryGpsFly(mapRes.doc, target);
-            if (gpsAttempt.ok) {
-                const waitSec = parseWaitSeconds(gpsAttempt.res.doc, gpsAttempt.res.html);
-                if (waitSec > 0) {
-                    const ok = await waitTimerWithToast(waitSec + 1, `Перелёт в [${target.sxy}]`);
-                    if (!ok) return;
-                }
-                showToast(`Прилетели в [${target.sxy}]!`);
-                location.href = (cfg.openAfter && target.objectId) ? `/object.php?id=${target.objectId}` : '/map.php';
+            // Проверка острова: если дом на другом острове — предупреждаем сразу
+            const curIslM = curSecName.match(/\[([GZOPS])\]/i);
+            const tgtIslM = (target.island || target.sectorName || '').match(/\[([GZOPS])\]/i);
+            if (curIslM && tgtIslM && curIslM[1].toUpperCase() !== tgtIslM[1].toUpperCase()) {
+                showToast(`Дом на другом острове [${tgtIslM[1].toUpperCase()}], а вы на [${curIslM[1].toUpperCase()}]. Нужен порт!`, {
+                    isErr: true,
+                    showSettings: true
+                });
+                return;
+            }
+
+            // 1. Прямой GPS-перелёт через реальный переход (location.href), без фейковых таймеров
+            const gpsUrl = tryGpsFly(mapRes.doc, target);
+            if (gpsUrl) {
+                showToast(`Отправляю по GPS в [${target.sxy}]...`);
+                location.href = gpsUrl;
                 return;
             }
 
