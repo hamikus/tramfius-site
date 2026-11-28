@@ -155,7 +155,7 @@
         items.unshift({
           icon: '🛠️',
           title: 'Арсенал и Скрипты #889 (Сессия)',
-          sub: 'CoordBattle, Планировщик Чемпионата, BB-коды',
+          sub: 'GrenadeHelper, Планировщик Чемпионата, BB-коды',
           action: "closeCommandPalette(); location.hash='#secret-room'; showSyndicateArsenalView();"
         });
       }
@@ -247,7 +247,7 @@
       const tabsHtml = `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
           <div class="flex flex-wrap gap-2">
-            <button onclick="switchArsenalTab('scripts')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'scripts' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">📜 Скрипты (CoordBattle)</button>
+            <button onclick="switchArsenalTab('scripts')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'scripts' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">💣 Скрипты (GrenadeHelper)</button>
             <button onclick="switchArsenalTab('planner')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'planner' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">🎯 Планировщик Чемпионата</button>
             <button onclick="switchArsenalTab('bbcode')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'bbcode' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">✍️ Генератор BB-кодов GWars</button>
           </div>
@@ -261,16 +261,16 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
             <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-emerald-500/30 space-y-3">
               <div class="flex items-center justify-between">
-                <h4 class="text-base font-extrabold text-white font-display">⚔️ CoordBattle NextGen (v2.0)</h4>
+                <h4 class="text-base font-extrabold text-white font-display">💣 GWars GrenadeHelper (v1.0.0)</h4>
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/40">Актуально</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">Тактический юзерскрипт для боёв в GWars.io: отображение дистанции в шагах, подсветка целей, быстрая координация ходов синдиката #889.</p>
+              <p class="text-xs text-slate-300 leading-relaxed">Автономный помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса сплеша (1–5), расчёт цели с учётом дальности (до 20+ шагов), фильтр «не задевать своих» и подсветка зоны поражения на поле.</p>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
-                <li>• Требуется: Tampermonkey / Violentmonkey</li>
-                <li>• Дистрибутив выдаётся строго бойцам #889</li>
+                <li>• Автор: ziller aka Хам_трамвайный</li>
+                <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
               </ul>
               <div class="pt-2 flex flex-wrap gap-2">
-                <button onclick="selectForumCategory('tactics')" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition">📂 Открыть раздел Тактики</button>
+                <a href="scripts/GWars-GrenadeHelper.user.js" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-mono font-bold transition">⬇️ Установить / Скачать (.user.js)</a>
               </div>
             </div>
             <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-cyan-500/30 space-y-3">
