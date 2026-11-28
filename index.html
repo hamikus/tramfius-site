@@ -1318,9 +1318,10 @@
           <p class="text-slate-400 text-xs mt-2">Выберите способ подтверждения квантовой личности:</p>
         </div>
 
-        <!-- Auth Tabs (2 Безопасных Метода) -->
-        <div class="grid grid-cols-2 gap-1.5 p-1 bg-cosmic-900/90 rounded-xl border border-slate-800 mb-6 text-xs font-mono text-center">
+        <!-- Auth Tabs (3 Безопасных Метода) -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-cosmic-900/90 rounded-xl border border-slate-800 mb-6 text-xs font-mono text-center">
           <button onclick="switchAuthTab('gwars')" id="tab-btn-gwars" class="py-2 rounded-lg font-bold transition bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">🎮 GWars ID</button>
+          <button onclick="switchAuthTab('password')" id="tab-btn-password" class="py-2 rounded-lg font-bold transition text-slate-400 hover:text-white">🔐 Пароль</button>
           <button onclick="switchAuthTab('key')" id="tab-btn-key" class="py-2 rounded-lg font-bold transition text-slate-400 hover:text-white">🔑 Ключ-карта</button>
         </div>
 
@@ -1353,6 +1354,23 @@
             </button>
           </div>
           <div id="gwars-auth-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs text-left"></div>
+        </div>
+
+        <!-- Tab 2: Personal Password -->
+        <div id="auth-tab-password" class="hidden space-y-3 text-left">
+          <div>
+            <label class="block text-xs font-mono text-slate-300 mb-1">GWars ID или Никнейм:</label>
+            <input type="text" id="pw-login-input" placeholder="например, ziller или 514959" class="w-full bg-cosmic-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
+          </div>
+          <div>
+            <label class="block text-xs font-mono text-slate-300 mb-1">Личный пароль:</label>
+            <input type="password" id="pw-pass-input" placeholder="••••••••" class="w-full bg-cosmic-900/90 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 font-mono">
+          </div>
+          <button onclick="passwordLoginAuth()" id="pw-login-btn" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-cyan-500/20">
+            Войти по паролю 🔐
+          </button>
+          <p class="text-[11px] text-slate-400">Пароль задаётся после первого входа через одноразовый код GWars ID. Забыли пароль? Войдите заново через вкладку «🎮 GWars ID».</p>
+          <div id="pw-auth-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs"></div>
         </div>
 
         <!-- Tab 3: Master Key -->
@@ -1685,7 +1703,7 @@
     }
 
     function switchAuthTab(tab) {
-      ['gwars', 'key'].forEach(t => {
+      ['gwars', 'password', 'key'].forEach(t => {
         const btn = document.getElementById('tab-btn-' + t);
         const pane = document.getElementById('auth-tab-' + t);
         if (!btn || !pane) return;
@@ -1697,6 +1715,78 @@
           pane.classList.add('hidden');
         }
       });
+    }
+
+    async function passwordLoginAuth() {
+      const login = document.getElementById('pw-login-input').value.trim();
+      const password = document.getElementById('pw-pass-input').value;
+      const errBox = document.getElementById('pw-auth-error');
+      errBox.classList.add('hidden');
+      if (!login || !password) {
+        errBox.textContent = 'Введите GWars ID / никнейм и пароль!';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      const btn = document.getElementById('pw-login-btn');
+      btn.textContent = 'Проверка...';
+      btn.disabled = true;
+      try {
+        const res = await fetch(FORUM_API + '/auth/password/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ login, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          localStorage.setItem('pe_forum_token', data.token);
+          currentUser = data.user;
+          closeSecretRoomModal();
+          updateForumUserUI();
+          loadForumCategories();
+          if (!data.user.has_password) {
+            setTimeout(() => openSetPasswordPrompt(true), 250);
+          }
+        } else {
+          errBox.textContent = data.error || 'Неверный логин или пароль.';
+          errBox.classList.remove('hidden');
+        }
+      } catch (e) {
+        errBox.textContent = 'Ошибка сети при обращении к серверу.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.textContent = 'Войти по паролю 🔐';
+        btn.disabled = false;
+      }
+    }
+
+    async function openSetPasswordPrompt(isFirstTime = false) {
+      if (!currentUser) return;
+      const msg = isFirstTime
+        ? 'Привязка GWars ID успешна (код сгорел)! Задайте личный пароль (от 6 символов), чтобы в следующий раз входить без правки профиля в игре:'
+        : 'Введите новый личный пароль (от 6 символов):';
+      const newPw = prompt(msg);
+      if (!newPw) return;
+      if (newPw.length < 6) {
+        alert('Пароль должен быть не короче 6 символов!');
+        return;
+      }
+      try {
+        const res = await fetch(FORUM_API + '/auth/password/set', {
+          method: 'POST',
+          headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: newPw })
+        });
+        const data = await res.json();
+        if (data.success) {
+          currentUser.has_password = true;
+          updateForumUserUI();
+          alert('✅ Личный пароль сохранён! Теперь можно входить по вкладке «🔐 Пароль» с любого устройства.');
+        } else {
+          alert(data.error || 'Не удалось сохранить пароль.');
+        }
+      } catch (e) {
+        alert('Ошибка сети при сохранении пароля.');
+      }
     }
 
     let pendingGwarsId = null;
@@ -1767,6 +1857,9 @@
           closeSecretRoomModal();
           updateForumUserUI();
           loadForumCategories();
+          if (!data.user.has_password) {
+            setTimeout(() => openSetPasswordPrompt(true), 250);
+          }
         } else {
           errBox.textContent = data.error || 'Код пока не найден на странице.';
           errBox.classList.remove('hidden');
@@ -1803,6 +1896,9 @@
           closeSecretRoomModal();
           updateForumUserUI();
           loadForumCategories();
+          if (!data.user.has_password) {
+            setTimeout(() => openSetPasswordPrompt(true), 250);
+          }
         } else {
           errBox.textContent = data.error || 'Неверная ключ-карта!';
           errBox.classList.remove('hidden');
@@ -1839,6 +1935,9 @@
           closeSecretRoomModal();
           updateForumUserUI();
           loadForumCategories();
+          if (!data.user.has_password) {
+            setTimeout(() => openSetPasswordPrompt(true), 250);
+          }
         } else {
           if (errBox) {
             errBox.textContent = data.error || 'Ошибка авторизации через Telegram';
@@ -2088,6 +2187,9 @@
             <span class="text-xs font-bold text-white font-mono">${currentUser.nickname}</span>
             ${getRoleBadge(currentUser.role, currentUser.nickname)}
           </div>
+          <button onclick="openSetPasswordPrompt(false)" class="text-xs ${currentUser.has_password ? 'text-slate-300 bg-slate-800/60 border-slate-700/60' : 'text-amber-300 bg-amber-500/15 border-amber-500/40'} hover:text-white font-mono transition px-2.5 py-1.5 rounded-lg border flex items-center gap-1 whitespace-nowrap" title="Задать или изменить личный пароль для входа">
+            <span>🔐</span> <span class="hidden lg:inline">${currentUser.has_password ? 'Пароль' : 'Задать пароль'}</span>
+          </button>
           <button onclick="toggleSecretRoomFullscreen()" id="secret-room-fs-btn" class="text-xs text-cyan-300 hover:text-white font-mono transition px-2.5 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 flex items-center gap-1 whitespace-nowrap" title="Развернуть на весь экран">
             <span id="secret-room-fs-icon">⛶</span> <span class="hidden xl:inline" id="secret-room-fs-label">На весь экран</span>
           </button>
