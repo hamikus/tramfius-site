@@ -155,7 +155,7 @@
         items.unshift({
           icon: '🛠️',
           title: 'Арсенал и Скрипты #889 (Сессия)',
-          sub: 'GrenadeHelper, Планировщик Чемпионата, BB-коды',
+          sub: isScriptsAllowed(currentUser) ? 'GrenadeHelper, Планировщик Чемпионата, BB-коды' : 'Планировщик Чемпионата, BB-коды',
           action: "closeCommandPalette(); location.hash='#secret-room'; showSyndicateArsenalView();"
         });
       }
@@ -215,6 +215,18 @@
       if (icon) icon.textContent = secretRoomExpanded ? '🗗' : '⛶';
     }
 
+    const SCRIPTS_WHITELIST = {
+      ids: ['514959', '151820', '2333585'],
+      nicks: ['ziller', 'zhenka', 'magical owl']
+    };
+
+    function isScriptsAllowed(user) {
+      if (!user) return false;
+      const gid = String(user.gwars_id || '').trim();
+      const nick = String(user.nickname || '').trim().toLowerCase();
+      return SCRIPTS_WHITELIST.ids.includes(gid) || SCRIPTS_WHITELIST.nicks.includes(nick);
+    }
+
     let activeArsenalTab = 'scripts';
     let champRosterPlan = JSON.parse(localStorage.getItem('pe_champ_plan_889') || '[{"nick":"ziller","role":"Штурм","steps":12,"note":"Центр"},{"nick":"zhenka","role":"Снайпер","steps":22,"note":"Фланг"}]');
 
@@ -232,6 +244,7 @@
 
     function switchArsenalTab(tab) {
       if (!currentUser) return;
+      if (tab === 'scripts' && !isScriptsAllowed(currentUser)) return;
       activeArsenalTab = tab;
       renderArsenalContent();
     }
@@ -241,13 +254,17 @@
         renderLockedChamber();
         return;
       }
+      const canViewScripts = isScriptsAllowed(currentUser);
+      if (activeArsenalTab === 'scripts' && !canViewScripts) {
+        activeArsenalTab = 'planner';
+      }
       const area = document.getElementById('forum-content-area');
       if (!area) return;
 
       const tabsHtml = `
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-slate-800/80">
           <div class="flex flex-wrap gap-2">
-            <button onclick="switchArsenalTab('scripts')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'scripts' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">💣 Скрипты #889</button>
+            ${canViewScripts ? `<button onclick="switchArsenalTab('scripts')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'scripts' ? 'bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">💣 Скрипты #889</button>` : ''}
             <button onclick="switchArsenalTab('planner')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'planner' ? 'bg-amber-500/20 text-amber-300 border border-amber-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">🎯 Планировщик Чемпионата</button>
             <button onclick="switchArsenalTab('bbcode')" class="px-3.5 py-2 rounded-xl font-mono text-xs font-bold transition ${activeArsenalTab === 'bbcode' ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/50' : 'bg-slate-900/60 text-slate-400 hover:text-white border border-slate-800'}">✍️ Генератор BB-кодов GWars</button>
           </div>
@@ -256,7 +273,7 @@
       `;
 
       let bodyHtml = '';
-      if (activeArsenalTab === 'scripts') {
+      if (activeArsenalTab === 'scripts' && canViewScripts) {
         bodyHtml = `
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-left">
             <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-emerald-500/30 space-y-3">
