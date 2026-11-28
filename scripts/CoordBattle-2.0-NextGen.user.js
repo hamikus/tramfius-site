@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CoordBattle Smart-Edition (2.8)
 // @namespace    https://tramfius.ru/
-// @version      2.8.6
+// @version      2.8.7
 // @description  Ультра-компактный Smart-HUD для GanjaWars: точный ДЦ, радар замен (R/2), расчет модификаций (+дальность), чекбоксы чата (* / !*), актуальный каталог MAX/ПРЕДМАКС АРТ-вооружения (включая ноябрь 2026).
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/warlog.php*
@@ -67,38 +67,99 @@
         'default':   { name: 'Mk6 Breacher (MAX)', range: 34, radius: 4 }
     };
 
-    // Базовые дальности оружия
-    const WEAPON_RANGES = {
-        // Снайперки
-        'parallax': 44, 'tessera': 42, 'arc50': 42, 'hpr': 40, 'cheytac': 40, 'barrett': 38, 'dsr1': 38, 'trg': 36,
-        'blaser': 35, 'msr': 35, 'awm': 34, 'awp': 34, 'm110': 34, 'sateravi': 34, 'psg1': 32,
-        'thor': 32, 'svd': 30, 'm40': 30, 'steyr_scout': 30, 'mauser93': 30, 'vss': 28, 'ar10': 28,
+    // Базовые дальности оружия (актуально с gwars.io/shop.php + shopc.php)
+    const WEAPON_GROUPS = {
+        snipe: {
+            'parallax': 44, 'tessera': 42, 'arc50': 42, 'hpr': 40, 'dsr1': 38, 'talon': 38,
+            'wildfire': 36, 'sv18': 36, 'msr': 35, 'bar': 34, 'm110': 34, 'awm': 34, 'sateravi': 34,
+            'sr100': 33, 'thor': 32, 'gepard': 31, 'ultima': 30, 'bor762': 30, 'amr2': 30, 'mauser93': 30,
+            'r11': 28, 'ksv': 28, 'ar10': 28, 'rangemaster': 28, 'steyr_ste': 28,
+            'bora': 26, 'cz700': 26, 'm85': 26, 'fd308': 25, 'tikka': 24, 'barret_xm500': 24,
+            'savage100fp': 22, 'cs5': 22, 'rt20': 22, 'vssk': 22,
+            'ulr338': 20, 'steyr_iws': 20, 'm24': 20, 'm107': 20, 'm89sr': 20, 'tactical600': 20, 'bfg': 20,
+            'savage10fp': 18, 'f2': 18, 'ssg3000': 18, 'pgm': 18, 'barret': 18,
+            'falcon': 16, 'ssg2000': 16, 'om50': 16, 'svd': 16, 'm76': 16,
+            'b94': 15, 'psg': 15, 'ssg': 14, 'remington700': 14, 'police': 14,
+            'mauser': 12, 'm40': 12, 'cz527': 10, '149s': 8, 'l96': 8, 'svdmini': 4,
+            // Арт/редкие синонимы
+            'cheytac': 40, 'barrett': 38, 'trg': 36, 'blaser': 35, 'awp': 34, 'psg1': 32, 'steyr_scout': 30, 'vss': 28
+        },
+        grenik: {
+            'breacher': 34, 'grg72': 29, 'm32': 28, 'mk47': 27, 'mm1': 24, 'rg6': 24,
+            'm202': 20, 'balkan': 20, 'gmg': 17, 'ags30': 16, 'rpgu': 14,
+            'milkor': 12, 'paw20': 12, 'ptrk': 12, 'grg': 10, 'grom2': 10,
+            'gm94': 8, 'gl06': 8, 'glauncher': 8, 'rpg': 5
+        },
+        pulemet: {
+            'basilisk7': 38, 'av50': 36, 'umg91': 36, 'hmg51': 34, 'hmg70': 34,
+            'rmg50': 32, 'str50': 32, 'ars4': 32, 'ukm': 30, 'onyx': 30,
+            'hk121': 28, 'mg5': 28, 'xk12': 28, 'lwmmg': 26, 'kord': 26,
+            'sw_agc': 25, '23y_pr23': 25, 'pr23': 25, 'shrike': 24, 'xm806': 24, 'zastava': 24,
+            'vektorss77': 22, 'ultimax': 22, 'ng7': 20, 'mg50': 20, 'venom': 20, 'sw_ubl37': 20,
+            'minigun762': 18, 'sturm': 18, 'fort401': 16, 'pkms': 16, 'xm312': 16,
+            'spitfire': 15, 'ares16': 14, 'pssg': 14, 'aat': 14, 'm61': 14, 'mg43': 13,
+            'mg36': 12, 'mg4': 12, 'vz59': 12, 'aa52': 11, 'vickers': 10, 'm16lmg': 10, 'rpk74': 10,
+            'pkm': 9, 'm60': 8, 'sig710': 8, 'hk21': 8, 'ameli': 8,
+            'galil': 7, 'type67': 7, 'zb53': 7, 'nsv': 6, 'saw': 6, 'p41': 6, 'ar70': 6,
+            'type62': 6, 'mg3': 6, 'm16a2': 6, 'bren': 6, 'pkp': 6, 'l86': 4, 'fnmag': 4,
+            'type95': 2, 'lewis': 2, 'fn_min': 1
+        },
+        auto: {
+            'outrider': 42, 'ar62': 40, 'blackarms': 38, 'bushmaster': 36, 'tailwind': 36,
+            'sigmcx': 34, 'mrx81': 34, 'rec7': 32, 'sc2010': 32, 'sr7': 32,
+            'thales_grl': 30, 'thales': 30, 'arx200': 30, 'm468': 29,
+            'sw_m6': 28, 'ace': 28, 'cz805': 28, 'soar': 28,
+            'enfield80': 26, 'sw_gl1': 26, 'sig552': 26, 'colt692': 24, 'tiger': 24, 'g41': 24, 'sw_gp34': 24,
+            'vektor': 22, 'g36': 22, 'sw_xgl40': 22, 'hk762': 21,
+            'sw_m203': 20, 'hk417': 20, 'ak103': 20, 'steyr_a3': 20, 'm17s': 18, 'tkb517': 18,
+            'xcr': 17, 'bofors': 16, 'aps95': 16, 'sw_pubgl': 16, 'taiga': 16,
+            'fnscar': 15, 'ka90': 15, 'fs2000': 14, 'groza': 14, 'hk_416': 14,
+            'm82': 13, 'fnfnc': 13, 'fnfal': 12, 'sr88': 12, 'arx160': 12, 'fara83': 12, 'cz_sa': 12, 'sar': 12, 'f2000': 12,
+            'g3aa': 10, 'g3': 10, 'm14': 10, 'sig': 10, 'an94': 10,
+            'stg44': 8, 'trw': 8, 'steyr': 7, 'xm8': 6, 'sg541': 6, 'oicw': 6,
+            'hk53': 4, 'l1a1': 4, 'g11': 4, 'ak_74': 2, 'm16': 2, 'schmeisser': 2, 'ak47': 2, 'aks': 0
+        },
+        drob: {
+            'obsidian': 38, 'haymaker': 36, 'vortex': 35, 'r15': 34, 'caiman': 34,
+            'xtr12': 32, 'mastiff': 32, 'origin12s': 30, 'ns90': 29,
+            'fabarm': 28, 'sw_m6_sg': 28, 'phantom812': 28, 'srm1216': 26, 'sw_gl1_sg': 26, 'uts15': 26,
+            'fnslp': 24, 'versamax': 22, 'r8': 22, 'usas15': 22, 'sw_xgl40_sg': 22, 'xm26': 20,
+            'spas15': 18, 'ksg': 18, 'liberator': 16, 'sw_pubgl_sg': 16, 'usas12': 14,
+            'benelli': 12, 'vepr': 12, 'mossberg': 12, 'saiga': 10, 'mag7': 7, 'toz': 7,
+            'neostead': 6, 'rmb93': 4, 'm37': 4, 'sgun2': 3,
+            'hawk': 2, 'striker': 2, 'remington': 2, 'jackhammer': 1, 'spas12': 0, 'hunter': 0, 'winchester1200': 0
+        },
+        pistol: {
+            'hornet': 41, 'wildcat': 39, 'cobalt': 38, 'rattler': 36, 'riptide': 36,
+            'm9': 34, 'skink': 34, 'k9': 34, 'mpx': 32, 'asmita': 32, 's9': 32,
+            'apc9': 30, 'pmx': 30, 'uzipro': 28, 'gilboa': 28, 'pm06': 26, 'fmg9': 26,
+            'berettamx4': 24, 'mtar21': 24, 'scorpionevo': 22, 'kriss2': 22, 'colt636': 20,
+            'kedr': 16, 'mp7': 15, 'bizon': 14, '90m1': 13, 'agram': 12, 'p90': 12, 'scorpion': 12,
+            'mpi81': 10, 'vihr': 10, 'fmk3': 10, 'walther': 10, 'stkinetics': 10, 'berettam12': 10,
+            'colt': 8, 'ingram': 8, 'suomi': 8, 'kashtan': 8, 'saf': 7,
+            'mas38': 4, 'm4': 4, 'mp5': 4, 'gg95': 3, 'lf57': 1, 'magnum': 1,
+            'ump': 0, 'calico': 0, 'uzi': 0, 'eagle': 0, 'ttgun': 0, 'rbcat': 0, 'pm': 0
+        }
+    };
 
-        // Гранатометы
-        'breacher': 34, 'rpg7': 32, 'milkor': 30, 'grg72': 29, 'm32': 28, 'gl06': 28, 'm79': 28,
-        'mk47': 27, 'xm25': 26, 'gm94': 25, 'mm1': 24, 'rg6': 24, 'm202': 20, 'balkan': 20,
-        'gmg': 17, 'ags30': 16, 'rpgu': 14, 'paw20': 12, 'ptrk': 12, 'grg': 10, 'grom2': 10,
-        'glauncher': 8, 'rpg': 5,
+    const WEAPON_RANGES = Object.assign({}, ...Object.values(WEAPON_GROUPS));
+    const WEAPON_TYPE_BY_ID = {};
+    for (const [wType, map] of Object.entries(WEAPON_GROUPS)) {
+        for (const id of Object.keys(map)) WEAPON_TYPE_BY_ID[id] = wType;
+    }
 
-        // Пулеметы
-        'basilisk7': 38, 'av50': 36, 'umg91': 36, 'hmg51': 34, 'rmg50': 32, 'ukm': 30, 'hk121': 28, 'mg5': 28, 'kord': 26,
-        'lwmmg': 26, '23y_pr23': 25, 'pr23': 25, 'pecheneg': 24, 'shrike': 24, 'browning': 24,
-        'pkm': 22, 'm60': 22, 'mg3': 22, 'mg42': 22, 'negev': 22, 'm249': 20, 'rpk': 20, 'ng7': 20,
-
-        // Автоматы / Штурмовые
-        'outrider': 42, 'ar62': 40, 'blackarms': 38, 'bushmaster': 36, 'sigmcx': 34, 'rec7': 32, 'sc2010': 32,
-        'thales_grl': 30, 'thales': 30, 'sw_m6': 28, 'ace': 28, 'colt692': 24, 'ak103': 22,
-        'scar': 22, 'hk416': 22, 'fn_fal': 22, 'ak': 20, 'ak47': 20, 'ak74': 20, 'm16': 20,
-        'g36': 20, 'aug': 20, 'tar21': 20, 'val': 18,
-
-        // Дробовики
-        'obsidian': 38, 'haymaker': 36, 'vortex': 35, 'r15': 34, 'xtr12': 32, 'origin12s': 30, 'fabarm': 28, 'sw_m6_sg': 28,
-        'usas': 10, 'jackhammer': 10, 'spas12': 8, 'protecta': 8, 'saiga': 8, 'benelli': 8,
-        'remington': 7, 'mossberg': 7, 'mag7': 6,
-
-        // ПП / Пистолеты
-        'hornet': 41, 'wildcat': 39, 'cobalt': 38, 'rattler': 36, 'm9': 34, 'mpx': 32, 'apc9': 30, 'uzipro': 28, 'pm06': 26,
-        'eagle': 3, 'tt': 3, 'glock': 2, 'pm': 2, 'beretta': 2, 'colt': 2, 'hawk': 1
+    // Все моды оружия в игре (id из &m= / &mb= и теги [TAG], вкл. бонус к дальности)
+    const WEAPON_MODS_DB = {
+        '6':  { tag: 'lb',  range: 2 }, // [LB] Longbow Barrel
+        '8':  { tag: 'jl',  range: 2 }, // [JL] JackLong
+        '15': { tag: 'dd',  range: 1 }, // [DD] Digital Distance (auto/heavy)
+        '16': { tag: 'ly',  range: 2 }, // [LY] Longshot Yellow
+        '27': { tag: 'bd',  range: 1 }, // [BD] Boom Distance
+        '28': { tag: 'sbd', range: 2 }, // [SBD] Super Boom Distance
+        '34': { tag: 'bp',  range: 2 }, // [BP] Bullet Proof (pistol/pp)
+        '43': { tag: 'dd',  range: 1 }, // [DD] Digital Distance (pistol/pp)
+        '39': { tag: 'fg',  range: 2 }, // [FG] Freakin Gun
+        '41': { tag: 'ho',  range: 2 }  // [HO] Heavy Optics
     };
 
     // Каталог АРТ-оружия: Исключительно MAX и ПРЕДМАКС уровни (включая ноябрь 2026)
@@ -322,57 +383,39 @@
             blastRadius = entry.radius;
         } else if (WEAPON_RANGES[effectiveId]) {
             baseRange = WEAPON_RANGES[effectiveId];
-            if (['parallax', 'tessera', 'arc50', 'hpr', 'barrett', 'cheytac', 'dsr1', 'dsr', 'msr', 'awm', 'm110', 'sateravi', 'thor', 'svd', 'mauser93'].includes(effectiveId)) {
-                weaponType = 'snipe';
-            } else if (['outrider', 'ar62', 'blackarms', 'bushmaster', 'sigmcx', 'rec7', 'sc2010', 'thales'].includes(effectiveId)) {
-                weaponType = 'auto';
-            } else if (['basilisk7', 'av50', 'umg91', 'hmg51', 'rmg50', 'ukm', 'hk121', 'pr23', '23y_pr23'].includes(effectiveId)) {
-                weaponType = 'pulemet';
-            } else if (['obsidian', 'haymaker', 'vortex', 'r15', 'xtr12', 'origin12s'].includes(effectiveId)) {
-                weaponType = 'drob';
-            } else if (['hornet', 'wildcat', 'cobalt', 'rattler', 'm9', 'mpx', 'apc9'].includes(effectiveId)) {
-                weaponType = 'pistol';
-            }
+            weaponType = WEAPON_TYPE_BY_ID[effectiveId] || 'default';
         } else {
             baseRange = lookupWeaponRange(effectiveId, itemText);
         }
 
-        // 3. Анализ модификаторов (+дальность)
+        // 3. Анализ модификаторов и модулей (+дальность, в т.ч. двойные праздничные)
         let bonusRange = 0;
 
-        // Гранатометы: [SBD] (Super Boom Distance) = +2, [BD] (Boom Distance) = +1
-        if (cleanText.includes('[sbd]') || cleanParams.includes('&m=28') || cleanParams.includes('&mb=28')) {
-            bonusRange += 2;
-        } else if (cleanText.includes('[bd]') || cleanParams.includes('&m=27') || cleanParams.includes('&mb=27')) {
-            bonusRange += 1;
+        // Моды по тегу [TAG] или параметрам &m= / &mb=
+        let modBonus = 0;
+        for (const [mId, mInfo] of Object.entries(WEAPON_MODS_DB)) {
+            if (
+                cleanText.includes(`[${mInfo.tag}]`) ||
+                new RegExp(`[?&](?:m|mb)=${mId}(?:&|$)`).test(cleanParams)
+            ) {
+                modBonus = Math.max(modBonus, mInfo.range);
+            }
         }
+        bonusRange += modBonus;
 
-        // Снайперки: [LB] (Longbow Barrel) = +2
-        if (cleanText.includes('[lb]') || cleanParams.includes('&m=6') || cleanParams.includes('&mb=6')) {
-            bonusRange += 2;
+        // Модули / апгрейды дальности (одиночный +1 и двойной праздничный +2)
+        let moduleBonus = 0;
+        if (/[?&]u=1(?:&|$)/.test(cleanParams) || /[?&]up=1(?:&|$)/.test(cleanParams)) moduleBonus += 1;
+        if (/[?&](?:u2|up2)=1(?:&|$)/.test(cleanParams) || /[?&]u=1,1(?:&|$)/.test(cleanParams)) moduleBonus += 1;
+        if (moduleBonus === 0) {
+            const plusHits = (cleanText.match(/дальность\s*\+\s*1|\[\+1\]/gi) || []).length;
+            if (plusHits >= 2 || /\[\+2\]|дальность\s*\+\s*2/i.test(cleanText)) {
+                moduleBonus = 2;
+            } else if (plusHits === 1) {
+                moduleBonus = 1;
+            }
         }
-
-        // Автоматы: [LY] (Longshot Yellow) = +2, [DD] (Digital Distance) = +1
-        if (cleanText.includes('[ly]') || cleanParams.includes('&m=16') || cleanParams.includes('&mb=16')) {
-            bonusRange += 2;
-        } else if (cleanText.includes('[dd]') || cleanParams.includes('&m=15') || cleanParams.includes('&mb=15') || cleanParams.includes('&m=43')) {
-            bonusRange += 1;
-        }
-
-        // Пулеметы: [FG] (Freakin Gun) = +2, [HO] (Heavy Optics) = +2
-        if (cleanText.includes('[fg]') || cleanText.includes('[ho]') || cleanParams.includes('&m=39') || cleanParams.includes('&m=41')) {
-            bonusRange += 2;
-        }
-
-        // Дробовики: [JL] (JackLong) = +2
-        if (cleanText.includes('[jl]') || cleanParams.includes('&m=8') || cleanParams.includes('&mb=8')) {
-            bonusRange += 2;
-        }
-
-        // Пистолеты / ПП: [BP] (Bullet Proof) = +2
-        if (cleanText.includes('[bp]') || cleanParams.includes('&m=34')) {
-            bonusRange += 2;
-        }
+        bonusRange += Math.min(2, moduleBonus);
 
         // 4. Активный спецнавык «Большой взрыв» (+1 к дальности и +1 к радиусу сплеша на ход)
         if (isGrenadier && /большой взрыв/i.test(fullHtmlCard)) {

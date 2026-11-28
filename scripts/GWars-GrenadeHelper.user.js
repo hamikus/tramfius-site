@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GWars GrenadeHelper
 // @namespace    https://tramfius.ru/
-// @version      1.1.0
+// @version      1.2.1
 // @description  Автономный оптимизированный помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса (1-5), дальность до 20+ шагов, учет союзников, подсветка сплеша без лагов.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/warlog.php*
@@ -21,33 +21,109 @@
     const st = localStorage;
 
     const BELT_GRENADE_DB = {
-        'fg8bd':         { name: 'FG-8BD',            radius: 3, type: 'bomb' },
-        'hellsbreath':   { name: "Hell's Breath",     radius: 3, type: 'bomb' },
-        'me85':          { name: 'ME-85',             radius: 3, type: 'bomb' },
-        'm67':           { name: 'M67',               radius: 3, type: 'bomb' },
-        'molotov':       { name: 'Коктейль Молотова', radius: 2, type: 'bomb' },
-        'rgd5':          { name: 'РГД-5',             radius: 2, type: 'bomb' },
-        'f1':            { name: 'Ф-1',               radius: 2, type: 'bomb' },
-        'grenade_f1':    { name: 'Ф-1',               radius: 2, type: 'bomb' },
-        'rg42':          { name: 'РГ-42',             radius: 2, type: 'bomb' },
-        'm26':           { name: 'M26',               radius: 2, type: 'bomb' },
-        'emp_irs':       { name: 'EMP-IRS',           radius: 4, type: 'emp' },
-        'emp_s':         { name: 'EMP-S',             radius: 3, type: 'emp' },
-        'r10':           { name: 'R-10',              radius: 3, type: 'emp' },
-        'emp':           { name: 'EMP',               radius: 3, type: 'emp' },
-        'irs':           { name: 'IRS',               radius: 3, type: 'emp' },
-        'grenade_dg1':   { name: 'DG-1',              radius: 3, type: 'smoke' },
-        'dg1':           { name: 'DG-1',              radius: 3, type: 'smoke' },
-        'm84':           { name: 'M84',               radius: 3, type: 'smoke' },
-        'l83a1':         { name: 'L83A1',             radius: 3, type: 'smoke' },
-        'rdg2':          { name: 'РДГ-2',             radius: 3, type: 'smoke' },
-        'smoke_g':       { name: 'Дымовая',           radius: 3, type: 'smoke' },
-        'lightsm':       { name: 'Свет-М',            radius: 3, type: 'flash' },
-        'lightsl':       { name: 'Свет-Л',            radius: 3, type: 'flash' },
-        'or3s':          { name: 'ОР-3С',             radius: 3, type: 'flash' },
-        'zarya':         { name: 'Заря',              radius: 3, type: 'flash' },
-        'light_grenade': { name: 'Световая',          radius: 3, type: 'flash' },
-        'flashbang':     { name: 'Flashbang',         radius: 3, type: 'flash' }
+        // Боевые (осколочные / зажигательные / термобарические) — актуальные ТТХ с gwars.io/item.php
+        'r10':           { name: 'R10 HG',            radius: 2, range: 20, type: 'bomb' },
+        'me85':          { name: 'ME-85 Frag Grenade',radius: 2, range: 17, type: 'bomb' },
+        'fg8bd':         { name: 'Mk-8 Black Dust',   radius: 2, range: 16, type: 'bomb' },
+        'fg7':           { name: 'Mk-7 Frag Grenade', radius: 1, range: 12, type: 'bomb' },
+        'hg84':          { name: 'HG-84',             radius: 1, range: 12, type: 'bomb' },
+        'fg6':           { name: 'Mk-6 Frag Grenade', radius: 1, range: 10, type: 'bomb' },
+        'hg78':          { name: 'HG-78',             radius: 1, range: 10, type: 'bomb' },
+        'hellsbreath':   { name: 'HellsBreath',       radius: 1, range: 10, type: 'bomb' },
+        'napalm':        { name: 'Напалм',            radius: 2, range: 10, type: 'bomb' },
+        'm34ph':         { name: 'M34 Ph',            radius: 2, range: 8,  type: 'bomb' },
+        'm3':            { name: 'M3',                radius: 2, range: 8,  type: 'bomb' },
+        'anm14':         { name: 'M14 Thermite',      radius: 1, range: 8,  type: 'bomb' },
+        'm67':           { name: 'M67',               radius: 0, range: 8,  type: 'bomb' },
+        'rgn':           { name: 'РГН',               radius: 0, range: 8,  type: 'bomb' },
+        'fg3l':          { name: 'Frag Grenade MK-3', radius: 2, range: 6,  type: 'bomb' },
+        'rgo':           { name: 'РГО-1',             radius: 2, range: 6,  type: 'bomb' },
+        'molotov':       { name: 'Коктейль Молотова', radius: 1, range: 6,  type: 'bomb' },
+        'rkg3':          { name: 'РКГ-3',             radius: 0, range: 6,  type: 'bomb' },
+        'mdn':           { name: 'MDN',               radius: 3, range: 5,  type: 'bomb' },
+        'rgd5':          { name: 'РГД-5',             radius: 1, range: 5,  type: 'bomb' },
+        'grenade_f1':    { name: 'Граната F-1',       radius: 2, range: 3,  type: 'bomb' },
+        'f1':            { name: 'Граната F-1',       radius: 2, range: 3,  type: 'bomb' },
+        'rg42':          { name: 'РГ-42',             radius: 1, range: 5,  type: 'bomb' },
+        'm26':           { name: 'M26',               radius: 1, range: 6,  type: 'bomb' },
+        // Специальные (EMP / дым / свет)
+        'emp_a':         { name: 'EMP-A',             radius: 0, range: 20, type: 'emp' },
+        'emp_irs':       { name: 'EMP-IRS',           radius: 0, range: 10, type: 'emp' },
+        'emp_s':         { name: 'EMP-S',             radius: 0, range: 10, type: 'emp' },
+        'emp_ir':        { name: 'EMP-IR',            radius: 0, range: 10, type: 'emp' },
+        'emp':           { name: 'EMP',               radius: 0, range: 10, type: 'emp' },
+        'irs':           { name: 'IRS',               radius: 0, range: 10, type: 'emp' },
+        'grenade_dg1':   { name: 'ДГ-1',              radius: 0, range: 20, type: 'smoke' },
+        'dg1':           { name: 'ДГ-1',              radius: 0, range: 20, type: 'smoke' },
+        'l83a1':         { name: 'L83 A1 HG',         radius: 0, range: 20, type: 'smoke' },
+        'm84':           { name: 'M84',               radius: 0, range: 16, type: 'smoke' },
+        'rgd2m':         { name: 'РГД-2М',            radius: 0, range: 10, type: 'smoke' },
+        'rgd2':          { name: 'РГД-2',             radius: 0, range: 10, type: 'smoke' },
+        'smoke_g':       { name: 'Дымовая',           radius: 0, range: 10, type: 'smoke' },
+        'lightsl':       { name: 'ОР-3С',             radius: 0, range: 38, type: 'flash' },
+        'lightsm':       { name: 'ОР-2C',             radius: 0, range: 20, type: 'flash' },
+        'lights':        { name: 'ОР-1',              radius: 0, range: 10, type: 'flash' },
+        'lightst':       { name: 'ОР-1Т',             radius: 0, range: 10, type: 'flash' },
+        'or3s':          { name: 'ОР-3С',             radius: 0, range: 38, type: 'flash' },
+        'zarya':         { name: 'Заря',              radius: 0, range: 10, type: 'flash' },
+        'light_grenade': { name: 'Световая',          radius: 0, range: 10, type: 'flash' },
+        'flashbang':     { name: 'Flashbang',         radius: 0, range: 16, type: 'flash' }
+    };
+
+    const ITEM_CACHE_KEY = 'gw_gh_item_cache_v1';
+    const CACHE_TTL_MS = 14 * 24 * 3600 * 1000;
+    const loadItemCache = () => {
+        try { return JSON.parse(st.getItem(ITEM_CACHE_KEY) || '{}'); } catch { return {}; }
+    };
+    const saveItemCache = (cache) => {
+        try { st.setItem(ITEM_CACHE_KEY, JSON.stringify(cache)); } catch { /* ignore */ }
+    };
+    // Применяем уже спарсенные с gwars.io реальные радиусы
+    (() => {
+        const cache = loadItemCache();
+        Object.keys(cache).forEach((id) => {
+            if (BELT_GRENADE_DB[id] && cache[id] && typeof cache[id].radius === 'number') {
+                BELT_GRENADE_DB[id].radius = cache[id].radius;
+                if (cache[id].name) BELT_GRENADE_DB[id].name = cache[id].name;
+            }
+        });
+    })();
+
+    const pendingItemFetch = new Set();
+    const fetchItemRadius = async (itemId) => {
+        if (!itemId) return null;
+        try {
+            const resp = await fetch(`/item.php?item_id=${encodeURIComponent(itemId)}`, { credentials: 'same-origin' });
+            const buf = await resp.arrayBuffer();
+            const html = new TextDecoder('windows-1251').decode(buf);
+            const txt = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+            const radMatch = txt.match(/Радиус(?:\s+поражения)?\s*:\s*(\d+)/i);
+            const rngMatch = txt.match(/Дальность(?:\s+(?:броска|стрельбы))?\s*:\s*(\d+)/i);
+            if (!radMatch) return null;
+            const radius = parseInt(radMatch[1], 10);
+            const range = rngMatch ? parseInt(rngMatch[1], 10) : null;
+            const cache = loadItemCache();
+            cache[itemId] = { radius, range, ts: Date.now() };
+            saveItemCache(cache);
+            if (BELT_GRENADE_DB[itemId]) {
+                BELT_GRENADE_DB[itemId].radius = radius;
+            }
+            return { radius, range };
+        } catch {
+            return null;
+        }
+    };
+
+    const ensureFreshGrenadeStats = (itemId, onUpdated) => {
+        if (!itemId || pendingItemFetch.has(itemId)) return;
+        const cache = loadItemCache();
+        const entry = cache[itemId];
+        if (entry && Date.now() - (entry.ts || 0) < CACHE_TTL_MS) return;
+        pendingItemFetch.add(itemId);
+        fetchItemRadius(itemId).then((res) => {
+            pendingItemFetch.delete(itemId);
+            if (res && typeof onUpdated === 'function') onUpdated(res);
+        });
     };
 
     const escapeHtml = (s) => String(s || '')
@@ -344,8 +420,11 @@
                 thrower = livingAllies.find((p) => p.grenadeId && !p.isGrenadeSpent) || livingAllies[0];
             }
 
-            const detectedRadius = (thrower && thrower.grenadeRadius) ? thrower.grenadeRadius : 2;
+            const detectedRadius = (thrower && typeof thrower.grenadeRadius === 'number') ? thrower.grenadeRadius : 2;
             const effectiveRadius = userRadius > 0 ? userRadius : detectedRadius;
+            if (thrower && thrower.grenadeId) {
+                ensureFreshGrenadeStats(thrower.grenadeId, () => render(true));
+            }
 
             if (!livingOpp.length) {
                 return { thrower, detectedRadius, effectiveRadius, hasTargets: false, reason: 'Нет живых врагов с координатами' };
@@ -504,6 +583,7 @@
                         <span style="color:#475569;">${summaryText}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:4px;">
+                        <button class="gw-gh-btn" id="gw-gh-sync-btn" title="Пропарсить реальные радиусы всех гранат с /item.php">↻ ТТХ</button>
                         <button class="gw-gh-btn" id="gw-gh-side-btn" title="Переключить команду">${activeSide === 'left' ? '🔴 Левые' : '🔵 Правые'} ⇄</button>
                         <button class="gw-gh-btn" id="gw-gh-toggle-btn">${isCollapsed ? '▼ Развернуть' : '▲ Свернуть'}</button>
                     </div>
@@ -523,6 +603,22 @@
                     ${bodyResultHtml}
                 </div>
             `;
+
+            document.getElementById('gw-gh-sync-btn')?.addEventListener('click', async (e) => {
+                const btn = e.currentTarget;
+                btn.disabled = true;
+                const ids = Object.keys(BELT_GRENADE_DB);
+                let ok = 0;
+                for (let i = 0; i < ids.length; i += 4) {
+                    btn.textContent = `↻ ${Math.min(i + 4, ids.length)}/${ids.length}`;
+                    const batch = ids.slice(i, i + 4);
+                    const res = await Promise.all(batch.map((id) => fetchItemRadius(id)));
+                    ok += res.filter(Boolean).length;
+                }
+                btn.textContent = `✓ ${ok}/${ids.length}`;
+                btn.disabled = false;
+                render(true);
+            });
 
             document.getElementById('gw-gh-toggle-btn')?.addEventListener('click', () => {
                 isCollapsed = !isCollapsed;
