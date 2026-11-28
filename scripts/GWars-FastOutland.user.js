@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         GWars FastOutland (Auto New Outland)
 // @namespace    https://tramfius.ru/
-// @version      1.2.1
-// @description  При клике на кнопку АУТ в навигации автоматически определяет текущий порт (напрямую на /map.php или через ссылку "Морской порт") и мгновенно отправляет строго на Новый Аут (Overlord Point) с confirm=1.
+// @version      1.3.0
+// @description  Автоматически добавляет кнопку АУТ в верхнюю панель (или перехватывает вашу ссылку АУТ в навигации), определяет текущий порт и мгновенно отправляет на Новый Аут (Overlord Point) с confirm=1.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/*
 // @grant        none
@@ -79,10 +79,37 @@
         return fetchDoc('/map.php');
     };
 
+    // Автодобавление кнопки АУТ в верхнюю навигацию, если у игрока нет своей ссылки "АУТ"
+    const ensureOutlandButton = () => {
+        if (document.getElementById('gwfo-aut-btn')) return;
+        const hasOwnAut = Array.from(document.querySelectorAll('a')).some(
+            (el) => el.textContent.trim() === 'АУТ' && (el.getAttribute('href') || '').length > 0
+        );
+        if (hasOwnAut) return;
+
+        const anchor = document.querySelector('a[href*="/map.php"]') || document.querySelector('a[href*="map.php"]');
+        if (!anchor || !anchor.parentNode) return;
+
+        const sep = document.createTextNode(' | ');
+        const btn = document.createElement('a');
+        btn.id = 'gwfo-aut-btn';
+        btn.href = '/map.move.php?seaway=1';
+        btn.textContent = 'АУТ';
+        btn.title = 'Быстрый вылет на Новый Аут (Overlord Point)';
+        btn.style.cssText = 'color:#b91c1c;font-weight:bold;text-decoration:none;';
+        anchor.parentNode.insertBefore(sep, anchor.nextSibling);
+        anchor.parentNode.insertBefore(btn, sep.nextSibling);
+    };
+
+    ensureOutlandButton();
+
     document.addEventListener('click', async (e) => {
-        const a = e.target.closest('a[href*="seaway=1"]');
+        const a = e.target.closest('a');
         if (!a) return;
-        if (a.innerText.trim() !== 'АУТ') return;
+        const txt = a.textContent.trim();
+        const href = a.getAttribute('href') || '';
+        const isAutBtn = a.id === 'gwfo-aut-btn' || (txt === 'АУТ' && (href.includes('seaway=1') || href.includes('fastout')));
+        if (!isAutBtn) return;
 
         e.preventDefault();
         showToast('Проверяю текущий порт для вылета на Новый Аут...');
