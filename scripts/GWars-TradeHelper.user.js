@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         GWars TradeHelper (Safe Passive HUD)
 // @namespace    https://tramfius.ru/
-// @version      1.4.0
-// @description  Безопасный помощник для торговли EUN в GWars.io: автосинхронизация и мониторинг обновления курса госбанка, авто-переплавка EUN в Гб по порогу, таймер бонуса, буфер от сдвига курса, разбор лотов /market.php?stage=21 (90% без бонуса), режимы Бонус/Спред и шаблоны ЛС.
+// @version      1.4.1
+// @description  Помощник для торговли EUN в GWars.io: автопарсинг цены 1 EUN с доски (/market.php?stage=21) для обновления шмоток и переплавки EUN со счёта в Гб, калькулятор доплаты при обновлении арта, курс госбанка и бонус с /me.php, подсветка лотов и шаблоны ЛС.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/threads.php?fid=35*
 // @match        https://*.gwars.io/bank/cash-change.php*
@@ -42,6 +42,12 @@
             autoMeltMonitor: false,
             autoMeltSubmit: false,
             rateHistory: [],
+            boardMinEunRate: 180000,
+            boardTop3AvgRate: 180000,
+            boardTopLots: [],
+            boardUpdatedAt: 0,
+            meltOldEun: 60,
+            meltNewEun: 65,
         };
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
@@ -66,6 +72,7 @@
 
     const fmt = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const escapeHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
     const parseBankRate = (txt) => {
         const m = txt.match(/Курс обмена[^0-9]{0,30}1\s*[:=]\s*([\d,]+)/i) || txt.match(/\b1\s*[:=]\s*(\d{3},\d{3})\b/);
@@ -117,6 +124,56 @@
         const html = new TextDecoder('windows-1251').decode(buf);
         const doc = new DOMParser().parseFromString(html, 'text/html');
         return doc.body ? doc.body.innerText : html;
+    };
+
+    const parseBoardLotsFromDoc = (doc) => {
+        const tbl = Array.from(doc.querySelectorAll('table')).find((t) => t.innerText.includes('ГБ за EUN'));
+        if (!tbl) return [];
+        const lots = [];
+        for (const tr of tbl.querySelectorAll('tr')) {
+            const tds = tr.querySelectorAll('td');
+            if (tds.length < 4) continue;
+            const eunMatch = tds[1].innerText.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
+            const priceMatch = tds[3].innerText.replace(/,/g, '').match(/(\d+)/);
+            if (!eunMatch || !priceMatch) continue;
+            const cleanEun = parseFloat(eunMatch[1]);
+            const priceGb = parseInt(priceMatch[1], 10);
+            if (!(cleanEun > 0 && priceGb > 0)) continue;
+            const name = (tds[0].innerText || '').split('\n')[0].trim().slice(0, 35);
+            lots.push({
+                name,
+                cleanEun,
+                priceGb,
+                perEun: Math.round(priceGb / cleanEun)
+            });
+        }
+        lots.sort((a, b) => a.perEun - b.perEun);
+        return lots;
+    };
+
+    const applyBoardLots = (cfg, lots) => {
+        if (!lots || !lots.length) return false;
+        cfg.boardMinEunRate = lots[0].perEun;
+        const top3 = lots.slice(0, 3);
+        cfg.boardTop3AvgRate = Math.round(top3.reduce((s, x) => s + x.perEun, 0) / top3.length);
+        cfg.boardTopLots = top3;
+        cfg.boardUpdatedAt = Date.now();
+        return true;
+    };
+
+    const syncBoardEunRate = async (cfg) => {
+        try {
+            const r = await fetch('/market.php?stage=21', { credentials: 'same-origin' });
+            const buf = await r.arrayBuffer();
+            const html = new TextDecoder('windows-1251').decode(buf);
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const lots = parseBoardLotsFromDoc(doc);
+            if (applyBoardLots(cfg, lots)) {
+                saveCfg(cfg);
+                return true;
+            }
+        } catch (e) {}
+        return false;
     };
 
     const syncBankAndBonus = async (cfg, withBonus = true) => {
@@ -380,14 +437,17 @@
         return;
     }
 
-    // 3. На /market.php показываем компактный информер и подсвечиваем лоты на ?stage=21 (строго 90% без бонуса)
+    // 3. На /market.php показываем информер курса обновления (выкупа лома), калькулятор обновления шмоток и подсвечиваем лоты на ?stage=21
     if (location.pathname.includes('/market.php')) {
         const cfg = loadCfg();
         const bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;background:#0f172a;color:#f8fafc;padding:8px 12px;border-radius:8px;font:12px/1.4 sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.35);border:1px solid #334155;';
+        bar.style.cssText = 'position:fixed;bottom:12px;right:12px;z-index:9999;background:#0f172a;color:#f8fafc;padding:10px 13px;border-radius:10px;font:12px/1.45 sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.45);border:1px solid #334155;min-width:270px;max-width:340px;';
 
         const processMarketRows = () => {
             if (!location.search.includes('stage=21')) return;
+            const lots = parseBoardLotsFromDoc(document);
+            if (applyBoardLots(cfg, lots)) saveCfg(cfg);
+
             const tbl = Array.from(document.querySelectorAll('table')).find((t) => t.innerText.includes('ГБ за EUN'));
             if (!tbl) return;
             const rows = Array.from(tbl.querySelectorAll('tr'));
@@ -397,7 +457,7 @@
                 const eunMatch = tds[1].innerText.replace(/,/g, '').match(/(\d+(?:\.\d+)?)/);
                 const priceMatch = tds[3].innerText.replace(/,/g, '').match(/(\d+)/);
                 if (!eunMatch || !priceMatch) continue;
-                const cleanEun = parseFloat(eunMatch[1]); // на ?stage=21 колонка EUN уже показывает чистые EUN (90% госа)
+                const cleanEun = parseFloat(eunMatch[1]);
                 const priceGb = parseInt(priceMatch[1], 10);
                 if (!(cleanEun > 0 && priceGb > 0)) continue;
 
@@ -411,27 +471,77 @@
                 if (profitGb > 0) {
                     tr.style.backgroundColor = '#dcfce7';
                     badge.style.cssText = 'margin-top:2px;padding:1px 5px;border-radius:4px;background:#16a34a;color:#fff;font-size:10px;font-weight:bold;display:inline-block;';
-                    badge.textContent = `+${fmt(profitGb)} Гб (+${fmt(cfg.bankRate - cleanPrice)}/EUN)`;
+                    badge.textContent = `+${fmt(profitGb)} Гб к госбанку (${fmt(cleanPrice)}/EUN)`;
                 } else {
                     tr.style.backgroundColor = '';
                     badge.style.cssText = 'margin-top:2px;padding:1px 5px;border-radius:4px;background:#475569;color:#e2e8f0;font-size:10px;display:inline-block;';
-                    badge.textContent = `${fmt(profitGb)} Гб к госбанку`;
+                    badge.textContent = `${fmt(cleanPrice)} Гб/EUN`;
                 }
                 tds[0].appendChild(badge);
             }
         };
 
         const renderBar = () => {
-            const breakeven = Math.floor(cfg.bankRate * (1 + cfg.bonusPct / 100));
-            bar.innerHTML = `<b>GW TradeHelper v1.3.2</b><br>Госбанк (лом в Гб): <b style="color:#facc15">${fmt(cfg.bankRate)}</b><br>Бонус +${cfg.bonusPct}% (на счёт): <b style="color:#4ade80">${fmt(breakeven)}</b>`;
             processMarketRows();
+            const c = loadCfg();
+            const breakeven = Math.floor(c.bankRate * (1 + c.bonusPct / 100));
+            const boardRate = c.boardMinEunRate || c.marketSchetRate || 180000;
+            const gainPerEun = boardRate - c.bankRate;
+            const oldEun = Number(c.meltOldEun) || 60;
+            const newEun = Number(c.meltNewEun) || 65;
+            const diffEun = +(newEun - oldEun).toFixed(2);
+            const feeGb = Math.round(diffEun * boardRate);
+            const vsBankGb = Math.round(diffEun * gainPerEun);
+
+            const topHtml = (c.boardTopLots || []).slice(0, 3).map((l, i) =>
+                `<div style="font-size:10px;color:#cbd5e1;">${i + 1}. ${escapeHtml(l.name)} (${l.cleanEun} EUN) → <b style="color:#38bdf8;">${fmt(l.perEun)}</b>/EUN</div>`
+            ).join('');
+
+            bar.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                    <b style="color:#38bdf8;">GW TradeHelper v1.4.1</b>
+                    <button id="gwth-board-sync" type="button" style="padding:2px 7px;border-radius:4px;border:0;background:#0f766e;color:#fff;cursor:pointer;font-size:10px;">🔄 С доски</button>
+                </div>
+                <div>Курс обновления (доска): <b style="color:#4ade80;font-size:13px;">${fmt(boardRate)} Гб/EUN</b></div>
+                <div style="font-size:11px;color:#94a3b8;">Топ-3 средн.: <b>${fmt(c.boardTop3AvgRate || boardRate)}</b> · Госбанк: ${fmt(c.bankRate)} (<span style="color:#4ade80;">+${fmt(gainPerEun)}/EUN</span>)</div>
+                <div style="font-size:11px;color:#94a3b8;margin-bottom:6px;">Бонус +${c.bonusPct}% (на счёт): <b style="color:#facc15">${fmt(breakeven)}</b></div>
+                ${topHtml ? `<div style="margin-bottom:6px;padding:4px 6px;background:#1e293b;border-radius:5px;">${topHtml}</div>` : ''}
+                <div style="padding-top:6px;border-top:1px solid #334155;">
+                    <div style="font-size:11px;font-weight:bold;color:#fbbf24;margin-bottom:4px;">Калькулятор обновления шмотки:</div>
+                    <div style="display:flex;gap:6px;align-items:center;font-size:11px;margin-bottom:4px;">
+                        В гос: <input id="gwth-old-eun" type="number" value="${oldEun}" style="width:48px;padding:2px 4px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;">
+                        Новая: <input id="gwth-new-eun" type="number" value="${newEun}" style="width:48px;padding:2px 4px;border-radius:4px;border:1px solid #475569;background:#1e293b;color:#fff;">
+                        <span>(${diffEun >= 0 ? '+' : ''}${diffEun} EUN)</span>
+                    </div>
+                    <div style="font-size:11px;">Доплата по доске: <b style="color:#4ade80;">${fmt(feeGb)} Гб</b> <span style="color:#94a3b8;">(${vsBankGb >= 0 ? '+' : ''}${fmt(vsBankGb)} к госбанку)</span></div>
+                </div>
+            `;
+
+            bar.querySelector('#gwth-board-sync').onclick = async () => {
+                const ok = await syncBoardEunRate(loadCfg());
+                if (ok) renderBar();
+            };
+            bar.querySelector('#gwth-old-eun').onchange = (e) => {
+                const nc = loadCfg();
+                nc.meltOldEun = parseFloat(e.target.value) || 0;
+                saveCfg(nc);
+                renderBar();
+            };
+            bar.querySelector('#gwth-new-eun').onchange = (e) => {
+                const nc = loadCfg();
+                nc.meltNewEun = parseFloat(e.target.value) || 0;
+                saveCfg(nc);
+                renderBar();
+            };
         };
+
         renderBar();
         document.body.appendChild(bar);
+        if (!location.search.includes('stage=21') && Date.now() - (cfg.boardUpdatedAt || 0) > BANK_TTL_MS) {
+            syncBoardEunRate(cfg).then((ok) => { if (ok) renderBar(); });
+        }
         if (Date.now() - cfg.bankUpdatedAt > BANK_TTL_MS || Date.now() - cfg.bonusUpdatedAt > BANK_TTL_MS) {
-            syncBankAndBonus(cfg, true).then((ok) => {
-                if (ok) renderBar();
-            });
+            syncBankAndBonus(cfg, true).then((ok) => { if (ok) renderBar(); });
         }
         return;
     }
