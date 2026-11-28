@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GWars GrenadeHelper
 // @namespace    https://tramfius.ru/
-// @version      1.2.1
+// @version      1.2.2
 // @description  Автономный оптимизированный помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса (1-5), дальность до 20+ шагов, учет союзников, подсветка сплеша без лагов.
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/warlog.php*
@@ -420,7 +420,7 @@
                 thrower = livingAllies.find((p) => p.grenadeId && !p.isGrenadeSpent) || livingAllies[0];
             }
 
-            const detectedRadius = (thrower && typeof thrower.grenadeRadius === 'number') ? thrower.grenadeRadius : 2;
+            const detectedRadius = (thrower && thrower.grenadeId && typeof thrower.grenadeRadius === 'number') ? thrower.grenadeRadius : 2;
             const effectiveRadius = userRadius > 0 ? userRadius : detectedRadius;
             if (thrower && thrower.grenadeId) {
                 ensureFreshGrenadeStats(thrower.grenadeId, () => render(true));
