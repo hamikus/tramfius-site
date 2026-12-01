@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>HamiKus VPN — Подписка</title>
+<style>
+  :root {
+    color-scheme: dark;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #1e293b 0%, #0f172a 70%);
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .card {
+    background: rgba(30, 41, 59, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    border-radius: 22px;
+    padding: 28px 22px;
+    max-width: 390px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 4px 10px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 23px;
+    margin: 0 0 10px;
+    letter-spacing: -0.02em;
+  }
+  p {
+    font-size: 15px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin: 0 0 22px;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 15px 16px;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+  }
+  .btn-secondary {
+    background: #334155;
+    color: #e2e8f0;
+  }
+  .hint {
+    font-size: 12.5px;
+    color: #94a3b8;
+    line-height: 1.45;
+    margin-top: 14px;
+    margin-bottom: 0;
+  }
+  .error {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">Автообновляемый профиль</div>
+    <h1>🔑 HamiKus VPN</h1>
+    <p>Единая подписка Streisand — все актуальные серверы и порты обновляются автоматически.</p>
+    <div id="err" class="error">Не передан идентификатор подписки. Откройте полную ссылку с #кодом.</div>
+    <div id="actions">
+      <a id="importBtn" class="btn btn-primary" href="#">📲 Добавить в Streisand</a>
+      <button id="copyBtn" class="btn btn-secondary" type="button">📋 Скопировать ссылку подписки</button>
+      <p class="hint">Если кнопка не открывает приложение из Telegram — нажмите <b>⋯</b> в правом углу, выберите <b>«Открыть в Safari»</b> или скопируйте ссылку и добавьте её в Streisand вручную (<b>+</b> → <b>Добавить вручную</b> → <b>Подписка</b>).</p>
+    </div>
+  </div>
+<script>
+(function () {
+  var rawHash = (window.location.hash || "").replace(/^#/, "").trim();
+  var subUrl = "";
+  if (!rawHash) {
+    document.getElementById("actions").style.display = "none";
+    document.getElementById("err").style.display = "block";
+    return;
+  }
+  if (/^https?:\/\//i.test(rawHash)) {
+    subUrl = rawHash;
+  } else {
+    subUrl = "https://gist.githubusercontent.com/hamikus/" + encodeURIComponent(rawHash) + "/raw/";
+  }
+  document.getElementById("importBtn").href = "streisand://import/" + subUrl;
+  var copyBtn = document.getElementById("copyBtn");
+  copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(subUrl).then(function () {
+        copyBtn.textContent = "✅ Ссылка скопирована!";
+        setTimeout(function () { copyBtn.textContent = "📋 Скопировать ссылку подписки"; }, 2500);
+      });
+    } else {
+      window.prompt("Скопируйте ссылку подписки:", subUrl);
+    }
+  });
+})();
+</script>
+</body>
+</html>
