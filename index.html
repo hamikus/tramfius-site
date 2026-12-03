@@ -1364,9 +1364,9 @@
         const grid = document.getElementById('ny-banner-archive-grid');
         if (!grid) return;
         const baseItems = [
-          { src: 'assets/museum/ny_calendar_2027/base_01_bender.gif', title: 'Бендер, Слёрм и Рейс', sub: 'Базовый полуанимированный GIF' },
-          { src: 'assets/museum/ny_calendar_2027/base_02_robosanta.gif', title: 'Робо-Санта #889', sub: 'Базовый полуанимированный GIF' },
-          { src: 'assets/museum/ny_calendar_2027/base_03_crew.gif', title: 'Команда Planet Express', sub: 'Базовый полуанимированный GIF' },
+          { file: 'base_01_bender', title: 'Бендер, Слёрм и Рейс', sub: 'Базовый GIF' },
+          { file: 'base_02_robosanta', title: 'Робо-Санта #889', sub: 'Базовый GIF' },
+          { file: 'base_03_crew', title: 'Команда Planet Express', sub: 'Базовый GIF' },
         ];
         const items = [...baseItems];
         const start = new Date(Date.UTC(2026, 11, 4));
@@ -1379,21 +1379,27 @@
           const left = Math.round((ny - d) / 86400000);
           const sub = left === 0 ? '🎄 С НОВЫМ 2027 ГОДОМ!' : `До НГ: ${left} дн.`;
           items.push({
-            src: `assets/museum/ny_calendar_2027/${iso}.gif`,
+            file: iso,
             title: `${dd}.${mm}.${yyyy}`,
             sub
           });
         }
-        grid.innerHTML = items.map(it => `
-          <div onclick="openMuseumLightbox('${it.src}', '${it.title} — ${it.sub}')"
+        grid.innerHTML = items.map(it => {
+          const gifSrc = `assets/museum/ny_calendar_2027/${it.file}.gif`;
+          const thumbSrc = `assets/museum/ny_calendar_2027/thumbs/${it.file}.jpg`;
+          return `
+          <div onclick="openMuseumLightbox('${gifSrc}', '${it.title} — ${it.sub}')"
                class="glass-card p-2.5 rounded-xl cursor-pointer group overflow-hidden border border-slate-800 hover:border-emerald-500/40 transition">
-            <img src="${it.src}" alt="${it.title}" class="w-full h-36 object-cover rounded-lg group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+            <div class="relative overflow-hidden rounded-lg">
+              <img src="${thumbSrc}" alt="${it.title}" class="w-full aspect-[2/1] object-cover group-hover:scale-[1.03] transition duration-300" />
+              <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-emerald-300 border border-emerald-500/40">GIF</span>
+            </div>
             <div class="pt-2 px-1 flex items-center justify-between gap-2">
               <div class="text-xs font-bold text-white group-hover:text-slurm-neon transition">${it.title}</div>
               <div class="text-[11px] font-mono text-cyan-300">${it.sub}</div>
             </div>
-          </div>
-        `).join('');
+          </div>`;
+        }).join('');
       }
     </script>
 
