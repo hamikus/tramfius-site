@@ -1313,8 +1313,89 @@
             </div>
           </div>
         </div>
+
+        <!-- Collapsible NY 2027 Animated GIF Archive -->
+        <div class="mt-8 glass-card rounded-2xl border border-slate-800/80 overflow-hidden">
+          <a href="#ny-banner-archive" onclick="event.preventDefault(); toggleNyBannerArchive();" id="ny-banner-archive-toggle"
+             class="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-slate-900/60 hover:bg-slate-800/70 transition cursor-pointer group">
+            <div class="flex items-center gap-3">
+              <span class="text-xl">🎄</span>
+              <div>
+                <div class="text-sm font-bold text-white group-hover:text-slurm-neon transition">
+                  Закрытый архив: Новогодние полуанимированные GIF-баннеры 2027 (32 шт.)
+                </div>
+                <div class="text-xs font-mono text-slate-400">
+                  3 базовых шедевра + 29 баннеров ежедневного календаря (04.12.2026 – 01.01.2027)
+                </div>
+              </div>
+            </div>
+            <span id="ny-banner-archive-arrow" class="text-xs font-mono px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 group-hover:bg-emerald-500/25 transition">
+              Раскрыть галерею ▼
+            </span>
+          </a>
+          <div id="ny-banner-archive-panel" class="hidden p-5 border-t border-slate-800/80 bg-cosmic-900/40">
+            <div id="ny-banner-archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+          </div>
+        </div>
       </div>
     </section>
+
+    <script>
+      let nyArchiveRendered = false;
+      function toggleNyBannerArchive() {
+        const panel = document.getElementById('ny-banner-archive-panel');
+        const arrow = document.getElementById('ny-banner-archive-arrow');
+        if (!panel || !arrow) return;
+        const willOpen = panel.classList.contains('hidden');
+        if (willOpen) {
+          if (!nyArchiveRendered) {
+            renderNyBannerArchive();
+            nyArchiveRendered = true;
+          }
+          panel.classList.remove('hidden');
+          arrow.textContent = 'Свернуть ▲';
+        } else {
+          panel.classList.add('hidden');
+          arrow.textContent = 'Раскрыть галерею ▼';
+        }
+      }
+
+      function renderNyBannerArchive() {
+        const grid = document.getElementById('ny-banner-archive-grid');
+        if (!grid) return;
+        const baseItems = [
+          { src: 'assets/museum/ny_calendar_2027/base_01_bender.gif', title: 'Бендер, Слёрм и Рейс', sub: 'Базовый полуанимированный GIF' },
+          { src: 'assets/museum/ny_calendar_2027/base_02_robosanta.gif', title: 'Робо-Санта #889', sub: 'Базовый полуанимированный GIF' },
+          { src: 'assets/museum/ny_calendar_2027/base_03_crew.gif', title: 'Команда Planet Express', sub: 'Базовый полуанимированный GIF' },
+        ];
+        const items = [...baseItems];
+        const start = new Date(Date.UTC(2026, 11, 4));
+        const ny = new Date(Date.UTC(2027, 0, 1));
+        for (let d = new Date(start); d <= ny; d.setUTCDate(d.getUTCDate() + 1)) {
+          const iso = d.toISOString().slice(0, 10);
+          const dd = String(d.getUTCDate()).padStart(2, '0');
+          const mm = String(d.getUTCMonth() + 1).padStart(2, '0');
+          const yyyy = d.getUTCFullYear();
+          const left = Math.round((ny - d) / 86400000);
+          const sub = left === 0 ? '🎄 С НОВЫМ 2027 ГОДОМ!' : `До НГ: ${left} дн.`;
+          items.push({
+            src: `assets/museum/ny_calendar_2027/${iso}.gif`,
+            title: `${dd}.${mm}.${yyyy}`,
+            sub
+          });
+        }
+        grid.innerHTML = items.map(it => `
+          <div onclick="openMuseumLightbox('${it.src}', '${it.title} — ${it.sub}')"
+               class="glass-card p-2.5 rounded-xl cursor-pointer group overflow-hidden border border-slate-800 hover:border-emerald-500/40 transition">
+            <img src="${it.src}" alt="${it.title}" class="w-full h-36 object-cover rounded-lg group-hover:scale-[1.03] transition duration-300" loading="lazy" />
+            <div class="pt-2 px-1 flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-white group-hover:text-slurm-neon transition">${it.title}</div>
+              <div class="text-[11px] font-mono text-cyan-300">${it.sub}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    </script>
 
     <!-- Museum Lightbox Modal -->
     <div id="museum-lightbox" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeMuseumLightbox()">
