@@ -17,12 +17,60 @@
   .previews { display: flex; align-items: center; gap: 16px; background: #d0eed0; padding: 10px 12px; border-radius: 4px; margin-bottom: 12px; }
   .box { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #336633; }
   .btn { font-size: 12px; font-weight: bold; color: #006600; }
+
+  .polls-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin: 0 0 24px; }
+  .poll-card { background: #f5fff5; border: 2px solid #66aa66; border-radius: 8px; padding: 16px; box-shadow: 0 2px 8px rgba(0,68,0,0.08); }
+  .poll-card h2 { font-size: 15px; margin: 0 0 6px; color: #004400; }
+  .poll-sub { font-size: 12px; color: #336633; margin: 0 0 12px; }
+  .poll-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .poll-form input, .poll-form select { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid #88bb88; border-radius: 4px; background: #fff; color: #003300; }
+  .poll-form button { font-family: inherit; font-size: 13px; font-weight: bold; padding: 8px 12px; border: 1px solid #004400; border-radius: 4px; background: #1e6b1e; color: #fff; cursor: pointer; }
+  .poll-form button:hover { background: #155215; }
+  .poll-form button:disabled { background: #99bb99; border-color: #779977; cursor: not-allowed; }
+  .poll-msg { font-size: 12px; padding: 7px 10px; border-radius: 4px; display: none; margin-bottom: 10px; }
+  .poll-msg.ok { display: block; background: #d4f4d4; border: 1px solid #338833; color: #004400; }
+  .poll-msg.err { display: block; background: #ffe4e4; border: 1px solid #cc4444; color: #770000; }
+  .poll-results { display: flex; flex-direction: column; gap: 7px; max-height: 320px; overflow-y: auto; padding-right: 4px; }
+  .poll-row { background: #e8f5e8; border: 1px solid #b5ddb5; border-radius: 4px; padding: 6px 8px; font-size: 12px; }
+  .poll-row-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .poll-row-name { display: flex; align-items: center; gap: 6px; font-weight: bold; color: #003300; }
+  .poll-row-bar-bg { height: 6px; background: #cce6cc; border-radius: 3px; overflow: hidden; }
+  .poll-row-bar { height: 100%; background: #227722; transition: width .25s; }
+  .poll-voters { font-size: 11px; color: #336633; margin-top: 3px; }
+
 </style>
 </head>
 <body>
   <div class="wrap">
     <h1>Стенд тестирования значков синдиката #889 (Planet Express)</h1>
     <p>Точные копии страницы <b>syndicate.php?id=889</b> на светлом фоне GWars (в шапке 60&times;42 и в списке состава 20&times;14). Раздел скрыт от индексации и доступен только по прямой ссылке.</p>
+    
+    <div class="polls-wrap" id="polls">
+      <div class="poll-card" data-poll="classic">
+        <h2>Голосование 1: Классический значок #889</h2>
+        <p class="poll-sub">1 голос с одного IP. Укажите ваш ник в GWars.</p>
+        <div class="poll-msg" id="msg-classic"></div>
+        <form class="poll-form" id="form-classic">
+          <input type="text" name="player_nick" placeholder="Ваш ник игрока (например: ziller)" minlength="2" maxlength="40" required>
+          <select name="choice_slug" required></select>
+          <button type="submit">Проголосовать за классику</button>
+        </form>
+        <div class="poll-results" id="res-classic">Загрузка результатов...</div>
+      </div>
+
+      <div class="poll-card" data-poll="xmas">
+        <h2>Голосование 2: Новогодний значок #889</h2>
+        <p class="poll-sub">1 голос с одного IP. Укажите ваш ник в GWars.</p>
+        <div class="poll-msg" id="msg-xmas"></div>
+        <form class="poll-form" id="form-xmas">
+          <input type="text" name="player_nick" placeholder="Ваш ник игрока (например: ziller)" minlength="2" maxlength="40" required>
+          <select name="choice_slug" required></select>
+          <button type="submit">Проголосовать за новогодний</button>
+        </form>
+        <div class="poll-results" id="res-xmas">Загрузка результатов...</div>
+      </div>
+    </div>
+
     <div class="grid">
       
     <a class="card" href="00_original.html">
@@ -414,5 +462,139 @@
     </a>
     </div>
   </div>
+
+<script>
+(function() {
+  const API = "https://api.tramfius.ru/api/forum";
+  const OPTIONS = {
+    classic: [
+      ["01_classic_medallion", "01. Classic Medallion (3D)"],
+      ["02_futurama_mint", "02. Futurama Mint (3D)"],
+      ["03_gold_chrome", "03. Gold Chrome (3D)"],
+      ["04_neon_ny", "04. Neon NY (3D)"],
+      ["14_classic_ship_orbit", "14. Корабль Planet Express"],
+      ["15_classic_bender_canon", "15. Бендер Классика (Сталь)"],
+      ["16_classic_hypnotoad", "16. Гипножаба 889"],
+      ["17_classic_slurm_emerald", "17. Slurm Edition 889"],
+      ["18_classic_pe_shield", "18. Щит Planet Express #889"]
+    ],
+    xmas: [
+      ["05_xmas_frost_889", "05. Xmas Frost 889"],
+      ["06_xmas_santa_889", "06. Xmas Santa 889"],
+      ["07_xmas_robo_santa", "07. Xmas Robo-Santa"],
+      ["08_xmas_bender", "08. Xmas Bender"],
+      ["09_xmas_fry", "09. Xmas Fry"],
+      ["10_xmas_bender_space", "10. Xmas Bender Clean (Космос)"],
+      ["11_xmas_bender_crimson", "11. Xmas Bender Clean (Красный)"],
+      ["12_xmas_bender_solo", "12. Xmas Bender Solo (Без фона)"],
+      ["13_xmas_bender_889", "13. Xmas Bender <-> 889"],
+      ["19_xmas_ship_sleigh", "19. Новогодний Корабль (Гирлянда)"],
+      ["20_xmas_leela_santa", "20. Новогодняя Лила"],
+      ["21_xmas_zoidberg_tree", "21. Новогодний Зойдберг"],
+      ["22_xmas_2027_gold", "22. Новогодний Салют 2027"],
+      ["23_xmas_emerald_bauble", "23. Ёлочный шар Planet Express"]
+    ]
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  for (const pid of ["classic", "xmas"]) {
+    const sel = document.querySelector(`#form-${pid} select`);
+    for (const [slug, label] of OPTIONS[pid]) {
+      const opt = document.createElement("option");
+      opt.value = slug;
+      opt.textContent = label;
+      sel.appendChild(opt);
+    }
+  }
+
+  function renderPoll(pid, data) {
+    const resEl = document.getElementById("res-" + pid);
+    const form = document.getElementById("form-" + pid);
+    const msgEl = document.getElementById("msg-" + pid);
+    const total = data.total || 0;
+    const counts = data.counts || {};
+    const voters = data.voters || {};
+
+    if (data.my_vote) {
+      const myLabel = (OPTIONS[pid].find(x => x[0] === data.my_vote.choice_slug) || [, data.my_vote.choice_slug])[1];
+      msgEl.className = "poll-msg ok";
+      msgEl.textContent = `Ваш голос уже учтён с этого IP: ${data.my_vote.player_nick} → ${myLabel}`;
+      form.querySelectorAll("input, select, button").forEach(el => { el.disabled = true; });
+    }
+
+    const sorted = [...OPTIONS[pid]].sort((a, b) => (counts[b[0]] || 0) - (counts[a[0]] || 0));
+    resEl.innerHTML = `<div style="font-size:11px;color:#336633;margin-bottom:4px;">Всего голосов: <b>${total}</b></div>` +
+      sorted.map(([slug, label]) => {
+        const cnt = counts[slug] || 0;
+        const pct = total ? Math.round((cnt / total) * 100) : 0;
+        const nicks = (voters[slug] || []).map(esc).join(", ");
+        return `<div class="poll-row">
+          <div class="poll-row-head">
+            <span class="poll-row-name"><img src="img/889_${slug}_20x14.gif" width="20" height="14" alt="">${esc(label)}</span>
+            <span><b>${cnt}</b> (${pct}%)</span>
+          </div>
+          <div class="poll-row-bar-bg"><div class="poll-row-bar" style="width:${pct}%"></div></div>
+          ${nicks ? `<div class="poll-voters">Голосовали: ${nicks}</div>` : ""}
+        </div>`;
+      }).join("");
+  }
+
+  async function loadPolls() {
+    try {
+      const r = await fetch(API + "/badge-polls");
+      const j = await r.json();
+      if (j.polls) {
+        renderPoll("classic", j.polls.classic);
+        renderPoll("xmas", j.polls.xmas);
+      }
+    } catch (e) {
+      document.getElementById("res-classic").textContent = "Ошибка загрузки результатов.";
+      document.getElementById("res-xmas").textContent = "Ошибка загрузки результатов.";
+    }
+  }
+
+  for (const pid of ["classic", "xmas"]) {
+    document.getElementById("form-" + pid).addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const msgEl = document.getElementById("msg-" + pid);
+      const nick = form.player_nick.value.trim();
+      const slug = form.choice_slug.value;
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      try {
+        const r = await fetch(API + "/badge-polls/vote", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({poll_id: pid, player_nick: nick, choice_slug: slug})
+        });
+        const j = await r.json();
+        if (r.ok) {
+          msgEl.className = "poll-msg ok";
+          msgEl.textContent = j.message || "Голос учтён!";
+        } else {
+          msgEl.className = "poll-msg err";
+          msgEl.textContent = j.error || "Ошибка голосования";
+          btn.disabled = false;
+        }
+        if (j.polls) {
+          renderPoll("classic", j.polls.classic);
+          renderPoll("xmas", j.polls.xmas);
+        }
+      } catch (err) {
+        msgEl.className = "poll-msg err";
+        msgEl.textContent = "Сетевая ошибка при отправке голоса.";
+        btn.disabled = false;
+      }
+    });
+  }
+
+  loadPolls();
+})();
+</script>
+
 </body>
 </html>
