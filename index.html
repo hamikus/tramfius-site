@@ -216,8 +216,8 @@
     }
 
     const SCRIPTS_WHITELIST = {
-      ids: ['514959', '151820', '2333585'],
-      nicks: ['ziller', 'zhenka', 'magical owl']
+      ids: ['514959', '151820'],
+      nicks: ['ziller', 'zhenka']
     };
 
     function isScriptsAllowed(user) {
@@ -1099,27 +1099,6 @@
           </div>
         </div>
 
-        <!-- Magical Owl -->
-        <div class="glass-card p-6 rounded-2xl border-t-4 border-t-emerald-400 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="text-4xl">🦉</span>
-              <span class="text-xs font-mono px-2.5 py-1 bg-emerald-400/10 text-emerald-300 rounded-md border border-emerald-400/30">Владыка Недвижимости</span>
-            </div>
-            <h4 class="text-2xl font-bold text-white font-display">
-              <a href="https://www.gwars.io/info.php?id=2333585" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-300 transition-colors inline-flex items-center gap-2">
-                Magical Owl
-                <svg class="w-4 h-4 text-emerald-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-              </a>
-            </h4>
-            <p class="text-slate-300 text-sm mt-3 italic">«Генератор экономических теорий, владыка арендной недвижимости, амбассадор "Вы все делаете не так!"»</p>
-          </div>
-          <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
-            <span>Особая способность: Обоснует убыточность любого боя формулами.</span>
-            <a href="https://www.gwars.io/info.php?id=2333585" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline flex-shrink-0 ml-2">GWars #2333585 →</a>
-          </div>
-        </div>
-
         <!-- Hypnotoad -->
         <div class="glass-card p-6 rounded-2xl border-t-4 border-t-slurm-neon flex flex-col justify-between">
           <div>
@@ -1559,7 +1538,7 @@
             Активировать Ключ-карту 🔑
           </button>
           <div class="text-[11px] text-slate-400 bg-cosmic-900/60 p-3 rounded-xl border border-slate-800">
-            ⚡ Для zhenka, ziller, Magical Owl, Тоши, Дарьи Сергеевны и членов Совета.
+            ⚡ Для zhenka, ziller, Тоши, Дарьи Сергеевны и членов Совета.
           </div>
           <div id="key-auth-error" class="hidden p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-400 text-xs"></div>
         </div>
@@ -2159,9 +2138,9 @@
       if (!user) return false;
       if (['leader', 'council'].includes(user.role)) return true;
       const gid = String(user.gwars_id || '');
-      if (['151820', '514959', '2333585'].includes(gid)) return true;
+      if (['151820', '514959'].includes(gid)) return true;
       const nick = String(user.nickname || '').toLowerCase();
-      return ['zhenka', 'ziller', 'magical owl'].includes(nick);
+      return ['zhenka', 'ziller'].includes(nick);
     }
 
     function renderChampionshipLockdown() {
@@ -2217,7 +2196,7 @@
             <div>
               <h4 class="text-xl font-bold text-amber-400 font-display flex items-center gap-2">
                 <span>🏆</span> <span>Спецсостав Чемпионата (#889)</span>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Командование: Женька, Сова, ziller</span>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">Командование: Женька, ziller</span>
               </h4>
               <p class="text-xs text-slate-400 mt-1">
                 Бойцы из этого списка имеют эксклюзивный доступ к секретной ветке Чемпионата.
@@ -2231,7 +2210,7 @@
           <!-- Bulk Add Form -->
           <div class="mb-6 p-5 rounded-2xl bg-cosmic-900 border border-amber-500/40 text-left space-y-3">
             <h5 class="text-xs font-bold text-amber-300 font-mono">Добавить участников списком (ID персонажей или никнеймы):</h5>
-            <textarea id="bulk-champ-input" rows="3" placeholder="151820, 514959, 2333585, 205962 (через запятую или с новой строки)" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-mono"></textarea>
+            <textarea id="bulk-champ-input" rows="3" placeholder="151820, 514959, 205962 (через запятую или с новой строки)" class="w-full bg-cosmic-800 border border-slate-700 rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 font-mono"></textarea>
             <div class="flex justify-end gap-2">
               <button onclick="submitBulkChamp()" class="px-5 py-2 bg-gradient-to-r from-amber-500 to-yellow-400 hover:from-amber-400 hover:to-yellow-300 text-slate-950 font-bold font-mono text-xs rounded-xl transition shadow">
                 Сохранить список Чемпионата 🚀
@@ -2964,13 +2943,13 @@
           <div id="add-player-form" class="hidden mb-6 p-5 rounded-2xl bg-cosmic-900 border border-cyan-500/40 text-left space-y-4">
             <div class="flex items-center justify-between">
               <h5 class="text-sm font-bold text-cyan-300 font-mono">Внесение бойцов в реестр синдиката #889</h5>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Командование: Женька, Сова, ziller</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Командование: Женька, ziller</span>
             </div>
             <!-- Bulk add input -->
             <div class="pt-2 pb-1 border-b border-slate-800">
               <label class="block text-slate-400 text-xs font-mono mb-1">⚡ Быстрое добавление списком (ID персонажей или никнеймы через запятую/строку):</label>
               <div class="flex gap-2">
-                <input type="text" id="bulk-whitelist-input" placeholder="например: 151820, 514959, 2333585, Fry_889" class="flex-1 bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
+                <input type="text" id="bulk-whitelist-input" placeholder="например: 151820, 514959, Fry_889" class="flex-1 bg-cosmic-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400 font-mono">
                 <button onclick="submitBulkWhitelist()" class="px-4 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 font-bold font-mono text-xs rounded-xl transition shadow">Добавить пачкой 🚀</button>
               </div>
             </div>
