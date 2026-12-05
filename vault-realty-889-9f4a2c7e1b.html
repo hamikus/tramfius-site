@@ -17,8 +17,9 @@
   .kpi-big{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
   .kpi-big .k{font-size:11px;color:var(--muted);text-transform:uppercase}
   .kpi-big .v{font-size:22px;font-weight:700;margin-top:4px;font-family:ui-monospace,monospace}
-  .green{color:var(--green)}.red{color:var(--crit)}.muted{color:var(--muted)}
+  .green{color:var(--green)}.red{color:var(--crit)}.warn{color:var(--warn)}.muted{color:var(--muted)}
   .panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:18px}
+  .note-box{background:#091118;border-left:3px solid var(--warn);padding:10px 12px;border-radius:6px;font-size:13px;margin-top:12px}
   .toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
   .toc-chip{text-decoration:none;color:var(--text);background:#11202c;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:12px}
   .toc-chip:hover{border-color:var(--green)}
@@ -55,7 +56,7 @@
 <div class="wrap">
   <header>
     <h1>Planet Express #889 — Закрытый финансовый аудит недвижимости</h1>
-    <div class="sub">Владелец: Инстасамка (#2364749) · Управляющий: ziller · Срез на 05.12.2026 19:45 МСК · Доступ строго по ссылке</div>
+    <div class="sub">Владелец: Инстасамка (#2364749) · Управляющий: ziller · Срез на 05.12.2026 20:10 МСК · Доступ строго по ссылке</div>
   </header>
   <div id="app">Загрузка данных...</div>
 </div>
@@ -109,14 +110,40 @@
       </details>
     </section>`;
   }).join('');
+
+  const syndPanel = `
+    <div class="panel">
+      <h3 style="margin:0 0 10px;font-size:15px">Сверка Magical Owl ↔ Казна синдиката #889 (19.06.2025 – 05.12.2026)</h3>
+      <div class="tw"><table>
+        <thead><tr><th>Статья</th><th>Сумма</th><th>Детали и нюансы</th></tr></thead>
+        <tbody>
+          <tr><td>Выведено Совой с 13 объектов (нетто)</td><td class="num green">+$368,237,239</td><td class="muted">$470,174,172 выведено − $101,936,933 заведено обратно</td></tr>
+          <tr><td>Переведено Совой на счёт #889</td><td class="num">$1,235,780,848</td><td class="muted">117 операций · 65.1% от всех пополнений казны #889 ($1,898,822,176)</td></tr>
+          <tr><td>Снято Совой вручную (крупные)</td><td class="num">-$875,316,776</td><td class="muted">63 операции (на аренду, закупку и оборотку объектов)</td></tr>
+          <tr><td>Списано автокредитом / ремонтом (бои)</td><td class="num warn">-$3,785,497</td><td class="muted">16 мелких некруглых списаний ($12k–$559k, $1.47M) — боевой расход #889</td></tr>
+          <tr><td>Нетто-приток в #889 (с учётом всех снятий)</td><td class="num">+$356,678,575</td><td class="muted">Разница с недвигой: +$11,558,664</td></tr>
+          <tr><td>Нетто-приток в #889 (если автокредит = расход #889)</td><td class="num green">+$360,464,072</td><td class="muted">Остаток разницы у игрока: <b>+$7,773,167</b></td></tr>
+        </tbody>
+      </table></div>
+      <div class="note-box">
+        <b>Ключевые нюансы по логам #889:</b><br>
+        1) <b>Автокредит за бои:</b> в протоколе #889 списывается под той же строкой <code>снято со счета</code>, что и ручные выводы (16 некруглых списаний на $3,785,497).<br>
+        2) <b>Покупки PTS:</b> ещё 10 списаний на 33,765,500 Гб проведены напрямую с казны #889 (в личные снятия не входят).<br>
+        3) <b>Вывод 27.11.2026 ($7,000,000):</b> Сова снял $7M с объектов, но в #889 эти средства не заводились. До 27.11.2026 сходимость составляла <b>99.8%</b> (расхождение $773k).<br>
+        4) <b>За весь лог #889 (23.02.2024 – 04.12.2026):</b> переведено $1,578,630,848, снято $1,281,899,753 (нетто <b>+$296,731,095</b>). Последняя запись: <code>04.12.26 23:05 Magical Owl вышел из синдиката</code>.<br>
+        5) <b>Топ доноров казны #889 (с 19.06.25, всего $1,898,822,176):</b> Magical Owl ($1.236B, 65.1%), zhenka ($286.5M, 15.1%), Damnagoras ($60.2M), Sniper ($50.0M), Джанклод ($44.0M), Reactive Man ($43.0M).
+      </div>
+    </div>`;
+
   document.getElementById('app').innerHTML = `
     <div class="top-kpis">
-      <div class="kpi-big"><div class="k">Всего введено</div><div class="v">${fmt(totIn)}</div></div>
-      <div class="kpi-big"><div class="k">Всего выведено</div><div class="v">${fmt(totOut)}</div></div>
+      <div class="kpi-big"><div class="k">Всего введено (13 об.)</div><div class="v">${fmt(totIn)}</div></div>
+      <div class="kpi-big"><div class="k">Всего выведено (13 об.)</div><div class="v">${fmt(totOut)}</div></div>
       <div class="kpi-big"><div class="k">Балансы объектов</div><div class="v">${fmt(totBal)}</div></div>
-      <div class="kpi-big"><div class="k">Чистый профит</div><div class="v green">${fmt(totNet)}</div></div>
+      <div class="kpi-big"><div class="k">Чистый профит (13 об.)</div><div class="v green">${fmt(totNet)}</div></div>
     </div>
-    <div class="panel"><h3 style="margin:0 0 10px;font-size:15px">Движение средств по участникам</h3>
+    ${syndPanel}
+    <div class="panel"><h3 style="margin:0 0 10px;font-size:15px">Движение средств по объектам (по участникам)</h3>
       <div class="tw"><table><thead><tr><th>Персонаж</th><th>Вывел со счетов</th><th>Завёл на счета</th><th>Нетто-баланс</th></tr></thead><tbody>${pRows}</tbody></table></div>
     </div>
     <div class="toc">${toc}</div>${cards}`;
