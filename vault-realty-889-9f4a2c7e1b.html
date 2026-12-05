@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Planet Express #889 — Закрытый аудит недвижимости</title>
+<style>
+  :root{--bg:#070d12;--card:#0d1720;--border:#1b2e3d;--text:#e2eef7;--muted:#7f9bb0;--green:#00e676;--warn:#ffb300;--crit:#ff5252}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;padding:24px 16px 60px}
+  .wrap{max-width:1180px;margin:0 auto}
+  header{border-bottom:1px solid var(--border);padding-bottom:16px;margin-bottom:20px}
+  h1{margin:0;font-size:24px;color:var(--green)}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .top-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+  .kpi-big{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+  .kpi-big .k{font-size:11px;color:var(--muted);text-transform:uppercase}
+  .kpi-big .v{font-size:22px;font-weight:700;margin-top:4px;font-family:ui-monospace,monospace}
+  .green{color:var(--green)}.red{color:var(--crit)}.muted{color:var(--muted)}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:18px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .toc-chip{text-decoration:none;color:var(--text);background:#11202c;border:1px solid var(--border);padding:6px 10px;border-radius:6px;font-size:12px}
+  .toc-chip:hover{border-color:var(--green)}
+  .toc-chip.crit{border-left:3px solid var(--crit)}.toc-chip.warn{border-left:3px solid var(--warn)}.toc-chip.ok{border-left:3px solid var(--green)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;scroll-margin-top:14px}
+  .card.crit{border-left:4px solid var(--crit)}.card.warn{border-left:4px solid var(--warn)}.card.ok{border-left:4px solid var(--green)}
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+  .oid{font-family:ui-monospace,monospace;color:var(--green);font-size:13px;font-weight:700}
+  h2{margin:2px 0 4px;font-size:18px}
+  .head-right{display:flex;gap:8px;align-items:center}
+  .pill{font-size:11px;font-weight:700;padding:4px 8px;border-radius:5px}
+  .pill.crit{background:rgba(255,82,82,.15);color:var(--crit)}.pill.warn{background:rgba(255,179,0,.15);color:var(--warn)}.pill.ok{background:rgba(0,230,118,.15);color:var(--green)}
+  .btn{color:var(--muted);text-decoration:none;font-size:12px;border:1px solid var(--border);padding:4px 8px;border-radius:5px;cursor:pointer;background:transparent}
+  .btn:hover{color:var(--text);border-color:var(--green)}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin:12px 0}
+  .kpi{background:#091118;border:1px solid #142430;border-radius:8px;padding:8px 10px}
+  .kpi .k{font-size:11px;color:var(--muted)}.kpi .v{font-size:14px;font-weight:600;margin-top:2px;font-family:ui-monospace,monospace}
+  .act{padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:10px}
+  .act.crit{background:rgba(255,82,82,.1);border:1px solid rgba(255,82,82,.3)}
+  .act.warn{background:rgba(255,179,0,.1);border:1px solid rgba(255,179,0,.3)}
+  .act.ok{background:rgba(0,230,118,.08);border:1px solid rgba(0,230,118,.25)}
+  .ppl{font-size:13px;display:grid;gap:4px;margin-bottom:8px;padding:8px 10px;background:#091118;border-radius:8px}
+  details summary{cursor:pointer;color:var(--green);font-size:13px;font-weight:600;padding:6px 0;user-select:none}
+  .tw{overflow-x:auto;margin-top:8px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 10px;border-bottom:1px solid #142430}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase}
+  .num{font-family:ui-monospace,monospace;white-space:nowrap}
+  .badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px}
+  .badge.o{background:rgba(0,230,118,.15);color:var(--green)}.badge.i{background:rgba(255,179,0,.15);color:var(--warn)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Planet Express #889 — Закрытый финансовый аудит недвижимости</h1>
+    <div class="sub">Владелец: Инстасамка (#2364749) · Управляющий: ziller · Срез на 05.12.2026 19:45 МСК · Доступ строго по ссылке</div>
+  </header>
+  <div id="app">Загрузка данных...</div>
+</div>
+<script src="./realty_data_889_9f4a2c7e1b.js"></script>
+<script>
+(function(){
+  const D = window.REALTY_DATA;
+  const fmt = n => '$' + Number(n).toLocaleString('en-US');
+  const lbl = {crit:'ТРЕБУЕТ ДЕЙСТВИЙ',warn:'РЕКОМЕНДАЦИЯ',ok:'НОРМА'};
+  let totIn=0, totOut=0, totBal=0, totNet=0;
+  const pIn={}, pOut={};
+  D.o.forEach(o=>{
+    totIn+=o.in_tot; totOut+=o.out_tot; totBal+=o.bal; totNet+=o.net;
+    for(const [k,v] of Object.entries(o.in_by)) pIn[k]=(pIn[k]||0)+v;
+    for(const [k,v] of Object.entries(o.out_by)) pOut[k]=(pOut[k]||0)+v;
+  });
+  const allP = Array.from(new Set([...Object.keys(pOut),...Object.keys(pIn)])).sort((a,b)=>(pOut[b]||0)-(pOut[a]||0));
+  const pRows = allP.map(k=>{
+    const o=pOut[k]||0, i=pIn[k]||0, n=o-i;
+    return `<tr><td><b>${k}</b></td><td class="num">${fmt(o)}</td><td class="num">${fmt(i)}</td><td class="num ${n>=0?'green':'red'}">${fmt(n)}</td></tr>`;
+  }).join('');
+  const toc = D.o.map(o=>`<a href="#obj-${o.id}" class="toc-chip ${o.prio}">#${o.id} · ${o.type}</a>`).join('');
+  const cards = D.o.map(o=>{
+    const inS = Object.entries(o.in_by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${k}</b>: ${fmt(v)}`).join(', ') || '—';
+    const outS = Object.entries(o.out_by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<b>${k}</b>: ${fmt(v)}`).join(', ') || '—';
+    const rows = o.ev.map(e=>`<tr><td>${e[0]}</td><td><span class="badge ${e[1]?'i':'o'}">${e[1]?'ВВОД':'ВЫВОД'}</span></td><td>${D.p[e[2]]}</td><td class="num">${fmt(e[3])}</td><td class="num muted">${fmt(e[4])}</td></tr>`).join('');
+    return `<section class="card ${o.prio}" id="obj-${o.id}">
+      <div class="card-head">
+        <div><span class="oid">#${o.id}</span><h2>${o.name}</h2>
+          <div class="sub">${o.type} · ${o.sector} · Площадь: ${o.area} · Передан Инстасамке: <b>${o.start}</b> (${o.days} дн.) · Аренда: ${o.rent}</div>
+        </div>
+        <div class="head-right">
+          <span class="pill ${o.prio}">${lbl[o.prio]}</span>
+          <a class="btn" href="https://www.gwars.io/object.php?id=${o.id}" target="_blank">GWars ↗</a>
+        </div>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi"><div class="k">Баланс сейчас</div><div class="v">${fmt(o.bal)}</div></div>
+        <div class="kpi"><div class="k">Рабочие / Выработка</div><div class="v">${o.workers} · ${o.rate}</div></div>
+        <div class="kpi"><div class="k">Цена / Себестоимость</div><div class="v">${o.price} / ${o.cost}</div></div>
+        <div class="kpi"><div class="k">Текущая маржа</div><div class="v green">${o.margin_h}</div></div>
+        <div class="kpi"><div class="k">Введено всего</div><div class="v">${fmt(o.in_tot)}</div></div>
+        <div class="kpi"><div class="k">Выведено всего</div><div class="v">${fmt(o.out_tot)}</div></div>
+        <div class="kpi"><div class="k">Чистый профит</div><div class="v green">${fmt(o.net)}</div></div>
+        <div class="kpi"><div class="k">Средний доход</div><div class="v">${fmt(Math.round(o.net/o.days))}/дн</div></div>
+      </div>
+      <div class="act ${o.prio}"><b>Что нужно сделать:</b> ${o.action}</div>
+      <div class="ppl"><div><span class="muted">Заливали на счёт:</span> ${inS}</div><div><span class="muted">Выводили со счёта:</span> ${outS}</div></div>
+      <details><summary>Полный лог денежных операций (${o.ev.length} записей)</summary>
+        <div class="tw"><table><thead><tr><th>Дата</th><th>Тип</th><th>Персонаж</th><th>Сумма</th><th>Баланс после</th></tr></thead><tbody>${rows}</tbody></table></div>
+      </details>
+    </section>`;
+  }).join('');
+  document.getElementById('app').innerHTML = `
+    <div class="top-kpis">
+      <div class="kpi-big"><div class="k">Всего введено</div><div class="v">${fmt(totIn)}</div></div>
+      <div class="kpi-big"><div class="k">Всего выведено</div><div class="v">${fmt(totOut)}</div></div>
+      <div class="kpi-big"><div class="k">Балансы объектов</div><div class="v">${fmt(totBal)}</div></div>
+      <div class="kpi-big"><div class="k">Чистый профит</div><div class="v green">${fmt(totNet)}</div></div>
+    </div>
+    <div class="panel"><h3 style="margin:0 0 10px;font-size:15px">Движение средств по участникам</h3>
+      <div class="tw"><table><thead><tr><th>Персонаж</th><th>Вывел со счетов</th><th>Завёл на счета</th><th>Нетто-баланс</th></tr></thead><tbody>${pRows}</tbody></table></div>
+    </div>
+    <div class="toc">${toc}</div>${cards}`;
+  if(location.hash){
+    const el=document.querySelector(location.hash);
+    if(el){ const d=el.querySelector('details'); if(d)d.open=true; el.scrollIntoView({behavior:'smooth'}); }
+  }
+})();
+</script>
+</body>
+</html>
