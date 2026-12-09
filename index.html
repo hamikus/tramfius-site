@@ -789,7 +789,7 @@
   <!-- Hypno-Toad Overlay -->
   <div id="hypno-screen" class="hypno-overlay flex flex-col items-center justify-center p-6 text-center">
     <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-48 h-48 sm:w-64 sm:h-64 rounded-3xl object-cover border-2 border-slurm-neon/60 shadow-[0_0_60px_rgba(0,255,102,0.5)] mb-5 animate-pulse" />
-    <h1 class="text-5xl md:text-7xl font-extrabold text-white tracking-widest uppercase neon-glow-slurm mb-4">СЛАВА ГИПНОЖАБЕ!</h1>
+    <div class="text-5xl md:text-7xl font-extrabold text-white tracking-widest uppercase neon-glow-slurm mb-4">СЛАВА ГИПНОЖАБЕ!</div>
     <p class="text-xl md:text-2xl text-slurm-300 max-w-2xl font-mono">Все поражения в секторах согласованы с Гипножабой. Рука сама нажимает вход в безнадёжный бой... СЛАВА ГИПНОЖАБЕ!</p>
     <button onclick="toggleHypno(false)" class="mt-8 px-8 py-3 bg-express-red hover:bg-express-darkred text-white font-bold rounded-xl shadow-lg border border-red-400">ПОДЧИНИТЬСЯ И ВЕРНУТЬСЯ</button>
   </div>
@@ -1062,7 +1062,7 @@
                 <span class="text-xs font-mono px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded-md border border-purple-500/30">Мистер Икс #889</span>
               </div>
               <h4 class="text-2xl sm:text-3xl font-bold text-white font-display flex items-center gap-3">
-                <a href="https://www.ganjawars.ru/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors inline-flex items-center gap-2">
+                <a href="https://www.gwars.io/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition-colors inline-flex items-center gap-2">
                   zhenka
                   <svg class="w-5 h-5 text-amber-400 opacity-70 hover:opacity-100 transition-opacity" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
@@ -1076,7 +1076,7 @@
             <div class="text-xs font-mono text-amber-300/80">
               ⚡ Генератор люлей & Темная материя
             </div>
-            <a href="https://www.ganjawars.ru/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition-all shadow-md hover:shadow-amber-500/20">
+            <a href="https://www.gwars.io/info.php?id=151820" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold transition-all shadow-md hover:shadow-amber-500/20">
               <span>Досье в GanjaWars</span>
               <span>→</span>
             </a>
@@ -1385,7 +1385,7 @@
     <!-- Museum Lightbox Modal -->
     <div id="museum-lightbox" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/90 backdrop-blur-md" onclick="closeMuseumLightbox()">
       <div class="max-w-5xl w-full text-center" onclick="event.stopPropagation()">
-        <img id="museum-lb-img" src="" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl border border-slate-700 shadow-2xl mx-auto" />
+        <img id="museum-lb-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E" alt="" class="w-full max-h-[80vh] object-contain rounded-2xl border border-slate-700 shadow-2xl mx-auto" />
         <div class="mt-4 flex items-center justify-between gap-4 px-2">
           <span id="museum-lb-cap" class="text-sm font-mono text-slate-200"></span>
           <div class="flex items-center gap-2 flex-wrap justify-end">
