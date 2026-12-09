@@ -610,88 +610,132 @@
       engineGlowLight.position.set(-2.5, 0, 0);
       scene.add(engineGlowLight);
 
-      // Ship Group (Original Planet Express Colors)
-      const ship = new THREE.Group();
-      const mintMat = new THREE.MeshStandardMaterial({ color: 0x5bc2a7, roughness: 0.35, metalness: 0.25 });
-      const darkMintMat = new THREE.MeshStandardMaterial({ color: 0x3b8e78, roughness: 0.45, metalness: 0.3 });
-      const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.3, metalness: 0.25 });
-      const glassMat = new THREE.MeshStandardMaterial({ color: 0x7ef2cf, emissive: 0x164e63, roughness: 0.1, metalness: 0.7 });
-      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.85 });
+      function createPlanetExpressShip(THREE) {
+  const ship = new THREE.Group();
+  const mint = new THREE.MeshStandardMaterial({ color: 0x5bc2a7, metalness: 0.35, roughness: 0.45 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xd92b3a, metalness: 0.4, roughness: 0.4 });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x9aa3a8, metalness: 0.9, roughness: 0.3 });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x2a2f33, metalness: 0.7, roughness: 0.5 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x66e0d0, metalness: 0.2, roughness: 0.1, transparent: true, opacity: 0.55, emissive: 0x1a6b60, emissiveIntensity: 0.4 });
 
-      // Main fuselage (teardrop-like ellipsoid)
-      const hullGeo = new THREE.SphereGeometry(1.15, 32, 24);
-      hullGeo.scale(2.1, 0.92, 0.95);
-      const hull = new THREE.Mesh(hullGeo, mintMat);
-      ship.add(hull);
+  const hullPts = [];
+  for (let i = 0; i <= 24; i++) {
+    const t = i / 24;
+    const x = -2.6 + t * 5.2;
+    let r;
+    if (t < 0.15) r = 0.15 + Math.sin((t / 0.15) * Math.PI * 0.5) * 0.55;
+    else if (t < 0.55) r = 0.7 + Math.sin(((t - 0.15) / 0.4) * Math.PI) * 0.55;
+    else r = 0.7 * Math.pow(1 - (t - 0.55) / 0.45, 0.7) + 0.05;
+    hullPts.push(new THREE.Vector2(Math.max(r, 0.02), x));
+  }
+  const hullGeo = new THREE.LatheGeometry(hullPts, 40);
+  hullGeo.rotateZ(-Math.PI / 2);
+  const hull = new THREE.Mesh(hullGeo, mint);
+  ship.add(hull);
 
-      // Red lower stripe / belly accent
-      const bellyGeo = new THREE.CylinderGeometry(0.95, 0.72, 2.4, 24);
-      bellyGeo.rotateZ(Math.PI / 2);
-      bellyGeo.scale(1, 0.45, 0.92);
-      const belly = new THREE.Mesh(bellyGeo, redMat);
-      belly.position.set(-0.2, -0.35, 0);
-      ship.add(belly);
+  const noseGeo = new THREE.SphereGeometry(0.62, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+  noseGeo.rotateZ(-Math.PI / 2);
+  const nose = new THREE.Mesh(noseGeo, red);
+  nose.position.x = 2.55;
+  nose.scale.set(1, 0.85, 0.85);
+  ship.add(nose);
 
-      // Cockpit dome
-      const cockpitGeo = new THREE.SphereGeometry(0.62, 24, 16);
-      cockpitGeo.scale(1.35, 0.75, 0.85);
-      const cockpit = new THREE.Mesh(cockpitGeo, glassMat);
-      cockpit.position.set(0.65, 0.55, 0);
-      ship.add(cockpit);
+  const stripeGeo = new THREE.TorusGeometry(0.72, 0.06, 8, 40);
+  stripeGeo.rotateY(Math.PI / 2);
+  const stripe = new THREE.Mesh(stripeGeo, red);
+  stripe.position.x = 0.9;
+  ship.add(stripe);
 
-      // Top dorsal fin (red)
-      const finShape = new THREE.Shape();
-      finShape.moveTo(0, 0);
-      finShape.lineTo(-1.3, 0);
-      finShape.lineTo(-1.7, 1.05);
-      finShape.lineTo(-0.5, 0.7);
-      finShape.closePath();
-      const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
-      const dorsalFin = new THREE.Mesh(finGeo, redMat);
-      dorsalFin.position.set(-0.4, 0.65, -0.04);
-      ship.add(dorsalFin);
+  const finShape = new THREE.Shape();
+  finShape.moveTo(-1.8, 0.5);
+  finShape.bezierCurveTo(-1.2, 1.6, -0.4, 2.2, 0.6, 2.0);
+  finShape.bezierCurveTo(0.9, 1.9, 0.9, 1.5, 0.5, 1.3);
+  finShape.bezierCurveTo(-0.3, 1.1, -1.0, 0.9, -1.6, 0.5);
+  const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 2 });
+  finGeo.translate(0, 0, -0.06);
+  const fin = new THREE.Mesh(finGeo, red);
+  fin.position.y = 0.55;
+  ship.add(fin);
 
-      // Side wings (left & right)
-      [-1, 1].forEach(side => {
-        const wingGeo = new THREE.BoxGeometry(1.4, 0.08, 1.35);
-        const wing = new THREE.Mesh(wingGeo, redMat);
-        wing.position.set(-0.9, -0.05, side * 1.15);
-        wing.rotation.y = side * 0.42;
-        wing.rotation.x = side * -0.15;
-        ship.add(wing);
-      });
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(-1.4, 0);
+  wingShape.bezierCurveTo(-0.6, 0.4, 0.6, 0.5, 1.4, 0.3);
+  wingShape.lineTo(1.2, 0.05);
+  wingShape.bezierCurveTo(0.4, 0.15, -0.6, 0.1, -1.4, 0);
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2 });
+  wingGeo.rotateX(Math.PI / 2);
+  for (const s of [1, -1]) {
+    const wing = new THREE.Mesh(wingGeo, mint);
+    wing.position.set(0.1, -0.1, s * 0.55);
+    wing.scale.z = s;
+    ship.add(wing);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.15), red);
+    tip.position.set(0.9, -0.1, s * 1.55);
+    ship.add(tip);
+  }
 
-      // Top laser turret
-      const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.25, 16), chromeMat);
-      turretBase.position.set(-0.05, 1.05, 0);
-      ship.add(turretBase);
-      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 12), chromeMat);
-      barrel.rotation.z = -Math.PI / 2.2;
-      barrel.position.set(0.25, 1.18, 0);
-      ship.add(barrel);
+  const cockpit = new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 16, 0, Math.PI * 2, 0, Math.PI / 2), glass);
+  cockpit.position.set(1.55, 0.35, 0);
+  cockpit.scale.set(1.3, 0.9, 1);
+  ship.add(cockpit);
+  const frame = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.05, 8, 32, Math.PI), metal);
+  frame.rotation.y = Math.PI / 2;
+  frame.position.set(1.55, 0.35, 0);
+  frame.scale.set(1.3, 0.9, 1);
+  ship.add(frame);
 
-      // Engine nozzle + Dark Matter Flame
-      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.6, 20), darkMintMat);
-      nozzle.rotation.z = Math.PI / 2;
-      nozzle.position.set(-2.35, 0, 0);
-      ship.add(nozzle);
+  for (const s of [1, -1]) {
+    for (let i = 0; i < 3; i++) {
+      const port = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 16), glass);
+      port.rotation.x = Math.PI / 2;
+      port.position.set(0.4 - i * 0.55, 0.15, s * 0.72);
+      ship.add(port);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.03, 8, 20), metal);
+      ring.position.copy(port.position);
+      ring.rotation.x = Math.PI / 2;
+      ship.add(ring);
+    }
+  }
+  const door = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.06, 24), metal);
+  door.rotation.x = Math.PI / 2;
+  door.position.set(-0.9, -0.05, 0.7);
+  ship.add(door);
 
-      const flameMat = new THREE.MeshBasicMaterial({ color: 0x00ff99, transparent: true, opacity: 0.85 });
-      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.6, 16), flameMat);
-      flame.rotation.z = Math.PI / 2;
-      flame.position.set(-3.25, 0, 0);
-      ship.add(flame);
+  const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.5, 24, 1, true), metal);
+  nozzle.rotation.z = Math.PI / 2;
+  nozzle.position.x = -2.75;
+  ship.add(nozzle);
+  for (let i = 0; i < 8; i++) {
+    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.06), dark);
+    const a = (i / 8) * Math.PI * 2;
+    rib.position.set(-2.75, Math.cos(a) * 0.62, Math.sin(a) * 0.62);
+    rib.rotation.x = a;
+    ship.add(rib);
+  }
+  const flame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.4, 20, 1, true), new THREE.MeshBasicMaterial({ color: 0x33ff88, transparent: true, opacity: 0.75 }));
+  flame.rotation.z = Math.PI / 2;
+  flame.position.x = -3.6;
+  flame.name = "flame";
+  ship.add(flame);
+  ship.userData.flame = flame;
 
-      // Side portholes
-      [-1, 1].forEach(side => {
-        for (let i = 0; i < 3; i++) {
-          const port = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), glassMat);
-          port.rotation.x = Math.PI / 2;
-          port.position.set(0.4 - i * 0.55, 0.15, side * 0.95);
-          ship.add(port);
-        }
-      });
+  const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.2, 16), metal);
+  turretBase.position.set(0.2, 0.85, 0);
+  ship.add(turretBase);
+  const turretHead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12), dark);
+  turretHead.position.set(0.2, 1.0, 0);
+  ship.add(turretHead);
+  for (const s of [1, -1]) {
+    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 8), metal);
+    barrel.rotation.z = -Math.PI / 4;
+    barrel.position.set(0.45, 1.2, s * 0.08);
+    ship.add(barrel);
+  }
 
+  return ship;
+}
+      const ship = createPlanetExpressShip(THREE);
+      const flame = ship.userData.flame;
       // Position ship on the right side of Hero
       ship.position.set(2.4, 0.2, 0);
       ship.rotation.set(0.15, -0.55, 0.08);
