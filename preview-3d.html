@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Planet Express #889 :: 3D Remaster 3000 (Preview)</title>
+  <link rel="icon" type="image/gif" href="assets/889_02_futurama_mint_60x42.gif" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pe-mint: #5bc2a7;
+      --pe-mint-bright: #7ef2cf;
+      --pe-red: #e11d48;
+      --pe-amber: #fbbf24;
+      --pe-slurm: #00ff66;
+      --bg-space: #050811;
+      --bg-panel: rgba(11, 18, 32, 0.78);
+      --border-glow: rgba(91, 194, 167, 0.35);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-space);
+      color: var(--text-main);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Fullscreen 3D Space Canvas */
+    #pe-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .ui-layer {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(5, 8, 17, 0.82);
+      border-bottom: 1px solid var(--border-glow);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand img {
+      width: 44px;
+      height: 31px;
+      image-rendering: pixelated;
+      border-radius: 6px;
+      border: 1px solid var(--pe-mint);
+      box-shadow: 0 0 14px rgba(91, 194, 167, 0.45);
+    }
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: var(--pe-mint-bright);
+    }
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--pe-red);
+      letter-spacing: 0.14em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      background: rgba(91, 194, 167, 0.14);
+      color: var(--pe-mint-bright);
+    }
+    .btn-back {
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: var(--pe-amber) !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem !important;
+    }
+
+    /* Hero Section */
+    .hero {
+      min-height: 88vh;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(91, 194, 167, 0.12);
+      border: 1px solid rgba(91, 194, 167, 0.45);
+      color: var(--pe-mint-bright);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      margin-bottom: 18px;
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--pe-slurm);
+      box-shadow: 0 0 10px var(--pe-slurm);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.4); }
+    }
+
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.02em;
+      color: #fff;
+      margin-bottom: 18px;
+      text-shadow: 0 0 32px rgba(91, 194, 167, 0.35);
+    }
+    .hero h1 span {
+      color: var(--pe-mint-bright);
+      display: block;
+    }
+    .hero-desc {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 560px;
+      margin-bottom: 26px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pe-mint), #22c55e);
+      color: #031510;
+      box-shadow: 0 8px 28px rgba(91, 194, 167, 0.4);
+    }
+    .btn-danger {
+      background: rgba(225, 29, 72, 0.18);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.55);
+    }
+    .btn-danger:hover {
+      background: rgba(225, 29, 72, 0.32);
+      box-shadow: 0 0 24px rgba(225, 29, 72, 0.4);
+    }
+    .btn-ghost {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-glow);
+    }
+
+    .hero-hint {
+      margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--pe-mint);
+      opacity: 0.85;
+    }
+
+    /* Professor Hologram Box */
+    .holo-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 30px rgba(91, 194, 167, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .holo-panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(91, 194, 167, 0.03) 4px);
+      pointer-events: none;
+    }
+    .holo-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--pe-amber);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      margin-bottom: 8px;
+    }
+    .holo-quote {
+      font-size: 1.05rem;
+      color: #fff;
+      font-weight: 500;
+      min-height: 54px;
+    }
+    .holo-stats {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--pe-mint-bright);
+    }
+    .stat-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Pneumatic Delivery Tube Divider */
+    .pneumo-tube {
+      max-width: 1240px;
+      margin: 10px auto 30px;
+      padding: 0 24px;
+    }
+    .tube-track {
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(91, 194, 167, 0.25), rgba(91, 194, 167, 0.05), rgba(91, 194, 167, 0.22));
+      border: 1px solid rgba(91, 194, 167, 0.45);
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.7), 0 0 18px rgba(91, 194, 167, 0.18);
+    }
+    .tube-capsule {
+      position: absolute;
+      top: 2px;
+      left: -80px;
+      width: 64px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pe-red), var(--pe-amber));
+      box-shadow: 0 0 14px var(--pe-red);
+      animation: shootCapsule 4.2s linear infinite;
+    }
+    @keyframes shootCapsule {
+      0% { left: -80px; }
+      100% { left: 105%; }
+    }
+
+    /* Sections & 3D Tilt Cards */
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .section-head span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--pe-mint);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+      perspective: 1100px;
+    }
+
+    .card-3d {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-glow);
+      border-radius: 20px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, box-shadow 0.25s ease-out, border-color 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-3d:hover {
+      border-color: var(--pe-mint-bright);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(91, 194, 167, 0.22);
+    }
+    .card-role {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(251, 191, 36, 0.16);
+      color: var(--pe-amber);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 12px;
+      transform: translateZ(18px);
+    }
+    .card-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 10px;
+      transform: translateZ(24px);
+    }
+    .card-text {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      margin-bottom: 18px;
+      transform: translateZ(14px);
+    }
+    .card-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--pe-mint-bright);
+      text-decoration: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transform: translateZ(20px);
+    }
+    .card-link:hover { text-decoration: underline; }
+
+    /* Showcase Strip */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .media-card {
+      background: var(--bg-panel);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .media-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pe-mint);
+    }
+    .media-card img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      display: block;
+    }
+    .media-card-body {
+      padding: 16px;
+    }
+    .media-card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.98rem;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 24px 40px;
+      border-top: 1px solid rgba(91, 194, 167, 0.2);
+      background: rgba(5, 8, 17, 0.9);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+        min-height: auto;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tube-capsule, .pulse-dot { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="pe-canvas"></canvas>
+
+  <div class="ui-layer">
+    <header class="topbar">
+      <a class="brand" href="index.html">
+        <img src="assets/889_02_futurama_mint_60x42.gif" alt="Planet Express #889" />
+        <div>
+          <div class="brand-title">PLANET EXPRESS #889</div>
+          <div class="brand-sub">3D REMASTER PREVIEW • YEAR 3000</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#council">Совет Директоров</a>
+        <a href="#modules">Сектора</a>
+        <a href="encyclopedia.html">📚 Энциклопедия</a>
+        <a href="index.html" class="btn-back">← На боевой сайт</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="hero-badge">
+          <span class="pulse-dot"></span>
+          <span>WEBGL 3D ENGINE • DARK MATTER DRIVE ONLINE</span>
+        </div>
+        <h1>
+          СЛУЖБА ДОСТАВКИ
+          <span>PLANET EXPRESS #889</span>
+        </h1>
+        <p class="hero-desc">
+          Концепт-стенд 3D-редизайна основного сайта в оригинальной палитре Futurama: интерактивный корабль Planet Express в реальном времени, пневмопочта Нью-Нью-Йорка и голографические карточки экипажа.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" id="btn-hyper">🚀 Гиперпрыжок!</button>
+          <button class="btn btn-danger" id="btn-doomsday">☢️ Кнопка Судного дня</button>
+          <a class="btn btn-ghost" href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener noreferrer">Вступить в #889 →</a>
+        </div>
+        <div class="hero-hint">💡 Двигайте мышью по экрану — 3D-корабль Planet Express следует за курсором</div>
+      </div>
+
+      <div class="holo-panel">
+        <div class="holo-tag">Голограмма Профессора Фарнсворта</div>
+        <div class="holo-quote" id="prof-quote">
+          «Good news, everyone! Мы прикрутили к сайту синдиката #889 настоящий 3D-двигатель на тёмной материи!»
+        </div>
+        <div class="holo-stats">
+          <div>
+            <div class="stat-num">#889</div>
+            <div class="stat-lbl">СИНДИКАТ</div>
+          </div>
+          <div>
+            <div class="stat-num">60 FPS</div>
+            <div class="stat-lbl">WEBGL 3D</div>
+          </div>
+          <div>
+            <div class="stat-num">3000</div>
+            <div class="stat-lbl">ЭПОХА</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="pneumo-tube">
+      <div class="tube-track" title="Пневмопочта Нью-Нью-Йорка">
+        <div class="tube-capsule"></div>
+      </div>
+    </div>
+
+    <section class="section" id="council">
+      <div class="section-head">
+        <h2>ГЕНЕРАЛЬНЫЙ ШТАБ (3D-КАРТОЧКИ)</h2>
+        <span>HOLOGRAPHIC TILT • НАВЕДИТЕ КУРСОР</span>
+      </div>
+      <div class="cards-grid">
+        <div class="card-3d" data-tilt>
+          <div class="card-role">Верховный Лидер • Мистер Икс #889</div>
+          <div class="card-name">zhenka</div>
+          <p class="card-text">«zhenka верховный лидер и генератор люлей, шаман общения с Гипножабой, повелитель темной материи, в общем Вы поняли...»</p>
+          <a class="card-link" href="https://www.gwars.io/info.php?id=151820" target="_blank" rel="noopener noreferrer">Досье в GanjaWars (#151820) →</a>
+        </div>
+
+        <div class="card-3d" data-tilt>
+          <div class="card-role">Стратегический Офицер #889</div>
+          <div class="card-name">Тоша</div>
+          <p class="card-text">Координация боевых вылетов, логистика недвижимости и контроль периметра в секторах GanjaWars.</p>
+          <a class="card-link" href="https://www.gwars.io/info.php?id=205962" target="_blank" rel="noopener noreferrer">Досье в GanjaWars (#205962) →</a>
+        </div>
+
+        <div class="card-3d" data-tilt>
+          <div class="card-role">Офицер Штаба #889</div>
+          <div class="card-name">Дарья Сергеевна</div>
+          <p class="card-text">Управление ресурсами, экономический баланс синдиката и поддержка боевых операций экипажа.</p>
+          <a class="card-link" href="https://www.gwars.io/info.php?id=2364749" target="_blank" rel="noopener noreferrer">Досье в GanjaWars (#2364749) →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules">
+      <div class="section-head">
+        <h2>ОРИГИНАЛЬНЫЕ СЕКТОРА & МЕДИА</h2>
+        <span>FUTURAMA CANON ASSETS</span>
+      </div>
+      <div class="showcase-grid">
+        <div class="media-card">
+          <img src="assets/ship.jpg" alt="Корабль Planet Express" loading="lazy" />
+          <div class="media-card-body">
+            <div class="media-card-title">Флагман Planet Express</div>
+            <p class="card-text" style="margin:0;">Тот самый мятно-зелёный силуэт, перенесённый в интерактивное 3D на фоне орбиты.</p>
+          </div>
+        </div>
+        <div class="media-card">
+          <img src="assets/bender.jpg" alt="Бендер Сгибатель Родригес" loading="lazy" />
+          <div class="media-card-body">
+            <div class="media-card-title">Будка Судьбы им. Бендера</div>
+            <p class="card-text" style="margin:0;">Министр Финансов #889, 100 Гб в фонд и фирменный цинизм 31-го века.</p>
+          </div>
+        </div>
+        <div class="media-card">
+          <img src="assets/hypnotoad.jpg" alt="Гипножаба" loading="lazy" />
+          <div class="media-card-body">
+            <div class="media-card-title">Слава Гипножабе!</div>
+            <p class="card-text" style="margin:0;">Согласование всех поражений в секторах без лишних вопросов.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      PLANET EXPRESS #889 • 3D CONCEPT PREVIEW • <a href="index.html" style="color:var(--pe-mint-bright);">Вернуться на основной tramfius.ru</a>
+    </footer>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script>
+    /* ===== 1. 3D Planet Express Ship (Three.js) ===== */
+    (function init3D() {
+      const canvas = document.getElementById('pe-canvas');
+      if (!window.THREE || !canvas) return;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 0.6, 8.5);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0x88ccbb, 0.9));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.5);
+      keyLight.position.set(5, 8, 6);
+      scene.add(keyLight);
+
+      const engineGlowLight = new THREE.PointLight(0x00ffaa, 2.5, 10);
+      engineGlowLight.position.set(-2.5, 0, 0);
+      scene.add(engineGlowLight);
+
+      // Ship Group (Original Planet Express Colors)
+      const ship = new THREE.Group();
+      const mintMat = new THREE.MeshStandardMaterial({ color: 0x5bc2a7, roughness: 0.35, metalness: 0.25 });
+      const darkMintMat = new THREE.MeshStandardMaterial({ color: 0x3b8e78, roughness: 0.45, metalness: 0.3 });
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xe11d48, roughness: 0.3, metalness: 0.25 });
+      const glassMat = new THREE.MeshStandardMaterial({ color: 0x7ef2cf, emissive: 0x164e63, roughness: 0.1, metalness: 0.7 });
+      const chromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.85 });
+
+      // Main fuselage (teardrop-like ellipsoid)
+      const hullGeo = new THREE.SphereGeometry(1.15, 32, 24);
+      hullGeo.scale(2.1, 0.92, 0.95);
+      const hull = new THREE.Mesh(hullGeo, mintMat);
+      ship.add(hull);
+
+      // Red lower stripe / belly accent
+      const bellyGeo = new THREE.CylinderGeometry(0.95, 0.72, 2.4, 24);
+      bellyGeo.rotateZ(Math.PI / 2);
+      bellyGeo.scale(1, 0.45, 0.92);
+      const belly = new THREE.Mesh(bellyGeo, redMat);
+      belly.position.set(-0.2, -0.35, 0);
+      ship.add(belly);
+
+      // Cockpit dome
+      const cockpitGeo = new THREE.SphereGeometry(0.62, 24, 16);
+      cockpitGeo.scale(1.35, 0.75, 0.85);
+      const cockpit = new THREE.Mesh(cockpitGeo, glassMat);
+      cockpit.position.set(0.65, 0.55, 0);
+      ship.add(cockpit);
+
+      // Top dorsal fin (red)
+      const finShape = new THREE.Shape();
+      finShape.moveTo(0, 0);
+      finShape.lineTo(-1.3, 0);
+      finShape.lineTo(-1.7, 1.05);
+      finShape.lineTo(-0.5, 0.7);
+      finShape.closePath();
+      const finGeo = new THREE.ExtrudeGeometry(finShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
+      const dorsalFin = new THREE.Mesh(finGeo, redMat);
+      dorsalFin.position.set(-0.4, 0.65, -0.04);
+      ship.add(dorsalFin);
+
+      // Side wings (left & right)
+      [-1, 1].forEach(side => {
+        const wingGeo = new THREE.BoxGeometry(1.4, 0.08, 1.35);
+        const wing = new THREE.Mesh(wingGeo, redMat);
+        wing.position.set(-0.9, -0.05, side * 1.15);
+        wing.rotation.y = side * 0.42;
+        wing.rotation.x = side * -0.15;
+        ship.add(wing);
+      });
+
+      // Top laser turret
+      const turretBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.25, 16), chromeMat);
+      turretBase.position.set(-0.05, 1.05, 0);
+      ship.add(turretBase);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 12), chromeMat);
+      barrel.rotation.z = -Math.PI / 2.2;
+      barrel.position.set(0.25, 1.18, 0);
+      ship.add(barrel);
+
+      // Engine nozzle + Dark Matter Flame
+      const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.56, 0.6, 20), darkMintMat);
+      nozzle.rotation.z = Math.PI / 2;
+      nozzle.position.set(-2.35, 0, 0);
+      ship.add(nozzle);
+
+      const flameMat = new THREE.MeshBasicMaterial({ color: 0x00ff99, transparent: true, opacity: 0.85 });
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.6, 16), flameMat);
+      flame.rotation.z = Math.PI / 2;
+      flame.position.set(-3.25, 0, 0);
+      ship.add(flame);
+
+      // Side portholes
+      [-1, 1].forEach(side => {
+        for (let i = 0; i < 3; i++) {
+          const port = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), glassMat);
+          port.rotation.x = Math.PI / 2;
+          port.position.set(0.4 - i * 0.55, 0.15, side * 0.95);
+          ship.add(port);
+        }
+      });
+
+      // Position ship on the right side of Hero
+      ship.position.set(2.4, 0.2, 0);
+      ship.rotation.set(0.15, -0.55, 0.08);
+      scene.add(ship);
+
+      // Starfield
+      const starCount = 900;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        starPos[i * 3] = (Math.random() - 0.5) * 80;
+        starPos[i * 3 + 1] = (Math.random() - 0.5) * 50;
+        starPos[i * 3 + 2] = (Math.random() - 0.5) * 70 - 10;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0x99f6e4, size: 0.11, transparent: true, opacity: 0.85 });
+      const stars = new THREE.Points(starGeo, starMat);
+      scene.add(stars);
+
+      let mouseX = 0, mouseY = 0;
+      let hyperBoost = 0;
+
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      document.getElementById('btn-hyper')?.addEventListener('click', () => {
+        hyperBoost = 1.0;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        ship.position.x = window.innerWidth < 900 ? 0 : 2.3;
+        ship.scale.setScalar(window.innerWidth < 900 ? 0.7 : 1.0);
+      });
+      if (window.innerWidth < 900) {
+        ship.position.set(0, -1.2, -1);
+        ship.scale.setScalar(0.72);
+      }
+
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        if (hyperBoost > 0.01) {
+          hyperBoost *= 0.96;
+        } else {
+          hyperBoost = 0;
+        }
+
+        // Smooth ship float + mouse tracking
+        const baseX = window.innerWidth < 900 ? 0 : 2.3;
+        ship.position.y = Math.sin(t * 1.6) * 0.22 + (window.innerWidth < 900 ? -1.1 : 0.2);
+        ship.position.x = baseX + mouseX * 0.35;
+        ship.rotation.y += ((-0.55 + mouseX * 0.45) - ship.rotation.y) * 0.06;
+        ship.rotation.x += ((0.15 + mouseY * 0.25) - ship.rotation.x) * 0.06;
+        ship.rotation.z = Math.sin(t * 1.1) * 0.06 + (hyperBoost * 0.2);
+
+        // Flame flicker
+        flame.scale.set(1, 1 + Math.sin(t * 25) * 0.2 + hyperBoost * 1.8, 1);
+        engineGlowLight.intensity = 2.5 + hyperBoost * 6;
+
+        // Stars speed
+        const posArr = starGeo.attributes.position.array;
+        const speed = 0.08 + hyperBoost * 1.4;
+        for (let i = 0; i < starCount; i++) {
+          posArr[i * 3] -= speed;
+          if (posArr[i * 3] < -40) posArr[i * 3] = 40;
+        }
+        starGeo.attributes.position.needsUpdate = true;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    })();
+
+    /* ===== 2. 3D Hologram Tilt on Crew Cards ===== */
+    document.querySelectorAll('[data-tilt]').forEach(card => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5;
+        const y = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg) scale(1.02)`;
+      });
+      card.addEventListener('pointerleave', () => {
+        card.style.transform = 'rotateY(0deg) rotateX(0deg) scale(1)';
+      });
+    });
+
+    /* ===== 3. Doomsday Button Quotes ===== */
+    const quotes = [
+      '«Good news, everyone! Мы прикрутили к сайту синдиката #889 настоящий 3D-двигатель на тёмной материи!»',
+      '«Укуси мой блестящий металлический зад — этот 3D-корабль выглядит круче моей коллекции сигар!» — Бендер',
+      '«Слава Гипножабе! Все 100 Гб сданы в фонд добровольно...»',
+      '«Осторожно: гиперпрыжок может случайно доставить посылку прямо в лазарет!» — Профессор Фарнсворт'
+    ];
+    let qIdx = 0;
+    document.getElementById('btn-doomsday')?.addEventListener('click', () => {
+      qIdx = (qIdx + 1) % quotes.length;
+      document.getElementById('prof-quote').textContent = quotes[qIdx];
+    });
+  </script>
+</body>
+</html>
