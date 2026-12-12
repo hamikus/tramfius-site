@@ -89,6 +89,7 @@
         <button data-filter="soon" onclick="setFilter('soon')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-500/40">⏰ &lt; 1 ч</button>
         <button data-filter="889" onclick="setFilter('889')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slurm-neon/40">🚀 #889</button>
         <button data-filter="bh" onclick="setFilter('bh')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">🏴 БХ</button>
+        <button onclick="sortKey='control_24h'; sortAsc=false; renderTable();" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/40 hover:bg-amber-500/25">💰 Топ прибыльных</button>
         <input id="search-input" type="text" placeholder="Сектор или синдикат..." oninput="renderTable()" class="px-2.5 py-1 rounded-md text-xs bg-slate-950 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slurm-neon w-44">
       </div>
     </div>
@@ -113,6 +114,7 @@
               <th class="py-2.5 px-3 sortable" onclick="sortBy('attack_at')">Напад.</th>
               <th class="py-2.5 px-3 sortable" onclick="sortBy('synd_name')">Синдикат</th>
               <th class="py-2.5 px-3 sortable" id="col-extra" onclick="sortBy('extra')">Площадь</th>
+              <th class="py-2.5 px-3 sortable text-right" id="col-profit" onclick="sortBy('control_24h')">Контроль / 24ч</th>
               <th class="py-2.5 px-3 sortable text-right" onclick="sortBy('online')">Онлайн</th>
             </tr>
           </thead>
@@ -166,6 +168,7 @@
         ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-amber-500/20 border-amber-400 text-amber-300'
         : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500';
       document.getElementById('col-extra').textContent = tab === 'uran' ? 'Площадь / Запас' : 'Союзник';
+      document.getElementById('col-profit').classList.toggle('hidden', tab !== 'uran');
       renderAll();
     }
 
@@ -301,7 +304,7 @@
       });
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500 font-mono">Нет объектов по выбранному фильтру</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500 font-mono">Нет объектов по выбранному фильтру</td></tr>';
         return;
       }
 
@@ -343,6 +346,7 @@
               }
             </td>
             <td class="py-2 px-3">${extra}</td>
+            ${activeTab === 'uran' ? `<td class="py-2 px-3 text-right font-mono">${o.control_24h != null ? `<span class="${o.control_24h >= 100000 ? 'text-slurm-neon font-bold' : o.control_24h > 0 ? 'text-amber-300' : 'text-slate-500'}">+$${o.control_24h.toLocaleString('en-US')}</span>${o.sold_24h ? `<div class="text-[10px] text-slate-500">${o.sold_24h.toLocaleString('en-US')} ед.</div>` : ''}` : '<span class="text-slate-600">—</span>'}</td>` : ''}
             <td class="py-2 px-3 text-right">${onl}</td>
           </tr>
         `;
