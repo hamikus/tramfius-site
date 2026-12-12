@@ -283,6 +283,14 @@
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slurm-neon/20 text-slurm-neon border border-slurm-neon/40">Актуально</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Автономный помощник для броска ручной гранаты с пояса в бою GWars.io: автодетект гранаты и радиуса сплеша (1–5), расчёт цели с учётом дальности (до 20+ шагов), фильтр «не задевать своих» и подсветка зоны поражения на поле.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-emerald-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Запускается на страницах боя (<code>warlog.php</code>, <code>b0/b.php</code>). Автоматически считывает надетую ручную гранату с пояса и кэширует её радиус сплеша и дальность броска (со страницы <code>item.php</code>).</p>
+                  <p><b class="text-white">Как пользоваться:</b> В бою отображается компактная панель. Можно вручную поправить радиус (1–5) или дальность (по умолчанию до 20 шагов), включить чекбокс «Не задевать своих». Клик по рекомендованной цели подсвечивает зону сплеша на поле боя.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Для каждого врага в радиусе броска считается зона сплеша (по расстоянию Чебышёва / шагам на сетке боя). Оптимальная цель ранжируется по формуле: <code>score = задетые_враги × 1000 + раненые × 100 − штраф_за_союзников − дистанция</code>. Цели, где сплеш цепляет союзников при активном фильтре, исключаются.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -297,6 +305,14 @@
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-500/40">Залп гренов</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Автономный помощник для выстрела из гранатомёта (Mk6 Breacher, M32, GRG-72 и др.): автодетект модов ([SBD], [BD], [BL], БВ), ручной/авто радиус сплеша, чекбокс «Не задевать своих», подсветка на поле и команда в чат.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-orange-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Работает в бою (<code>warlog.php</code>, <code>b0/b.php</code>). Определяет гранатомёт в руках и его модификаторы прямо из карточки бойца и лога, не делая лишних запросов.</p>
+                  <p><b class="text-white">Как пользоваться:</b> Выберите в панели режим «Не задевать своих» и при необходимости скорректируйте радиус сплеша. Скрипт покажет лучшие цели для залпа, подсветит зону взрыва на карте и подставит готовую команду координации в боевой чат.</p>
+                  <p><b class="text-white">Логика расчётов:</b> К базовой дальности гранатомёта автоматически прибавляются бонусы модов: <code>[SBD] → +2 шага</code>, <code>[BD] / [BL] → +1 шаг</code>, а при наличии перка/мода «Большой взрыв» добавляется <code>+1</code> к дальности и <code>+1</code> к радиусу сплеша. Приоритет целей строится по максимуму задетых противников без урона по своим.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -311,6 +327,14 @@
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">Новый Аут</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Быстрый вылет на Новый Аут (Overlord Point): сам добавляет кнопку «АУТ» в верхнюю панель (рядом с Картой острова) — по клику заходит в порт сектора и сразу отправляет на Overlord Point с подтверждением. Работает у всех без ручной настройки (либо по вашей ссылке АУТ с seaway=1).</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-amber-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Запускается на всех страницах <code>gwars.io</code>. Встраивает ссылку «АУТ» в верхнюю навигацию (или перехватывает уже добавленную пользовательскую ссылку с параметром <code>seaway=1</code>).</p>
+                  <p><b class="text-white">Как пользоваться:</b> Нажмите «АУТ» в шапке сайта из любого сектора — скрипт сам откроет карту порта, найдёт маршрут на Новый Аут и подтвердит перелёт.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Скрипт ищет на текущей карте ссылку с <code>seaway=1</code> и текстом <i>Overlord Point</i> (либо целевой сектор <code>sectorin=13</code>) или заполняет форму <code>map.move.php</code>, после чего подставляет <code>confirm=1</code> для мгновенного вылета без лишних кликов.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -325,6 +349,14 @@
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono bg-sky-500/20 text-sky-300 border border-sky-500/40">Новый</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Автоперелёт в сектор с домом: добавляет кнопку «ДОМОЙ» в верхнюю панель, определяет дома игрока с островом и сектором и отправляет персонажа домой по GPS или пошагово по карте с ожиданием таймера. ПКМ — выбор дома и настроек.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-sky-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Загружается на всех страницах <code>gwars.io</code>, считывает список ваших частных домов со страницы недвижимости (<code>info.realty.php</code>) и сохраняет их координаты в <code>localStorage</code>.</p>
+                  <p><b class="text-white">Как пользоваться:</b> ЛКМ по кнопке «ДОМОЙ» в шапке — мгновенный старт перелёта в выбранный дом. ПКМ по кнопке «ДОМОЙ» — открывает меню выбора конкретного дома (если их несколько) и режима перелёта.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Если доступен GPS-перелёт (<code>gps=1</code>), отправляет напрямую в координаты дома. При отсутствии GPS вычисляет соседний сектор по стрелкам <code>map.move.php</code> в сторону дома, дожидается таймера перелёта и продолжает путь пошагово до прибытия.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -339,6 +371,14 @@
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40">Торговля EUN</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Безопасный пассивный помощник для торговли EUN и артами (fid=35, /market.php?stage=21): автосинхронизация курса госбанка и бонуса с /me.php, таймер бонуса, расчёт порога безубытка с буфером, подсветка выгодных лотов и шаблоны ЛС.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-violet-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Полностью пассивный HUD без автокликов на <code>fid=35</code>, доске объявлений (<code>market.php</code>), в банке (<code>bank/cash-change.php</code>), на <code>me.php</code> и в ЛС (<code>sms-chat.php</code>). Сам синхронизирует курс госбанка и ваш активный бонус <code>+X% EUN</code> при заходе на <code>/me.php</code>.</p>
+                  <p><b class="text-white">Как пользоваться:</b> На доске <code>stage=21</code> и в разделе <code>fid=35</code> скрипт подсвечивает выгодные лоты и показывает чистую маржу. В калькуляторе можно переключать режим «Бонус» или «Спред», а в ЛС — в 1 клик подставлять шаблон сделки.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Чистый порог безубытка вычисляется по формуле <code>Безубыток = floor(Курс_Госбанка × (1 + Бонус% / 100))</code>. Для безопасной закупки учитывается настраиваемый буфер, а при обновлении/переплавке EUN с доски автоматически считается доплата в Гб относительно текущей цены 1 EUN.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -352,7 +392,15 @@
                 <h4 class="text-base font-extrabold text-white font-display">🏢 GWars RealtyAnalyzer (v1.2.0)</h4>
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/40">Недвижимость</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">Безопасный пассивный фильтр и анализатор недвижимости (fid=34/54, /object.php): фильтры по типам и островам, расчёт цены за клетку/шаг, сравнение с госом и рынком, оценка ROI и окупаемости.</p>
+              <p class="text-xs text-slate-300 leading-relaxed">Безопасный пассивный фильтр и анализатор недвижимости (fid=34/54, /object.php): фильтры по типам объектов и острову, расчёт цены за клетку/шаг, сравнение с госценой и рынком, оценка ROI и окупаемости.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-sky-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Работает на форумах продажи и аренды недвижимости (<code>fid=34</code>, <code>fid=54</code>) и на страницах самих объектов (<code>object.php</code>). Не делает фонового спама запросов.</p>
+                  <p><b class="text-white">Как пользоваться:</b> На форуме используйте верхнюю панель фильтров (тип объекта: дом, склад, ферма, завод и т.д., остров, скрытие закрытых тем). На странице <code>object.php</code> открывается мини-панель ROI: введите цену покупки, чтобы сразу увидеть срок окупаемости.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Из заголовков тем парсятся площадь (в клетках) и цена, вычисляется стоимость 1 клетки и отклонение от госцены/рынка. На объекте <code>ROI (окупаемость в днях) = round(Цена_покупки_Гб / Доход_в_день)</code> с учётом текущей прибыли объекта.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -363,10 +411,18 @@
             </div>
             <div class="p-5 rounded-2xl bg-cosmic-900/90 border border-lime-500/30 space-y-3">
               <div class="flex items-center justify-between">
-                <h4 class="text-base font-extrabold text-white font-display">🏆 GWars Achievement Filter (v1.2.0)</h4>
+                <h4 class="text-base font-extrabold text-white font-display">🏆 GWars Achievement Filter (v1.3.0)</h4>
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-lime-500/20 text-lime-300 border border-lime-500/40">Достижения</span>
               </div>
-              <p class="text-xs text-slate-300 leading-relaxed">Фильтр достижений на странице info.ach.php: скрытие полностью закрытых групп ([N/0/N]) и переключатель «Только незакрытые (скрыть 100%)» для очистки от выполненных подпунктов.</p>
+              <p class="text-xs text-slate-300 leading-relaxed">Фильтр достижений на странице info.ach.php: скрытие полностью закрытых групп ([N/0/N]), переключатель «Только незакрытые (скрыть 100%)» и счётчик прогресса с последнего сброса.</p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-lime-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Запускается на странице достижений <code>info.ach.php</code>, сохраняет снимок прогресса по конкретному ID персонажа в <code>localStorage</code>.</p>
+                  <p><b class="text-white">Как пользоваться:</b> В верхней панели страницы появляются два переключателя («Скрыть закрытые группы» и «Только незакрытые») и кнопка сброса счётчика прогресса. Нажмите «Сбросить», чтобы зафиксировать точку отсчёта перед серией боёв/фарма.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Группа считается закрытой при счётчике <code>[N/0/N]</code> (выполнены все, в процессе <code>0</code>). Отдельные подпункты скрываются по маркеру <code>100% выполнено</code>. Дельта-бейджи показывают разницу между текущими значениями и сохранённым снимком в <code>localStorage</code>.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Требуется: Tampermonkey / Violentmonkey / Userscripts</li>
@@ -381,6 +437,14 @@
                 <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-yellow-500/20 text-yellow-300 border border-yellow-500/40 whitespace-nowrap">🚧 В процессе разработки</span>
               </div>
               <p class="text-xs text-slate-300 leading-relaxed">Тактический HUD для координации боя: точный ДЦ, Радар замен (R/2) с каталогом MAX/ПРЕДМАКС АРТ-вооружения, быстрые команды в чат (* / !*) и разведка. <i>(Функции гранат вынесены в отдельные скрипты; сам скрипт активно дорабатывается.)</i></p>
+              <details class="rounded-xl bg-cosmic-950/70 border border-white/10 p-3 text-[11px] text-slate-300 space-y-2">
+                <summary class="cursor-pointer font-mono font-bold text-yellow-300 select-none">📖 Подробнее: как работает, как пользоваться и логика расчётов</summary>
+                <div class="pt-2 space-y-1.5 leading-relaxed">
+                  <p><b class="text-white">Как работает:</b> Встраивает компактный тактический HUD на страницы боя (<code>warlog.php</code>, <code>b0/b.php</code>). Использует встроенный каталог MAX/ПРЕДМАКС АРТ-вооружения и базу модификаторов (<code>[LB]</code>, <code>[JL]</code>, <code>[LY]</code>, <code>[SBD]</code>, <code>[BD]</code>, <code>[DD]</code>, <code>[BP]</code>, <code>[FG]</code>, <code>[HO]</code>).</p>
+                  <p><b class="text-white">Как пользоваться:</b> Выберите вкладку «Радар замен (R/2)» или «Разведка», задайте радиус контроля (по умолчанию 36 шагов) и сторону входа. На карточках бойцов доступны быстрые чекбоксы и кнопки отправки координат в боевой чат с тегами <code>*</code> / <code>!*</code>.</p>
+                  <p><b class="text-white">Логика расчётов:</b> Вычисляет точную дальность стрельбы каждого игрока как <code>Базовая_дальность_ствола + Бонус_мода (+1 или +2 шага)</code>, оценивает достижимость целей и опасные сектора на дистанции половины раунда (<code>R/2</code>) и формирует список приоритетных целей для координатора.</p>
+                </div>
+              </details>
               <ul class="text-[11px] font-mono text-slate-400 space-y-1">
                 <li>• Автор: ziller aka Хам_трамвайный</li>
                 <li>• Статус: 🚧 В процессе разработки (возможны частые обновления)</li>
