@@ -65,7 +65,7 @@
       </div>
       <div class="flex items-center gap-2">
         <button id="tab-uran" onclick="switchTab('uran')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-emerald-500/20 border-emerald-400 text-emerald-300">
-          ☢️ Уран (71)
+          ☢️ Уран (3 кл.)
         </button>
         <button id="tab-bars" onclick="switchTab('bars')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500">
           🍺 Бары (49)
@@ -359,6 +359,9 @@
       try {
         const res = await fetch(API_URL + (force ? '?t=' + Date.now() : ''));
         payload = await res.json();
+        payload.uran = (payload.uran || []).filter(x => x.area === 3);
+        document.getElementById('tab-uran').textContent = `☢️ Уран 3 кл. (${payload.uran.length})`;
+        document.getElementById('tab-bars').textContent = `🍺 Бары (${(payload.bars || []).length})`;
         renderAll();
       } catch (e) {
         document.getElementById('status-bar').innerHTML = '<span class="text-red-400">Ошибка загрузки API сканера</span>';
