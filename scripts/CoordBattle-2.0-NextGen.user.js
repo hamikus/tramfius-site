@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CoordBattle Smart-Edition (2.8)
 // @namespace    https://tramfius.ru/
-// @version      2.8.7
+// @version      2.8.8
 // @description  Ультра-компактный Smart-HUD для GanjaWars: точный ДЦ, радар замен (R/2), расчет модификаций (+дальность), чекбоксы чата (* / !*), актуальный каталог MAX/ПРЕДМАКС АРТ-вооружения (включая ноябрь 2026).
 // @author       ziller aka Хам_трамвайный
 // @match        https://*.gwars.io/warlog.php*
@@ -263,22 +263,26 @@
 
     const getBattleKey = (key) => `${key}_${getBattleId()}`;
 
+    let cachedGlobalMedicsRaw = null;
+    let cachedGlobalMedicsSet = new Set();
+
     const getGlobalMedics = () => {
         try {
             const raw = st.getItem('GlobalMedicsDB');
-            return raw ? new Set(JSON.parse(raw)) : new Set();
+            if (raw !== cachedGlobalMedicsRaw) {
+                cachedGlobalMedicsRaw = raw;
+                const arr = raw ? JSON.parse(raw) : [];
+                cachedGlobalMedicsSet = new Set(arr.map(item => String(item).trim().toLowerCase()).filter(Boolean));
+            }
+            return cachedGlobalMedicsSet;
         } catch (e) {
-            return new Set();
+            return cachedGlobalMedicsSet;
         }
     };
 
     const hasGlobalMedic = (nick) => {
         if (!nick || nick === 'Pokemon' || nick === 'Unknown') return false;
-        const clean = nick.trim().toLowerCase();
-        for (const item of getGlobalMedics()) {
-            if (item.trim().toLowerCase() === clean) return true;
-        }
-        return false;
+        return getGlobalMedics().has(nick.trim().toLowerCase());
     };
 
     const escapeHtml = (str) => String(str).replace(/[&<>"']/g, (ch) => ({
@@ -1060,30 +1064,53 @@
         let radarTeam = st.getItem('RadarTeam') || 'auto';
         let isArtCatalogOpen = st.getItem('CB_ArtCatalogOpen') === '1';
 
+        let spentState = {
+            usedGrenades: new Set(),
+            usedMedics: new Set(),
+            logMedics: new Set(),
+            parsedLineCount: 0,
+            lastChatLen: -1
+        };
+
+        const SPENT_PRE_RE = /бросил|метнул|кинул|лечит|подлечивает|вылечил|перевязал|аптечк|чип медика|медик/i;
+        const GRENADE_RE = /^([^\s:,[\]]+)(?:\s*\[\d+\])?.*?(бросил|метнул|кинул).*?(гранату|свет|дым|ирис|грен|emp)/i;
+        const MEDIC_USED_RE = /^([^\s:,[\]]+)(?:\s*\[\d+\])?.*?(?:лечит|подлечивает|вылечил|перевязал|использовал аптечку|чип медика)/i;
+        const MEDIC_TAG_RE = /^([^\s:,[\]]+)(?:\s*\[\d+\])?.*?(медик)/i;
+
         const parseSpentLog = () => {
-            const usedGrenades = new Set();
-            const usedMedics = new Set();
-            const logMedics = new Set();
-
             const chatText = chatLog ? chatLog.textContent : (document.body ? document.body.textContent : '');
+            if (!chatText) return spentState;
+            if (chatText.length === spentState.lastChatLen) return spentState;
+
             const lines = chatText.split('\n');
+            if (lines.length < spentState.parsedLineCount) {
+                spentState.usedGrenades.clear();
+                spentState.usedMedics.clear();
+                spentState.logMedics.clear();
+                spentState.parsedLineCount = 0;
+            }
 
-            lines.forEach(line => {
-                const gMatch = /([^\s:,[\]]+)(?:\s*\[\d+\])?[\s\S]*?(бросил|метнул|кинул)[\s\S]*?(гранату|свет|дым|ирис|грен|emp)/i.exec(line);
-                if (gMatch) usedGrenades.add(gMatch[1].trim().toLowerCase());
+            for (let i = spentState.parsedLineCount; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line || !SPENT_PRE_RE.test(line)) continue;
 
-                const mMatch = /([^\s:,[\]]+)(?:\s*\[\d+\])?[\s\S]*?(?:лечит|подлечивает|вылечил|перевязал|использовал аптечку|чип медика)/i.exec(line);
+                const gMatch = GRENADE_RE.exec(line);
+                if (gMatch) spentState.usedGrenades.add(gMatch[1].trim().toLowerCase());
+
+                const mMatch = MEDIC_USED_RE.exec(line);
                 if (mMatch) {
                     const mNick = mMatch[1].trim().toLowerCase();
-                    usedMedics.add(mNick);
-                    logMedics.add(mNick);
+                    spentState.usedMedics.add(mNick);
+                    spentState.logMedics.add(mNick);
                 }
 
-                const medMatch = /([^\s:,[\]]+)(?:\s*\[\d+\])?[\s\S]*?(медик)/i.exec(line);
-                if (medMatch) logMedics.add(medMatch[1].trim().toLowerCase());
-            });
+                const medMatch = MEDIC_TAG_RE.exec(line);
+                if (medMatch) spentState.logMedics.add(medMatch[1].trim().toLowerCase());
+            }
 
-            return { usedGrenades, usedMedics, logMedics };
+            spentState.parsedLineCount = lines.length;
+            spentState.lastChatLen = chatText.length;
+            return spentState;
         };
 
         const parsePlayerCard = (card, spentActions) => {
@@ -1720,25 +1747,54 @@
         });
 
         let renderTimeout = null;
+        let isRendering = false;
+        let observer = null;
+
         const scheduleRender = () => {
+            if (isRendering || document.hidden) return;
             if (renderTimeout) clearTimeout(renderTimeout);
             renderTimeout = setTimeout(() => {
+                if (isRendering) return;
+                isRendering = true;
                 try {
                     render();
                 } catch (e) {
-                    console.error('[CoordBattle 2.5] Ошибка рендера:', e);
+                    console.error('[CoordBattle 2.8] Ошибка рендера:', e);
+                } finally {
+                    if (observer) observer.takeRecords();
+                    isRendering = false;
                 }
-            }, 300);
+            }, 350);
         };
 
-        const targetNode = document.body || document.documentElement;
-        const observer = new MutationObserver((mutations) => {
-            const isOwn = mutations.every(m => root.contains(m.target) || (m.target.classList && m.target.classList.contains('cb-inline-hit-badge')));
-            if (isOwn) return;
+        const battleNodes = [
+            document.getElementById('left_users_block0'),
+            document.getElementById('right_users_block0'),
+            document.getElementById('chatlog_block0')
+        ].filter(Boolean);
+
+        const isBattleMutation = (m) => {
+            if (!m || !m.target) return false;
+            if (root.contains(m.target)) return false;
+            if (m.target.classList && m.target.classList.contains('cb-inline-hit-badge')) return false;
+            if (m.target.querySelector && m.target.querySelector('.cb-inline-hit-badge') && m.addedNodes && m.addedNodes.length === 1 && m.addedNodes[0].classList && m.addedNodes[0].classList.contains('cb-inline-hit-badge')) return false;
+            if (battleNodes.length > 0) return true;
+            const id = m.target.id || '';
+            if (id.includes('chattimeline') || id.includes('hpdiv') || id.includes('apdiv') || id.includes('menav')) return false;
+            return true;
+        };
+
+        observer = new MutationObserver((mutations) => {
+            if (isRendering) return;
+            if (!mutations.some(isBattleMutation)) return;
             scheduleRender();
         });
 
-        observer.observe(targetNode, { childList: true, subtree: true });
+        if (battleNodes.length > 0) {
+            battleNodes.forEach(node => observer.observe(node, { childList: true, subtree: true }));
+        } else {
+            observer.observe(document.body || document.documentElement, { childList: true, subtree: true });
+        }
 
         // Повторные рендеры сразу после старта (на случай асинхронной догрузки списков бойцов до 1-го хода)
         setTimeout(scheduleRender, 500);
