@@ -1495,9 +1495,11 @@
           const thumbSrc = `assets/museum/ny_calendar_2027/thumbs/${it.file}.jpg`;
           return `
           <div onclick="openMuseumLightbox('${gifSrc}', '${it.title} — ${it.sub}')"
+               onmouseenter="const i=this.querySelector('img'); if(i && i.dataset.gif){i.src=i.dataset.gif;}"
+               onmouseleave="const i=this.querySelector('img'); if(i && i.dataset.thumb){i.src=i.dataset.thumb;}"
                class="glass-card p-2.5 rounded-xl cursor-pointer group overflow-hidden border border-slate-800 hover:border-emerald-500/40 transition">
             <div class="relative overflow-hidden rounded-lg">
-              <img src="${thumbSrc}" alt="${it.title}" class="w-full aspect-[2/1] object-cover group-hover:scale-[1.03] transition duration-300" />
+              <img src="${thumbSrc}" data-thumb="${thumbSrc}" data-gif="${gifSrc}" alt="${it.title}" class="w-full aspect-[2/1] object-cover group-hover:scale-[1.03] transition duration-300" />
               <span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-mono text-emerald-300 border border-emerald-500/40">GIF</span>
             </div>
             <div class="pt-2 px-1 flex items-center justify-between gap-2">
