@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Сканер [G] :: Уран и Бары — Planet Express #889</title>
+  <meta name="description" content="Открытый сканер контроля урановых рудников и баров на острове [G] GanjaWars: карта 7×7, таймеры нападения и онлайн владельцев.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slurm: { 300: '#86efac', 400: '#4ade80', 500: '#22c55e', DEFAULT: '#10b981', neon: '#00ff66' },
+            express: { red: '#ef4444', darkred: '#991b1b', neon: '#ff2a2a' },
+            cosmic: { 900: '#070913', 800: '#0f172a', 700: '#1e293b' }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #050711; color: #e2e8f0; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    .grid-cell {
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .grid-cell:hover, .grid-cell.is-highlighted {
+      border-color: #00ff66 !important;
+      background-color: rgba(16, 185, 129, 0.16) !important;
+      transform: translateY(-1px);
+    }
+    tr.is-highlighted {
+      background-color: rgba(16, 185, 129, 0.18) !important;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: #00ff66; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050711]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-slurm-neon transition">
+          <span>←</span><span>Planet Express #889</span>
+        </a>
+        <span class="text-slate-700">/</span>
+        <h1 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+          <span>📡</span><span>Сканер острова [G]</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="tab-uran" onclick="switchTab('uran')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-emerald-500/20 border-emerald-400 text-emerald-300">
+          ☢️ Уран (71)
+        </button>
+        <button id="tab-bars" onclick="switchTab('bars')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500">
+          🍺 Бары (49)
+        </button>
+        <button onclick="loadData(true)" title="Обновить данные" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-900 border border-slate-700 text-slate-300 hover:border-slurm-neon hover:text-slurm-neon transition">
+          ↻
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- Status & Filters -->
+    <div class="glass-card rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400" id="status-bar">
+        <span>Загрузка данных...</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button data-filter="all" onclick="setFilter('all')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Все</button>
+        <button data-filter="ready" onclick="setFilter('ready')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-emerald-500/40">🔥 Напасть</button>
+        <button data-filter="soon" onclick="setFilter('soon')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-amber-500/40">⏰ &lt; 1 ч</button>
+        <button data-filter="889" onclick="setFilter('889')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slurm-neon/40">🚀 #889</button>
+        <button data-filter="bh" onclick="setFilter('bh')" class="filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500">🏴 БХ</button>
+        <input id="search-input" type="text" placeholder="Сектор или синдикат..." oninput="renderTable()" class="px-2.5 py-1 rounded-md text-xs bg-slate-950 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slurm-neon w-44">
+      </div>
+    </div>
+
+    <!-- 7x7 Sector Map -->
+    <section class="glass-card rounded-xl p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-display font-bold text-sm sm:text-base text-white">Карта контроля [G] (7×7)</h2>
+        <span class="text-[11px] font-mono text-slate-400">Клик по сектору — фильтр в таблице</span>
+      </div>
+      <div id="sector-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 overflow-x-auto min-w-[540px]"></div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="glass-card rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm" id="scanner-table">
+          <thead class="bg-slate-900/90 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-2.5 px-3 sortable" onclick="sortBy('id')">#</th>
+              <th class="py-2.5 px-3 sortable" onclick="sortBy('sector')">Сектор</th>
+              <th class="py-2.5 px-3 sortable" onclick="sortBy('attack_at')">Напад.</th>
+              <th class="py-2.5 px-3 sortable" onclick="sortBy('synd_name')">Синдикат</th>
+              <th class="py-2.5 px-3 sortable" id="col-extra" onclick="sortBy('extra')">Площадь</th>
+              <th class="py-2.5 px-3 sortable text-right" onclick="sortBy('online')">Онлайн</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = 'https://api.tramfius.ru/api/forum/scanner/g';
+    let payload = null;
+    let activeTab = 'uran';
+    let activeFilter = 'all';
+    let sectorFilter = '';
+    let sortKey = 'attack_at';
+    let sortAsc = true;
+
+    function syndImg(sid) {
+      return `https://images.gwars.io/img/synds/${sid || 0}.gif`;
+    }
+
+    function objUrl(id, attack = true) {
+      const base = activeTab === 'uran' ? 'object.php' : 'objects-bar.php';
+      return `https://www.gwars.io/${base}?id=${id}${attack ? '&attack=1' : ''}`;
+    }
+
+    function fmtTime(sec) {
+      if (sec <= 0) return '00:00';
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function fmtDate(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts * 1000);
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}.${pad(d.getMonth() + 1)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      sectorFilter = '';
+      document.getElementById('tab-uran').className = tab === 'uran'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-emerald-500/20 border-emerald-400 text-emerald-300'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500';
+      document.getElementById('tab-bars').className = tab === 'bars'
+        ? 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-amber-500/20 border-amber-400 text-amber-300'
+        : 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold border transition bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500';
+      document.getElementById('col-extra').textContent = tab === 'uran' ? 'Площадь / Запас' : 'Союзник';
+      renderAll();
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      sectorFilter = '';
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const isAct = b.dataset.filter === f;
+        b.className = isAct
+          ? 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+          : 'filter-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 border border-slate-700 hover:border-slate-500';
+      });
+      renderTable();
+    }
+
+    function toggleSectorFilter(sec) {
+      sectorFilter = (sectorFilter === sec) ? '' : sec;
+      renderGrid();
+      renderTable();
+    }
+
+    function sortBy(key) {
+      if (sortKey === key) sortAsc = !sortAsc;
+      else { sortKey = key; sortAsc = true; }
+      renderTable();
+    }
+
+    function highlightSector(sec, on) {
+      document.querySelectorAll(`[data-sector="${CSS.escape(sec)}"]`).forEach(el => {
+        el.classList.toggle('is-highlighted', on);
+      });
+    }
+
+    function renderStatus() {
+      const bar = document.getElementById('status-bar');
+      if (!payload || !payload.updated_at) {
+        bar.innerHTML = '<span class="text-amber-400">Ожидание первого снимка...</span>';
+        return;
+      }
+      const list = activeTab === 'uran' ? (payload.uran || []) : (payload.bars || []);
+      const now = Math.floor(Date.now() / 1000);
+      const ready = list.filter(x => (x.attack_at || 0) <= now).length;
+      const own = list.filter(x => x.synd_id === 889).length;
+      const src = activeTab === 'uran' ? (payload.uran_source || 'gwars.io') : (payload.bars_source || 'gwtools.ru');
+      const upd = new Date(payload.updated_at * 1000).toLocaleTimeString('ru-RU');
+      bar.innerHTML = `
+        <span class="text-emerald-400">● ${upd}</span>
+        <span>•</span>
+        <span>Источник: <b class="text-slate-200">${src}</b></span>
+        <span>•</span>
+        <span>Открыто: <b class="text-slurm-neon">${ready}</b>/${list.length}</span>
+        <span>•</span>
+        <span>#889: <b class="text-emerald-300">${own}</b></span>
+        ${sectorFilter ? `<span>•</span><button onclick="toggleSectorFilter('')" class="text-amber-300 underline">Сбросить сектор (${sectorFilter})</button>` : ''}
+      `;
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('sector-grid');
+      if (!payload) { container.innerHTML = ''; return; }
+      const grid = activeTab === 'uran' ? (payload.uran_grid || []) : (payload.bars_grid || []);
+      const list = activeTab === 'uran' ? (payload.uran || []) : (payload.bars || []);
+      const byId = {};
+      list.forEach(x => { byId[x.id] = x; });
+      const now = Math.floor(Date.now() / 1000);
+
+      let html = '';
+      grid.forEach(row => {
+        row.forEach(cell => {
+          const objs = (cell.ids || []).map(id => byId[id]).filter(Boolean);
+          const hasReady = objs.some(o => (o.attack_at || 0) <= now);
+          const has889 = objs.some(o => o.synd_id === 889);
+          const isSel = sectorFilter === cell.sector;
+          const borderCls = isSel
+            ? 'border-amber-400 bg-amber-500/15'
+            : has889
+              ? 'border-emerald-500/70 bg-emerald-950/25'
+              : hasReady
+                ? 'border-slate-600 bg-slate-900/90'
+                : 'border-slate-800/80 bg-slate-950/60';
+          const shortName = cell.sector.replace('[G] ', '');
+          const icons = objs.map(o => {
+            const ready = (o.attack_at || 0) <= now;
+            return `<a href="${objUrl(o.id, ready)}" target="_blank" onclick="event.stopPropagation()" title="${cell.sector} — #${o.synd_id} ${o.synd_name}" class="inline-block ${ready ? 'ring-1 ring-slurm-neon rounded-sm' : 'opacity-85 hover:opacity-100'}"><img src="${syndImg(o.synd_id)}" alt="${o.synd_id}" class="w-5 h-3.5 object-contain"></a>`;
+          }).join('');
+          html += `
+            <div data-sector="${cell.sector.replace(/"/g, '&quot;')}"
+                 onclick="toggleSectorFilter('${cell.sector.replace(/'/g, "\\'")}')"
+                 onmouseenter="highlightSector('${cell.sector.replace(/'/g, "\\'")}', true)"
+                 onmouseleave="highlightSector('${cell.sector.replace(/'/g, "\\'")}', false)"
+                 class="grid-cell cursor-pointer rounded-lg border p-1.5 min-h-[54px] flex flex-col justify-between ${borderCls}">
+              <div class="text-[10px] leading-tight text-slate-400 truncate" title="${cell.sector}">${shortName}</div>
+              <div class="flex flex-wrap items-center gap-1 mt-1">${icons || '<span class="text-[10px] text-slate-700">—</span>'}</div>
+            </div>
+          `;
+        });
+      });
+      container.innerHTML = html;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('table-body');
+      if (!payload) { tbody.innerHTML = ''; return; }
+      const rawList = (activeTab === 'uran' ? (payload.uran || []) : (payload.bars || [])).slice();
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      const now = Math.floor(Date.now() / 1000);
+
+      let list = rawList.filter(item => {
+        if (sectorFilter && item.sector !== sectorFilter) return false;
+        if (activeFilter === 'ready' && (item.attack_at || 0) > now) return false;
+        if (activeFilter === 'soon' && ((item.attack_at || 0) <= now || (item.attack_at - now) > 3600)) return false;
+        if (activeFilter === '889' && item.synd_id !== 889) return false;
+        if (activeFilter === 'bh' && item.synd_id !== 0) return false;
+        if (q) {
+          const hay = `${item.id} ${item.sector} ${item.synd_id} ${item.synd_name} ${item.ally_name || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        let va, vb;
+        if (sortKey === 'extra') {
+          va = activeTab === 'uran' ? (a.area || 0) : (a.ally_name || '');
+          vb = activeTab === 'uran' ? (b.area || 0) : (b.ally_name || '');
+        } else {
+          va = a[sortKey]; vb = b[sortKey];
+        }
+        if (va == null) va = sortAsc ? 9999999999 : -1;
+        if (vb == null) vb = sortAsc ? 9999999999 : -1;
+        if (typeof va === 'string') return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        return sortAsc ? va - vb : vb - va;
+      });
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-500 font-mono">Нет объектов по выбранному фильтру</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(o => {
+        const diff = Math.max(0, (o.attack_at || 0) - now);
+        const ready = diff === 0;
+        const is889 = o.synd_id === 889;
+        const rowBg = is889 ? 'bg-emerald-950/20' : '';
+        const extra = activeTab === 'uran'
+          ? `${o.area || '—'}${o.uran_stock != null ? ` <span class="text-slate-500 font-mono text-[11px]">(${o.uran_stock})</span>` : ''}`
+          : (o.ally_id ? `<span class="text-slate-400 text-xs">#${o.ally_id} ${o.ally_name}</span>` : '<span class="text-slate-600">—</span>');
+        const onl = o.online != null
+          ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}&page=online" target="_blank" class="font-mono font-bold ${o.online > 15 ? 'text-amber-300' : 'text-emerald-300'} hover:underline">${o.online}</a>`
+            + (o.ally_online != null ? ` <span class="text-slate-500 text-[11px]">/ ${o.ally_online}</span>` : '')
+          : '<span class="text-slate-600">—</span>';
+
+        return `
+          <tr data-sector="${o.sector.replace(/"/g, '&quot;')}"
+              onmouseenter="highlightSector('${o.sector.replace(/'/g, "\\'")}', true)"
+              onmouseleave="highlightSector('${o.sector.replace(/'/g, "\\'")}', false)"
+              class="hover:bg-slate-900/60 transition ${rowBg}">
+            <td class="py-2 px-3 font-mono">
+              <a href="${objUrl(o.id, ready)}" target="_blank" class="text-sky-400 hover:underline">${o.id}</a>
+            </td>
+            <td class="py-2 px-3">
+              <a href="https://www.gwars.io/map.php?sx=${o.sx}&sy=${o.sy}" target="_blank" class="text-slate-200 hover:text-slurm-neon">${o.sector}</a>
+              <a href="https://www.gwars.io/map.move.php?gps=1&sxy=${o.sx}x${o.sy}" target="_blank" title="Переместиться" class="ml-1 text-[11px] font-mono text-emerald-400 hover:text-slurm-neon">[&gt;&gt;]</a>
+            </td>
+            <td class="py-2 px-3 font-mono">
+              ${ready
+                ? `<a href="${objUrl(o.id, true)}" target="_blank" class="inline-block px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/60 text-slurm-neon text-xs font-bold hover:bg-emerald-500/30">Напасть</a>`
+                : `<span class="attack-timer text-amber-300 font-semibold" data-at="${o.attack_at}">${fmtTime(diff)}</span> <span class="text-[10px] text-slate-500 hidden sm:inline">${fmtDate(o.attack_at)}</span>`
+              }
+            </td>
+            <td class="py-2 px-3">
+              ${o.synd_id > 0
+                ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}" target="_blank" class="inline-flex items-center gap-1.5 hover:text-white ${is889 ? 'text-slurm-neon font-bold' : 'text-slate-300'}"><img src="${syndImg(o.synd_id)}" class="w-5 h-3.5 object-contain"><span>#${o.synd_id} ${o.synd_name}</span></a>`
+                : '<span class="text-slate-500 font-mono">БХ</span>'
+              }
+            </td>
+            <td class="py-2 px-3">${extra}</td>
+            <td class="py-2 px-3 text-right">${onl}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStatus();
+      renderGrid();
+      renderTable();
+    }
+
+    async function loadData(force = false) {
+      try {
+        const res = await fetch(API_URL + (force ? '?t=' + Date.now() : ''));
+        payload = await res.json();
+        renderAll();
+      } catch (e) {
+        document.getElementById('status-bar').innerHTML = '<span class="text-red-400">Ошибка загрузки API сканера</span>';
+      }
+    }
+
+    setInterval(() => {
+      const now = Math.floor(Date.now() / 1000);
+      let needReRender = false;
+      document.querySelectorAll('.attack-timer').forEach(el => {
+        const at = Number(el.dataset.at || 0);
+        const diff = Math.max(0, at - now);
+        if (diff === 0) needReRender = true;
+        else el.textContent = fmtTime(diff);
+      });
+      if (needReRender) renderAll();
+    }, 1000);
+
+    loadData();
+    setInterval(loadData, 120000);
+  </script>
+</body>
+</html>
