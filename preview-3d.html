@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Planet Express #889 :: 3D Interactive Flagship</title>
   <link rel="icon" type="image/gif" href="assets/889_02_futurama_mint_60x42.gif" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/fonts.css">
   <style>
     :root {
       --pe-mint: #5bc2a7;
@@ -509,6 +507,7 @@
       .hero-right { min-height: 290px; }
     }
   </style>
+  <script defer src="assets/ux-boost.js"></script>
 </head>
 <body>
   <canvas id="space-webgl"></canvas>
@@ -574,7 +573,7 @@
               <div class="flame-core"></div>
             </div>
             <div class="turret-flash" id="turret-flash"></div>
-            <img loading="lazy" decoding="async" class="ship-img" id="ship-img" src="assets/pe_ship_3d.png" alt="Planet Express 3D Ship" />
+            <picture><source srcset="assets/pe_ship_3d.webp" type="image/webp"><img loading="lazy" decoding="async" class="ship-img" id="ship-img" src="assets/pe_ship_3d.png" alt="Planet Express 3D Ship" /></picture>
           </div>
         </div>
         <div class="interact-caption">🖱️ Ведите мышью — крен 3D • Клик — выстрел лазера • Space — гиперпрыжок</div>
