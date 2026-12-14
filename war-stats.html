@@ -46,32 +46,36 @@
   <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050711]/90 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-slurm-neon transition">
-          <span>←</span><span>Planet Express #889</span>
+        <a href="secret-room.html" class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-300 hover:text-slurm-neon transition">
+          <span>←</span><span>Тайная Комната</span>
         </a>
         <span class="text-slate-700">/</span>
         <h1 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
           <span>⚔️</span><span>Статистика боёв: Основа и Замены</span>
         </h1>
       </div>
-      <div class="flex items-center gap-2 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
         <a href="scanner.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-sky-400 hover:border-sky-400/50 transition">
           📡 Сканер [G]
         </a>
-        <a href="encyclopedia.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-slurm-neon hover:border-slurm-neon/50 transition">
-          📚 Энциклопедия
+        <a href="market-stats.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-amber-300 hover:border-amber-400/50 transition">
+          📊 Рынок КР
+        </a>
+        <a href="index.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-slate-300 hover:border-slate-500 transition">
+          🏠 Главная
         </a>
       </div>
     </div>
   </header>
+  <script>if (location.search.includes('embed=1')) document.currentScript.previousElementSibling.style.display = 'none';</script>
 
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
     <!-- Meta & KPI -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="glass-card rounded-xl p-3.5">
-        <div class="text-[11px] font-mono text-slate-400 uppercase">Период / Боёв</div>
-        <div class="mt-1 font-display font-bold text-xl text-white">1 164 <span class="text-xs font-mono text-emerald-400">боя</span></div>
-        <div class="mt-0.5 text-[11px] font-mono text-slate-500">14.11.2026 — 14.12.2026</div>
+        <div class="text-[11px] font-mono text-slate-400 uppercase">Период / Боёв (автораз в сутки)</div>
+        <div class="mt-1 font-display font-bold text-xl text-white" id="kpi-period-count">1 164 <span class="text-xs font-mono text-emerald-400">боя</span></div>
+        <div class="mt-0.5 text-[11px] font-mono text-slate-500" id="kpi-period-dates">14.11.2026 — 14.12.2026</div>
       </div>
       <div class="glass-card rounded-xl p-3.5">
         <div class="text-[11px] font-mono text-slate-400 uppercase">Показано бойцов</div>
@@ -85,8 +89,8 @@
       </div>
       <div class="glass-card rounded-xl p-3.5">
         <div class="text-[11px] font-mono text-slate-400 uppercase">Лидеры месяца</div>
-        <div class="mt-1 text-xs font-mono text-slate-200 truncate">⚔️ Всего: <span class="text-white font-bold">METELUK</span> (547)</div>
-        <div class="mt-0.5 text-xs font-mono text-slate-300 truncate">🎯 Основа: <span class="text-emerald-400 font-bold">TEHb1</span> (84.8%) • 🔄 <span class="text-amber-400 font-bold">Achilleas</span> (162)</div>
+        <div class="mt-1 text-xs font-mono text-slate-200 truncate" id="kpi-leader-total">⚔️ Всего: <span class="text-white font-bold">METELUK</span> (547)</div>
+        <div class="mt-0.5 text-xs font-mono text-slate-300 truncate" id="kpi-leader-split">🎯 Основа: <span class="text-emerald-400 font-bold">TEHb1</span> (84.8%) • 🔄 <span class="text-amber-400 font-bold">Achilleas</span> (162)</div>
       </div>
     </section>
 
@@ -131,14 +135,24 @@
     </section>
 
     <footer class="text-[11px] font-mono text-slate-500 flex flex-wrap items-center justify-between gap-2 pb-6">
-      <span>Источник: syndicate.log.php?id=889&amp;warstats=1 + warlog.php (1 164 боя)</span>
-      <span>Методика: Основа = стартовый состав («начался бой»), Замена = вход после старта</span>
+      <span id="footer-source">Источник: syndicate.log.php?id=889&amp;warstats=1 + warlog.php (1 164 боя)</span>
+      <span>Методика: Основа = стартовый состав («начался бой»), Замена = вход после старта • Обновление 1 раз/сутки</span>
     </footer>
   </main>
 
   <script>
-    const TOTAL_SYND_BATTLES = 1164;
-    const RAW_PLAYERS = [{"id":658789,"n":"METELUK","t":547,"b":401,"s":146},{"id":246437,"n":"TEHb1","t":441,"b":374,"s":67},{"id":882552,"n":"Achilleas","t":418,"b":256,"s":162},{"id":451820,"n":"3D Spy","t":396,"b":303,"s":93},{"id":151820,"n":"zhenka","t":372,"b":276,"s":96},{"id":923866,"n":"Мстюня","t":356,"b":232,"s":124},{"id":2300325,"n":"Дедуля-пердуля","t":354,"b":247,"s":107},{"id":2305026,"n":"Витто Молдовану","t":312,"b":204,"s":108},{"id":462381,"n":"Tapo4ki","t":299,"b":196,"s":103},{"id":205962,"n":"Тошибкин","t":291,"b":185,"s":106},{"id":1355950,"n":"PREDATOR-2","t":286,"b":143,"s":143},{"id":2402575,"n":"Джанклод","t":275,"b":140,"s":135},{"id":501008,"n":"-Зараза-","t":257,"b":174,"s":83},{"id":1516088,"n":"*ZHENEK*","t":256,"b":158,"s":98},{"id":2380559,"n":"Индийский чай","t":234,"b":165,"s":69},{"id":1462823,"n":"-Ruslan69-","t":232,"b":151,"s":81},{"id":135397,"n":"Shmel","t":215,"b":152,"s":63},{"id":478599,"n":"Б У Р Ж У А","t":207,"b":138,"s":69},{"id":394866,"n":"Silent Assassin","t":202,"b":152,"s":50},{"id":769436,"n":"BEL_SITH","t":199,"b":127,"s":72},{"id":834162,"n":"slavjan79","t":187,"b":107,"s":80},{"id":1949394,"n":"(Drumer)","t":184,"b":120,"s":64},{"id":298370,"n":"SATANA from KZ","t":174,"b":125,"s":49},{"id":2378420,"n":"Типок","t":163,"b":97,"s":66},{"id":1623715,"n":"-CTAXAHbI4-","t":162,"b":119,"s":43},{"id":1904443,"n":"*Dock*","t":162,"b":84,"s":78},{"id":2381167,"n":"*Клякса","t":156,"b":124,"s":32},{"id":2333585,"n":"Magical Owl","t":154,"b":100,"s":54},{"id":605510,"n":"NN_52","t":150,"b":86,"s":64},{"id":337115,"n":"TRIADA MS","t":148,"b":120,"s":28},{"id":2290995,"n":"Winnetou","t":142,"b":115,"s":27},{"id":1108529,"n":"Resident_NA","t":133,"b":96,"s":37},{"id":1034603,"n":"ERROR 7767","t":124,"b":48,"s":76},{"id":2242663,"n":"4y8a4ek","t":119,"b":90,"s":29},{"id":2204889,"n":"Kalinacska777","t":105,"b":86,"s":19},{"id":454080,"n":"GValerik","t":103,"b":87,"s":16},{"id":2274737,"n":"Mr.Pony","t":102,"b":43,"s":59},{"id":186112,"n":"Wars777","t":96,"b":67,"s":29},{"id":2157711,"n":"KillMe14","t":81,"b":43,"s":38},{"id":1081241,"n":"FAQ_41","t":68,"b":42,"s":26},{"id":1658513,"n":"Happen","t":66,"b":52,"s":14},{"id":460070,"n":"бармон2","t":64,"b":42,"s":22},{"id":514959,"n":"ziller","t":62,"b":33,"s":29},{"id":204654,"n":"- Lion -","t":48,"b":26,"s":22},{"id":1536190,"n":"-_киска_-","t":45,"b":27,"s":18},{"id":2297331,"n":"Пузььь","t":44,"b":28,"s":16},{"id":2393822,"n":"Dart_beidar","t":44,"b":23,"s":21},{"id":2392793,"n":"Sniper","t":34,"b":21,"s":13},{"id":261005,"n":"Slk Forevor","t":28,"b":22,"s":6},{"id":2005462,"n":"*jekan*","t":23,"b":20,"s":3},{"id":295451,"n":"Lucky_man","t":17,"b":6,"s":11},{"id":2395608,"n":"Бешеный","t":2,"b":2,"s":0},{"id":706107,"n":"ПадонаГ","t":2,"b":2,"s":0},{"id":2364727,"n":"IBIZA.","t":1,"b":1,"s":0},{"id":2309437,"n":"бабка -липка","t":0,"b":0,"s":0},{"id":2262976,"n":"Брындя","t":0,"b":0,"s":0},{"id":2364749,"n":"Инстасамка","t":0,"b":0,"s":0},{"id":2049484,"n":"миханн))))","t":0,"b":0,"s":0},{"id":1579637,"n":"морпех(БФ)","t":0,"b":0,"s":0},{"id":2394310,"n":"Оляпка","t":0,"b":0,"s":0},{"id":755630,"n":"органическийС","t":0,"b":0,"s":0},{"id":274873,"n":"УБИВЕЦ666","t":0,"b":0,"s":0},{"id":2376390,"n":"Цой","t":0,"b":0,"s":0},{"id":627072,"n":"KaMaT0ZZZHuK8))","t":0,"b":0,"s":0},{"id":853731,"n":"Lyzrof","t":0,"b":0,"s":0},{"id":302160,"n":"Mixa007","t":0,"b":0,"s":0},{"id":2333760,"n":"Pulius","t":0,"b":0,"s":0},{"id":753909,"n":"Reactive Man","t":0,"b":0,"s":0},{"id":1885983,"n":"Sparta4ok...","t":0,"b":0,"s":0},{"id":185573,"n":"weri","t":0,"b":0,"s":0}];
+    /* WAR_STATS_PAYLOAD_START */
+    const WAR_STATS_PAYLOAD = {
+      totalBattles: 1164,
+      periodStart: "14.11.2026",
+      periodEnd: "14.12.2026",
+      updatedAt: "14.12.2026 13:11",
+      players: [{"id":658789,"n":"METELUK","t":547,"b":401,"s":146},{"id":246437,"n":"TEHb1","t":441,"b":374,"s":67},{"id":882552,"n":"Achilleas","t":418,"b":256,"s":162},{"id":451820,"n":"3D Spy","t":396,"b":303,"s":93},{"id":151820,"n":"zhenka","t":372,"b":276,"s":96},{"id":923866,"n":"Мстюня","t":356,"b":232,"s":124},{"id":2300325,"n":"Дедуля-пердуля","t":354,"b":247,"s":107},{"id":2305026,"n":"Витто Молдовану","t":312,"b":204,"s":108},{"id":462381,"n":"Tapo4ki","t":299,"b":196,"s":103},{"id":205962,"n":"Тошибкин","t":291,"b":185,"s":106},{"id":1355950,"n":"PREDATOR-2","t":286,"b":143,"s":143},{"id":2402575,"n":"Джанклод","t":275,"b":140,"s":135},{"id":501008,"n":"-Зараза-","t":257,"b":174,"s":83},{"id":1516088,"n":"*ZHENEK*","t":256,"b":158,"s":98},{"id":2380559,"n":"Индийский чай","t":234,"b":165,"s":69},{"id":1462823,"n":"-Ruslan69-","t":232,"b":151,"s":81},{"id":135397,"n":"Shmel","t":215,"b":152,"s":63},{"id":478599,"n":"Б У Р Ж У А","t":207,"b":138,"s":69},{"id":394866,"n":"Silent Assassin","t":202,"b":152,"s":50},{"id":769436,"n":"BEL_SITH","t":199,"b":127,"s":72},{"id":834162,"n":"slavjan79","t":187,"b":107,"s":80},{"id":1949394,"n":"(Drumer)","t":184,"b":120,"s":64},{"id":298370,"n":"SATANA from KZ","t":174,"b":125,"s":49},{"id":2378420,"n":"Типок","t":163,"b":97,"s":66},{"id":1623715,"n":"-CTAXAHbI4-","t":162,"b":119,"s":43},{"id":1904443,"n":"*Dock*","t":162,"b":84,"s":78},{"id":2381167,"n":"*Клякса","t":156,"b":124,"s":32},{"id":2333585,"n":"Magical Owl","t":154,"b":100,"s":54},{"id":605510,"n":"NN_52","t":150,"b":86,"s":64},{"id":337115,"n":"TRIADA MS","t":148,"b":120,"s":28},{"id":2290995,"n":"Winnetou","t":142,"b":115,"s":27},{"id":1108529,"n":"Resident_NA","t":133,"b":96,"s":37},{"id":1034603,"n":"ERROR 7767","t":124,"b":48,"s":76},{"id":2242663,"n":"4y8a4ek","t":119,"b":90,"s":29},{"id":2204889,"n":"Kalinacska777","t":105,"b":86,"s":19},{"id":454080,"n":"GValerik","t":103,"b":87,"s":16},{"id":2274737,"n":"Mr.Pony","t":102,"b":43,"s":59},{"id":186112,"n":"Wars777","t":96,"b":67,"s":29},{"id":2157711,"n":"KillMe14","t":81,"b":43,"s":38},{"id":1081241,"n":"FAQ_41","t":68,"b":42,"s":26},{"id":1658513,"n":"Happen","t":66,"b":52,"s":14},{"id":460070,"n":"бармон2","t":64,"b":42,"s":22},{"id":514959,"n":"ziller","t":62,"b":33,"s":29},{"id":204654,"n":"- Lion -","t":48,"b":26,"s":22},{"id":1536190,"n":"-_киска_-","t":45,"b":27,"s":18},{"id":2297331,"n":"Пузььь","t":44,"b":28,"s":16},{"id":2393822,"n":"Dart_beidar","t":44,"b":23,"s":21},{"id":2392793,"n":"Sniper","t":34,"b":21,"s":13},{"id":261005,"n":"Slk Forevor","t":28,"b":22,"s":6},{"id":2005462,"n":"*jekan*","t":23,"b":20,"s":3},{"id":295451,"n":"Lucky_man","t":17,"b":6,"s":11},{"id":2395608,"n":"Бешеный","t":2,"b":2,"s":0},{"id":706107,"n":"ПадонаГ","t":2,"b":2,"s":0},{"id":2364727,"n":"IBIZA.","t":1,"b":1,"s":0},{"id":2309437,"n":"бабка -липка","t":0,"b":0,"s":0},{"id":2262976,"n":"Брындя","t":0,"b":0,"s":0},{"id":2364749,"n":"Инстасамка","t":0,"b":0,"s":0},{"id":2049484,"n":"миханн))))","t":0,"b":0,"s":0},{"id":1579637,"n":"морпех(БФ)","t":0,"b":0,"s":0},{"id":2394310,"n":"Оляпка","t":0,"b":0,"s":0},{"id":755630,"n":"органическийС","t":0,"b":0,"s":0},{"id":274873,"n":"УБИВЕЦ666","t":0,"b":0,"s":0},{"id":2376390,"n":"Цой","t":0,"b":0,"s":0},{"id":627072,"n":"KaMaT0ZZZHuK8))","t":0,"b":0,"s":0},{"id":853731,"n":"Lyzrof","t":0,"b":0,"s":0},{"id":302160,"n":"Mixa007","t":0,"b":0,"s":0},{"id":2333760,"n":"Pulius","t":0,"b":0,"s":0},{"id":753909,"n":"Reactive Man","t":0,"b":0,"s":0},{"id":1885983,"n":"Sparta4ok...","t":0,"b":0,"s":0},{"id":185573,"n":"weri","t":0,"b":0,"s":0}]
+    };
+    /* WAR_STATS_PAYLOAD_END */
+
+    const TOTAL_SYND_BATTLES = WAR_STATS_PAYLOAD.totalBattles;
+    const RAW_PLAYERS = WAR_STATS_PAYLOAD.players;
 
     const PLAYERS = RAW_PLAYERS.map(p => {
       const bp = p.t ? (p.b / p.t) * 100 : 0;
@@ -311,6 +325,31 @@
       URL.revokeObjectURL(url);
     }
 
+    function renderStaticMeta() {
+      const elCount = document.getElementById('kpi-period-count');
+      const elDates = document.getElementById('kpi-period-dates');
+      const elActive = document.getElementById('kpi-active');
+      const elLeadTot = document.getElementById('kpi-leader-total');
+      const elLeadSplit = document.getElementById('kpi-leader-split');
+      const elFooter = document.getElementById('footer-source');
+
+      if (elCount) elCount.innerHTML = `${TOTAL_SYND_BATTLES.toLocaleString('ru-RU')} <span class="text-xs font-mono text-emerald-400">боя</span>`;
+      if (elDates) elDates.textContent = `${WAR_STATS_PAYLOAD.periodStart} — ${WAR_STATS_PAYLOAD.periodEnd} • обн. ${WAR_STATS_PAYLOAD.updatedAt || ''}`;
+      const activeCnt = PLAYERS.filter(p => p.t > 0).length;
+      const zeroCnt = PLAYERS.length - activeCnt;
+      if (elActive) elActive.textContent = `${activeCnt} активных • ${zeroCnt} с 0 боёв`;
+
+      const topTotal = [...PLAYERS].sort((a, b) => b.t - a.t)[0];
+      const topBase = [...PLAYERS].filter(p => p.t >= 50).sort((a, b) => b.bp - a.bp)[0] || [...PLAYERS].filter(p => p.t > 0).sort((a, b) => b.bp - a.bp)[0];
+      const topSub = [...PLAYERS].sort((a, b) => b.s - a.s)[0];
+      if (elLeadTot && topTotal) elLeadTot.innerHTML = `⚔️ Всего: <span class="text-white font-bold">${esc(topTotal.n)}</span> (${topTotal.t})`;
+      if (elLeadSplit && topBase && topSub) {
+        elLeadSplit.innerHTML = `🎯 Основа: <span class="text-emerald-400 font-bold">${esc(topBase.n)}</span> (${topBase.bp.toFixed(1)}%) • 🔄 <span class="text-amber-400 font-bold">${esc(topSub.n)}</span> (${topSub.s})`;
+      }
+      if (elFooter) elFooter.textContent = `Источник: syndicate.log.php?id=889&warstats=1 + warlog.php (${TOTAL_SYND_BATTLES.toLocaleString('ru-RU')} боёв)`;
+    }
+
+    renderStaticMeta();
     renderCategories();
     render();
   </script>
