@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Статистика боёв #889 :: Основа и Замены — Planet Express</title>
+  <meta name="description" content="Статистика участия бойцов синдиката #889 Planet Express в синдикатных боях: выходы в основу и на замену, проценты и фильтрация по категориям.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slurm: { 300: '#86efac', 400: '#4ade80', 500: '#22c55e', DEFAULT: '#10b981', neon: '#00ff66' },
+            express: { red: '#ef4444', darkred: '#991b1b', neon: '#ff2a2a' },
+            cosmic: { 900: '#070913', 800: '#0f172a', 700: '#1e293b' }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            display: ['Space Grotesk', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #050711; color: #e2e8f0; }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(51, 65, 85, 0.6);
+    }
+    th.sortable { cursor: pointer; user-select: none; transition: color 0.15s ease; }
+    th.sortable:hover { color: #00ff66; }
+    th.sort-active { color: #00ff66; }
+    .cat-btn { transition: all 0.15s ease; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#050711]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-300 hover:text-slurm-neon transition">
+          <span>←</span><span>Planet Express #889</span>
+        </a>
+        <span class="text-slate-700">/</span>
+        <h1 class="font-display font-bold text-base sm:text-lg text-white flex items-center gap-2">
+          <span>⚔️</span><span>Статистика боёв: Основа и Замены</span>
+        </h1>
+      </div>
+      <div class="flex items-center gap-2 text-xs sm:text-sm">
+        <a href="scanner.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-sky-400 hover:border-sky-400/50 transition">
+          📡 Сканер [G]
+        </a>
+        <a href="encyclopedia.html" class="px-3 py-1.5 rounded-lg font-semibold bg-slate-900/80 border border-slate-700 text-slurm-neon hover:border-slurm-neon/50 transition">
+          📚 Энциклопедия
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 space-y-5">
+    <!-- Meta & KPI -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase">Период / Боёв</div>
+        <div class="mt-1 font-display font-bold text-xl text-white">1 164 <span class="text-xs font-mono text-emerald-400">боя</span></div>
+        <div class="mt-0.5 text-[11px] font-mono text-slate-500">14.11.2026 — 14.12.2026</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase">Показано бойцов</div>
+        <div class="mt-1 font-display font-bold text-xl text-white" id="kpi-players">70 <span class="text-xs font-mono text-slate-400">/ 70</span></div>
+        <div class="mt-0.5 text-[11px] font-mono text-slate-500" id="kpi-active">54 активных • 16 с 0 боёв</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase">В выборке: Основа / Замена</div>
+        <div class="mt-1 font-display font-bold text-xl text-emerald-400" id="kpi-split">—</div>
+        <div class="mt-0.5 text-[11px] font-mono text-slate-500" id="kpi-split-counts">—</div>
+      </div>
+      <div class="glass-card rounded-xl p-3.5">
+        <div class="text-[11px] font-mono text-slate-400 uppercase">Лидеры месяца</div>
+        <div class="mt-1 text-xs font-mono text-slate-200 truncate">⚔️ Всего: <span class="text-white font-bold">METELUK</span> (547)</div>
+        <div class="mt-0.5 text-xs font-mono text-slate-300 truncate">🎯 Основа: <span class="text-emerald-400 font-bold">TEHb1</span> (84.8%) • 🔄 <span class="text-amber-400 font-bold">Achilleas</span> (162)</div>
+      </div>
+    </section>
+
+    <!-- Category Filters & Search -->
+    <section class="glass-card rounded-xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-mono text-slate-400 uppercase">Фильтр по категориям</div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="search-input" type="text" placeholder="Поиск по нику или ID..." oninput="render()"
+                 class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slurm-neon w-52">
+          <button onclick="exportCsv()" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-slate-900 border border-slate-700 text-slate-300 hover:border-slurm-neon hover:text-slurm-neon transition">
+            ⬇ CSV
+          </button>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2" id="category-bar"></div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="glass-card rounded-xl overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead class="bg-slate-900/90 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
+            <tr>
+              <th class="py-2.5 px-3 w-10">#</th>
+              <th class="py-2.5 px-3 sortable" data-sort="n" onclick="setSort('n')">Боец <span class="sort-ind"></span></th>
+              <th class="py-2.5 px-3">Категория</th>
+              <th class="py-2.5 px-3 sortable text-right sort-active" data-sort="t" onclick="setSort('t')">Всего боёв <span class="sort-ind">▼</span></th>
+              <th class="py-2.5 px-3 sortable text-right" data-sort="b" onclick="setSort('b')">В основе <span class="sort-ind"></span></th>
+              <th class="py-2.5 px-3 sortable text-right" data-sort="bp" onclick="setSort('bp')">Основа % <span class="sort-ind"></span></th>
+              <th class="py-2.5 px-3 sortable text-right" data-sort="s" onclick="setSort('s')">На замене <span class="sort-ind"></span></th>
+              <th class="py-2.5 px-3 sortable text-right" data-sort="sp" onclick="setSort('sp')">Замена % <span class="sort-ind"></span></th>
+              <th class="py-2.5 px-3 min-w-[140px]">Основа / Замена</th>
+            </tr>
+          </thead>
+          <tbody id="table-body" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+      <div id="empty-state" class="hidden py-10 text-center text-sm font-mono text-slate-500">
+        По текущему фильтру бойцы не найдены.
+      </div>
+    </section>
+
+    <footer class="text-[11px] font-mono text-slate-500 flex flex-wrap items-center justify-between gap-2 pb-6">
+      <span>Источник: syndicate.log.php?id=889&amp;warstats=1 + warlog.php (1 164 боя)</span>
+      <span>Методика: Основа = стартовый состав («начался бой»), Замена = вход после старта</span>
+    </footer>
+  </main>
+
+  <script>
+    const TOTAL_SYND_BATTLES = 1164;
+    const RAW_PLAYERS = [{"id":658789,"n":"METELUK","t":547,"b":401,"s":146},{"id":246437,"n":"TEHb1","t":441,"b":374,"s":67},{"id":882552,"n":"Achilleas","t":418,"b":256,"s":162},{"id":451820,"n":"3D Spy","t":396,"b":303,"s":93},{"id":151820,"n":"zhenka","t":372,"b":276,"s":96},{"id":923866,"n":"Мстюня","t":356,"b":232,"s":124},{"id":2300325,"n":"Дедуля-пердуля","t":354,"b":247,"s":107},{"id":2305026,"n":"Витто Молдовану","t":312,"b":204,"s":108},{"id":462381,"n":"Tapo4ki","t":299,"b":196,"s":103},{"id":205962,"n":"Тошибкин","t":291,"b":185,"s":106},{"id":1355950,"n":"PREDATOR-2","t":286,"b":143,"s":143},{"id":2402575,"n":"Джанклод","t":275,"b":140,"s":135},{"id":501008,"n":"-Зараза-","t":257,"b":174,"s":83},{"id":1516088,"n":"*ZHENEK*","t":256,"b":158,"s":98},{"id":2380559,"n":"Индийский чай","t":234,"b":165,"s":69},{"id":1462823,"n":"-Ruslan69-","t":232,"b":151,"s":81},{"id":135397,"n":"Shmel","t":215,"b":152,"s":63},{"id":478599,"n":"Б У Р Ж У А","t":207,"b":138,"s":69},{"id":394866,"n":"Silent Assassin","t":202,"b":152,"s":50},{"id":769436,"n":"BEL_SITH","t":199,"b":127,"s":72},{"id":834162,"n":"slavjan79","t":187,"b":107,"s":80},{"id":1949394,"n":"(Drumer)","t":184,"b":120,"s":64},{"id":298370,"n":"SATANA from KZ","t":174,"b":125,"s":49},{"id":2378420,"n":"Типок","t":163,"b":97,"s":66},{"id":1623715,"n":"-CTAXAHbI4-","t":162,"b":119,"s":43},{"id":1904443,"n":"*Dock*","t":162,"b":84,"s":78},{"id":2381167,"n":"*Клякса","t":156,"b":124,"s":32},{"id":2333585,"n":"Magical Owl","t":154,"b":100,"s":54},{"id":605510,"n":"NN_52","t":150,"b":86,"s":64},{"id":337115,"n":"TRIADA MS","t":148,"b":120,"s":28},{"id":2290995,"n":"Winnetou","t":142,"b":115,"s":27},{"id":1108529,"n":"Resident_NA","t":133,"b":96,"s":37},{"id":1034603,"n":"ERROR 7767","t":124,"b":48,"s":76},{"id":2242663,"n":"4y8a4ek","t":119,"b":90,"s":29},{"id":2204889,"n":"Kalinacska777","t":105,"b":86,"s":19},{"id":454080,"n":"GValerik","t":103,"b":87,"s":16},{"id":2274737,"n":"Mr.Pony","t":102,"b":43,"s":59},{"id":186112,"n":"Wars777","t":96,"b":67,"s":29},{"id":2157711,"n":"KillMe14","t":81,"b":43,"s":38},{"id":1081241,"n":"FAQ_41","t":68,"b":42,"s":26},{"id":1658513,"n":"Happen","t":66,"b":52,"s":14},{"id":460070,"n":"бармон2","t":64,"b":42,"s":22},{"id":514959,"n":"ziller","t":62,"b":33,"s":29},{"id":204654,"n":"- Lion -","t":48,"b":26,"s":22},{"id":1536190,"n":"-_киска_-","t":45,"b":27,"s":18},{"id":2297331,"n":"Пузььь","t":44,"b":28,"s":16},{"id":2393822,"n":"Dart_beidar","t":44,"b":23,"s":21},{"id":2392793,"n":"Sniper","t":34,"b":21,"s":13},{"id":261005,"n":"Slk Forevor","t":28,"b":22,"s":6},{"id":2005462,"n":"*jekan*","t":23,"b":20,"s":3},{"id":295451,"n":"Lucky_man","t":17,"b":6,"s":11},{"id":2395608,"n":"Бешеный","t":2,"b":2,"s":0},{"id":706107,"n":"ПадонаГ","t":2,"b":2,"s":0},{"id":2364727,"n":"IBIZA.","t":1,"b":1,"s":0},{"id":2309437,"n":"бабка -липка","t":0,"b":0,"s":0},{"id":2262976,"n":"Брындя","t":0,"b":0,"s":0},{"id":2364749,"n":"Инстасамка","t":0,"b":0,"s":0},{"id":2049484,"n":"миханн))))","t":0,"b":0,"s":0},{"id":1579637,"n":"морпех(БФ)","t":0,"b":0,"s":0},{"id":2394310,"n":"Оляпка","t":0,"b":0,"s":0},{"id":755630,"n":"органическийС","t":0,"b":0,"s":0},{"id":274873,"n":"УБИВЕЦ666","t":0,"b":0,"s":0},{"id":2376390,"n":"Цой","t":0,"b":0,"s":0},{"id":627072,"n":"KaMaT0ZZZHuK8))","t":0,"b":0,"s":0},{"id":853731,"n":"Lyzrof","t":0,"b":0,"s":0},{"id":302160,"n":"Mixa007","t":0,"b":0,"s":0},{"id":2333760,"n":"Pulius","t":0,"b":0,"s":0},{"id":753909,"n":"Reactive Man","t":0,"b":0,"s":0},{"id":1885983,"n":"Sparta4ok...","t":0,"b":0,"s":0},{"id":185573,"n":"weri","t":0,"b":0,"s":0}];
+
+    const PLAYERS = RAW_PLAYERS.map(p => {
+      const bp = p.t ? (p.b / p.t) * 100 : 0;
+      const sp = p.t ? (p.s / p.t) * 100 : 0;
+      const ba = (p.b / TOTAL_SYND_BATTLES) * 100;
+      const sa = (p.s / TOTAL_SYND_BATTLES) * 100;
+      const ta = (p.t / TOTAL_SYND_BATTLES) * 100;
+      let role = 'zero';
+      if (p.t > 0 && p.t < 10) role = 'few';
+      else if (p.t >= 10 && bp >= 70) role = 'base_spec';
+      else if (p.t >= 10 && sp > 40) role = 'sub_spec';
+      else if (p.t >= 10) role = 'balanced';
+      return { ...p, bp, sp, ba, sa, ta, role };
+    });
+
+    const CATEGORIES = [
+      { id: 'all',       label: 'Все',                       fn: () => true },
+      { id: 'active',    label: '⚔️ Активные (≥1)',          fn: p => p.t >= 1 },
+      { id: 'core',      label: '🔥 Костяк (≥200)',          fn: p => p.t >= 200 },
+      { id: 'mid',       label: '⚡ Регулярные (50–199)',     fn: p => p.t >= 50 && p.t < 200 },
+      { id: 'rare',      label: '🌱 Редкие (1–49)',          fn: p => p.t >= 1 && p.t < 50 },
+      { id: 'base_spec', label: '🎯 Основа-игроки (≥70%)',   fn: p => p.t >= 10 && p.bp >= 70 },
+      { id: 'sub_spec',  label: '🔄 Замена-бойцы (>40%)',    fn: p => p.t >= 10 && p.sp > 40 },
+      { id: 'balanced',  label: '⚖️ Универсалы (40–70%)',    fn: p => p.t >= 10 && p.bp >= 40 && p.bp < 70 },
+      { id: 'zero',      label: '💤 Без боёв (0)',           fn: p => p.t === 0 }
+    ];
+
+    const ROLE_BADGES = {
+      base_spec: { text: 'Основа',    cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40' },
+      sub_spec:  { text: 'Замена',    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/40' },
+      balanced:  { text: 'Универсал', cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40' },
+      few:       { text: '<10 боёв',  cls: 'bg-slate-800 text-slate-300 border-slate-700' },
+      zero:      { text: '0 боёв',    cls: 'bg-slate-900 text-slate-500 border-slate-800' }
+    };
+
+    let activeCat = 'all';
+    let sortKey = 't';
+    let sortAsc = false;
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById('category-bar');
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const count = PLAYERS.filter(cat.fn).length;
+        const isActive = cat.id === activeCat;
+        const cls = isActive
+          ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300'
+          : 'bg-slate-900/80 border-slate-700 text-slate-300 hover:border-slate-500';
+        return `<button onclick="setCategory('${cat.id}')" class="cat-btn px-3 py-1.5 rounded-lg text-xs font-semibold border ${cls}">
+          ${cat.label} <span class="ml-1 font-mono opacity-75">(${count})</span>
+        </button>`;
+      }).join('');
+    }
+
+    function setCategory(id) {
+      activeCat = id;
+      renderCategories();
+      render();
+    }
+
+    function setSort(key) {
+      if (sortKey === key) {
+        sortAsc = !sortAsc;
+      } else {
+        sortKey = key;
+        sortAsc = (key === 'n');
+      }
+      document.querySelectorAll('th.sortable').forEach(th => {
+        const k = th.getAttribute('data-sort');
+        const ind = th.querySelector('.sort-ind');
+        if (k === sortKey) {
+          th.classList.add('sort-active');
+          ind.textContent = sortAsc ? '▲' : '▼';
+        } else {
+          th.classList.remove('sort-active');
+          ind.textContent = '';
+        }
+      });
+      render();
+    }
+
+    function getFiltered() {
+      const cat = CATEGORIES.find(c => c.id === activeCat) || CATEGORIES[0];
+      const q = document.getElementById('search-input').value.trim().toLowerCase();
+      return PLAYERS.filter(p => {
+        if (!cat.fn(p)) return false;
+        if (q && !p.n.toLowerCase().includes(q) && !String(p.id).includes(q)) return false;
+        return true;
+      }).sort((a, b) => {
+        let va = a[sortKey], vb = b[sortKey];
+        if (typeof va === 'string') {
+          return sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        if (va === vb) return b.t - a.t || a.n.localeCompare(b.n);
+        return sortAsc ? va - vb : vb - va;
+      });
+    }
+
+    function render() {
+      const rows = getFiltered();
+      const tbody = document.getElementById('table-body');
+      const empty = document.getElementById('empty-state');
+
+      // Update KPI
+      const sumB = rows.reduce((acc, r) => acc + r.b, 0);
+      const sumS = rows.reduce((acc, r) => acc + r.s, 0);
+      const sumT = sumB + sumS;
+      const pctB = sumT ? (sumB / sumT * 100).toFixed(1) : '0.0';
+      const pctS = sumT ? (sumS / sumT * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpi-players').innerHTML = `${rows.length} <span class="text-xs font-mono text-slate-400">/ ${PLAYERS.length}</span>`;
+      document.getElementById('kpi-split').innerHTML = `<span class="text-emerald-400">${pctB}%</span> <span class="text-slate-600">/</span> <span class="text-amber-400">${pctS}%</span>`;
+      document.getElementById('kpi-split-counts').textContent = `${sumB.toLocaleString('ru-RU')} основа • ${sumS.toLocaleString('ru-RU')} замена`;
+
+      if (!rows.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      tbody.innerHTML = rows.map((p, idx) => {
+        const badge = ROLE_BADGES[p.role];
+        const barBase = p.t ? p.bp.toFixed(1) : '0';
+        const barSub = p.t ? p.sp.toFixed(1) : '0';
+        return `<tr class="hover:bg-slate-800/40 transition">
+          <td class="py-2 px-3 font-mono text-slate-500">${idx + 1}</td>
+          <td class="py-2 px-3">
+            <a href="https://www.gwars.io/info.php?id=${p.id}" target="_blank" rel="noopener"
+               class="font-semibold text-slate-100 hover:text-slurm-neon transition">${esc(p.n)}</a>
+          </td>
+          <td class="py-2 px-3">
+            <span class="inline-block px-2 py-0.5 rounded text-[11px] font-mono border ${badge.cls}">${badge.text}</span>
+          </td>
+          <td class="py-2 px-3 text-right font-mono font-bold text-white">${p.t}</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-400 font-semibold">${p.b}</td>
+          <td class="py-2 px-3 text-right font-mono text-emerald-300 font-semibold">${p.bp.toFixed(1)}%</td>
+          <td class="py-2 px-3 text-right font-mono text-amber-400 font-semibold">${p.s}</td>
+          <td class="py-2 px-3 text-right font-mono text-amber-300 font-semibold">${p.sp.toFixed(1)}%</td>
+          <td class="py-2 px-3">
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex" title="Основа ${barBase}% / Замена ${barSub}%">
+              <div class="bg-emerald-400 h-full" style="width:${barBase}%"></div>
+              <div class="bg-amber-400 h-full" style="width:${barSub}%"></div>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportCsv() {
+      const rows = getFiltered();
+      const header = ['№','ID','Боец','Всего боёв','В основе','Основа %','На замене','Замена %'];
+      const lines = [header.join(';')];
+      rows.forEach((p, i) => {
+        lines.push([
+          i + 1, p.id, `"${p.n.replace(/"/g, '""')}"`, p.t,
+          p.b, p.bp.toFixed(1),
+          p.s, p.sp.toFixed(1)
+        ].join(';'));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `synd889_warstats_${activeCat}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    renderCategories();
+    render();
+  </script>
+</body>
+</html>
