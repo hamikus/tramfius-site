@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\" media=\"print\" onload=\"this.media='all'\"><noscript><link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
   <style>
     body {
       background-color: #070913;
@@ -69,7 +69,7 @@
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a href="/" class="flex items-center space-x-3 group flex-shrink-0">
           <div class="w-11 h-10 rounded-xl bg-gradient-to-br from-slurm-neon/20 to-emerald-900/40 border border-slurm-neon/40 flex items-center justify-center group-hover:scale-105 transition p-1">
-            <img loading="lazy" decoding="async" src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-full h-full object-contain rounded" />
+            <img decoding="async" src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-full h-full object-contain rounded" />
           </div>
           <div>
             <span class="font-display font-bold text-base sm:text-lg tracking-tight text-white block leading-none">PLANET EXPRESS</span>
@@ -87,7 +87,7 @@
 
         <div class="flex items-center space-x-2 flex-shrink-0">
           <button onclick="toggleHypno(true)" class="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-mono font-bold transition">
-            <img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
+            <img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
             <span>ГИПНОЖАБА</span>
           </button>
           <button onclick="openRandomArticle()" class="inline-flex items-center space-x-1.5 px-3 py-1.5 sm:py-2 rounded-lg bg-slurm-neon/15 hover:bg-slurm-neon/25 border border-slurm-neon/40 text-slurm-neon text-xs font-mono font-bold transition">
@@ -108,7 +108,7 @@
         <a href="/#lore" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">📜 Манифест</a>
         <a href="/#council" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">👑 Совет Директоров</a>
         <a href="/#booth" class="block px-3 py-2 rounded-xl hover:bg-slate-800 text-slate-200">☎️ Будка Судьбы</a>
-        <button onclick="toggleHypno(true); toggleEncMobileMenu(false);" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 font-mono text-xs font-bold flex items-center gap-2"><img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span></button>
+        <button onclick="toggleHypno(true); toggleEncMobileMenu(false);" class="w-full text-left px-3 py-2 rounded-xl bg-emerald-500/10 text-emerald-300 font-mono text-xs font-bold flex items-center gap-2"><img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span></button>
       </div>
     </header>
 
@@ -237,7 +237,7 @@
             <p class="text-sm text-slate-300 mt-1">Проверь, достоин ли ты доставлять грузы на Омикрон Персей 8 или тебя съест Зубастик.</p>
           </div>
           <button onclick="startQuiz()" class="px-5 py-2.5 rounded-xl bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider transition flex-shrink-0">
-            <span class="inline-flex items-center gap-2"><img loading="lazy" decoding="async" src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Начать / Пересдать тест</span></span>
+            <span class="inline-flex items-center gap-2"><img decoding="async" src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Начать / Пересдать тест</span></span>
           </button>
         </div>
         <div id="quiz-box" class="p-5 rounded-2xl bg-cosmic-900/80 border border-slate-800 text-sm text-slate-300">
@@ -248,7 +248,7 @@
 
     <!-- Hypnotoad Overlay -->
     <div id="hypno-overlay" class="fixed inset-0 z-[60] hidden flex-col items-center justify-center bg-black/95 text-center p-6" onclick="toggleHypno(false)">
-      <img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-48 h-48 sm:w-64 sm:h-64 rounded-3xl object-cover border-2 border-slurm-neon/60 shadow-[0_0_60px_rgba(0,255,102,0.5)] mb-5 animate-pulse" />
+      <img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-48 h-48 sm:w-64 sm:h-64 rounded-3xl object-cover border-2 border-slurm-neon/60 shadow-[0_0_60px_rgba(0,255,102,0.5)] mb-5 animate-pulse" />
       <h2 class="text-3xl sm:text-5xl font-extrabold text-slurm-neon neon-glow-slurm font-display uppercase tracking-widest mb-3">СЛАВА ГИПНОЖАБЕ!</h2>
       <p class="text-slate-300 font-mono text-sm max-w-md mb-6">Все статьи энциклопедии одобрены Гипножабой. Нажмите в любом месте, чтобы вернуться в реальность.</p>
       <span class="px-4 py-2 rounded-xl border border-slurm-neon/40 text-slurm-neon font-mono text-xs">[ ВЫЙТИ ИЗ ТРАНСА ]</span>

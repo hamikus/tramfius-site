@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\" media=\"print\" onload=\"this.media='all'\"><noscript><link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\"></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet"></noscript>
   <script>
     // Clear any stale Service Workers from previous Home Assistant domain binding
     if ('serviceWorker' in navigator) {
@@ -374,7 +374,7 @@
         <!-- Logo -->
         <a href="#" class="flex items-center space-x-2 sm:space-x-3 flex-shrink min-w-0 group">
           <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-tr from-express-red to-slurm-neon flex items-center justify-center shadow-lg shadow-slurm-neon/20 animate-float flex-shrink-0">
-            <img loading="lazy" decoding="async" src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-7 h-5 sm:w-9 sm:h-6 object-contain rounded" />
+            <img decoding="async" src="assets/889_02_futurama_mint_60x42.gif" alt="#889" class="w-7 h-5 sm:w-9 sm:h-6 object-contain rounded" />
           </div>
           <div class="min-w-0">
             <div class="flex items-center space-x-1.5">
@@ -413,13 +413,13 @@
 
           <!-- Hypnotoad Button (xl+ only in header, also in mobile menu) -->
           <button onclick="toggleHypno(true)" class="hidden xl:inline-flex items-center space-x-2 px-3.5 py-2 rounded-lg bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex-shrink-0">
-            <img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
+            <img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
             <span>ГИПНОЖАБА</span>
           </button>
 
           <!-- Join Syndicate Button -->
           <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="px-2 sm:px-3.5 py-1.5 sm:py-2 bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-lg shadow-md transition flex items-center space-x-1 flex-shrink-0">
-            <img loading="lazy" decoding="async" src="assets/ship.jpg" alt="Корабль" class="w-4 h-4 rounded object-cover flex-shrink-0" />
+            <img decoding="async" src="assets/ship.jpg" alt="Корабль" class="w-4 h-4 rounded object-cover flex-shrink-0" />
             <span class="hidden sm:inline">ВСТУПИТЬ В СИНДИКАТ</span>
             <span class="sm:hidden font-mono text-[11px]">+889</span>
             <svg class="w-3.5 h-3.5 hidden sm:inline" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -457,10 +457,10 @@
         </div>
         <div class="pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
           <button onclick="toggleHypno(true); toggleMobileMenu(false);" class="flex-1 py-2 px-3 rounded-xl bg-slurm-neon/10 hover:bg-slurm-neon/20 border border-slurm-neon/30 text-slurm-neon text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
-            <img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span>
+            <img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" /> <span>ГИПНОЖАБА</span>
           </button>
           <a href="https://gwars.io/syndicate.php?id=889&page=info" target="_blank" rel="noopener" class="flex-1 py-2 px-3 bg-express-red hover:bg-red-600 text-white font-bold text-xs uppercase tracking-wider rounded-xl shadow-lg transition flex items-center justify-center gap-1.5">
-            <img loading="lazy" decoding="async" src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Подать заявку</span>
+            <img decoding="async" src="assets/ship.jpg" alt="Корабль Planet Express" class="w-6 h-6 rounded-md object-cover flex-shrink-0" /> <span>Подать заявку</span>
           </a>
         </div>
       </div>
@@ -485,11 +485,11 @@
 
       <div class="flex flex-wrap items-center justify-center gap-4">
         <button onclick="playBenderQuote()" class="px-8 py-4 bg-slate-800/90 hover:bg-slate-700 text-slurm-neon border border-slurm-neon/40 font-bold text-base rounded-xl transition shadow-lg shadow-slurm-neon/10 transform hover:-translate-y-0.5 flex items-center space-x-2">
-          <img loading="lazy" decoding="async" src="assets/bender.jpg" alt="Бендер" class="w-6 h-6 rounded-md object-cover object-top flex-shrink-0" />
+          <img decoding="async" src="assets/bender.jpg" alt="Бендер" class="w-6 h-6 rounded-md object-cover object-top flex-shrink-0" />
           <span>Цитата Бендера</span>
         </button>
         <button onclick="toggleHypno(true)" class="px-6 py-4 bg-slate-900/80 hover:bg-slate-800 text-slate-300 border border-slate-700 font-mono text-sm rounded-xl transition flex items-center space-x-2">
-          <img loading="lazy" decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
+          <img decoding="async" src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-5 h-5 rounded object-cover flex-shrink-0" />
           <span>Аудиенция Гипножабы</span>
         </button>
       </div>
@@ -660,7 +660,7 @@
         <div class="glass-card p-6 rounded-2xl border-t-4 border-t-slurm-neon flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between mb-4">
-              <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-14 h-14 rounded-xl object-cover border border-slurm-neon/50 shadow-md" loading="lazy" />
+              <img src="assets/hypnotoad.jpg" alt="Гипножаба" class="w-14 h-14 rounded-xl object-cover border border-slurm-neon/50 shadow-md" />
               <span class="text-xs font-mono px-2.5 py-1 bg-slurm-neon/10 text-slurm-neon rounded-md border border-slurm-neon/30">Верховный Стратег</span>
             </div>
             <h4 class="text-2xl font-bold text-white font-display">ГИПНОЖАБА</h4>
@@ -748,7 +748,7 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4">
           <div class="glass-card p-4 rounded-2xl text-center flex flex-col items-center justify-between gap-3">
-            <img src="assets/889_02_futurama_mint_60x42.gif" alt="Futurama Mint" class="w-[60px] h-[42px] rounded shadow-md" loading="lazy" />
+            <img src="assets/889_02_futurama_mint_60x42.gif" alt="Futurama Mint" class="w-[60px] h-[42px] rounded shadow-md" />
             <div>
               <div class="text-xs font-bold text-white">Futurama Mint</div>
               <div class="text-[10px] font-mono text-slurm-neon mt-0.5">Основной</div>
