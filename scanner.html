@@ -6,29 +6,10 @@
   <title>Сканер [G] :: Уран и Бары — Planet Express #889</title>
   <meta name="description" content="Открытый сканер контроля урановых рудников и баров на острове [G] GanjaWars: карта 7×7, таймеры нападения и онлайн владельцев.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📡</text></svg>">
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            slurm: { 300: '#86efac', 400: '#4ade80', 500: '#22c55e', DEFAULT: '#10b981', neon: '#00ff66' },
-            express: { red: '#ef4444', darkred: '#991b1b', neon: '#ff2a2a' },
-            cosmic: { 900: '#070913', 800: '#0f172a', 700: '#1e293b' }
-          },
-          fontFamily: {
-            sans: ['Outfit', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-            display: ['Space Grotesk', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+  <link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\" media=\"print\" onload=\"this.media='all'\"><noscript><link href=\"https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;700&display=swap\" rel=\"stylesheet\"></noscript>
   <style>
     body { background-color: #050711; color: #e2e8f0; }
     .glass-card {
@@ -253,7 +234,7 @@
           const shortName = cell.sector.replace('[G] ', '');
           const icons = objs.map(o => {
             const ready = (o.attack_at || 0) <= now;
-            return `<a href="${objUrl(o.id, ready)}" target="_blank" onclick="event.stopPropagation()" title="${cell.sector} — #${o.synd_id} ${o.synd_name}" class="inline-block ${ready ? 'ring-1 ring-slurm-neon rounded-sm' : 'opacity-85 hover:opacity-100'}"><img src="${syndImg(o.synd_id)}" alt="${o.synd_id}" class="w-5 h-3.5 object-contain"></a>`;
+            return `<a href="${objUrl(o.id, ready)}" target="_blank" onclick="event.stopPropagation()" title="${cell.sector} — #${o.synd_id} ${o.synd_name}" class="inline-block ${ready ? 'ring-1 ring-slurm-neon rounded-sm' : 'opacity-85 hover:opacity-100'}"><img loading="lazy" decoding="async" src="${syndImg(o.synd_id)}" alt="${o.synd_id}" class="w-5 h-3.5 object-contain"></a>`;
           }).join('');
           html += `
             <div data-sector="${cell.sector.replace(/"/g, '&quot;')}"
@@ -342,7 +323,7 @@
             </td>
             <td class="py-2 px-3">
               ${o.synd_id > 0
-                ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}" target="_blank" class="inline-flex items-center gap-1.5 hover:text-white ${is889 ? 'text-slurm-neon font-bold' : 'text-slate-300'}"><img src="${syndImg(o.synd_id)}" class="w-5 h-3.5 object-contain"><span>#${o.synd_id} ${o.synd_name}</span></a>`
+                ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}" target="_blank" class="inline-flex items-center gap-1.5 hover:text-white ${is889 ? 'text-slurm-neon font-bold' : 'text-slate-300'}"><img loading="lazy" decoding="async" src="${syndImg(o.synd_id)}" class="w-5 h-3.5 object-contain"><span>#${o.synd_id} ${o.synd_name}</span></a>`
                 : '<span class="text-slate-500 font-mono">БХ</span>'
               }
             </td>
