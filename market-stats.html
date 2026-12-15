@@ -109,8 +109,8 @@
             <th data-sort="name">Модель</th>
             <th data-sort="mod">Мод</th>
             <th data-sort="price">Цена 15.12 ↕</th>
-            <th data-sort="cost_per_battle" title="Цена за 1 единицу прочности до оптимального слива в гос (0/3)">$/проч. ↕</th>
-            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса до 0/3)">За новый ↕</th>
+            <th data-sort="cost_per_battle" title="Чистая цена за 1 ед. прочности до 0/3 (за вычетом 90% возврата EUN в гос)">$/проч. ↕</th>
+            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса до 0/3 с учётом возврата EUN)">За новый ↕</th>
             <th data-sort="hmin">Ист. мин (04–15.12)</th>
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
@@ -230,12 +230,13 @@
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         const buyUrl = x.id ? `https://www.gwars.io/market.php?stage=2&action_id=1&item_id=${encodeURIComponent(x.id)}` : '';
         const buyCell = buyUrl ? `<a href="${buyUrl}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;text-decoration:none;font-weight:600;white-space:nowrap;">🛒 Доска</a>` : '—';
+        const refNote = x.refund > 0 ? `<div class="muted" style="font-size:10px;" title="90% от ${x.eun} EUN по курсу госбанка">возврат ${fmt(x.refund)}</div>` : '';
         return `<tr>
           <td>${x.cat}</td>
           <td>${x.bu}</td>
           <td><b>${x.name}</b></td>
           <td><span class="badge ${x.prio ? 'prio' : ''}">${x.mod}</span></td>
-          <td class="${isAtMin ? 'good' : ''}"><b>${fmt(x.price)}</b></td>
+          <td class="${isAtMin ? 'good' : ''}"><b>${fmt(x.price)}</b>${refNote}</td>
           <td>${costStr}</td>
           <td class="muted">${fullStr}</td>
           <td class="muted">${fmt(x.hmin)} (${x.hdate})</td>
@@ -340,11 +341,13 @@
           // Оптимальный ресурс до слива в гос 0/3: S = cur + max*(max-1)/2 - 6 (при max > 3)
           const totalLeft = max > 3 ? Math.max(0, cur + (max * (max - 1)) / 2 - 6) : cur;
           const totalBase = baseMax > 3 ? ((baseMax * (baseMax + 1)) / 2 - 6) : ((baseMax * (baseMax + 1)) / 2);
+          const refund = x.refund || 0;
+          const netPrice = refund > 0 ? Math.max(0, x.price - refund) : x.price;
           x.cur_dur = cur;
           x.total_left = totalLeft;
           x.dur_pct = totalBase > 0 ? Math.round((totalLeft / totalBase) * 100) : null;
-          x.cost_per_battle = totalLeft > 0 ? Math.round(x.price / totalLeft) : Infinity;
-          x.full_equiv = (totalLeft > 0 && totalBase > 0) ? Math.round(x.price * totalBase / totalLeft) : Infinity;
+          x.cost_per_battle = totalLeft > 0 ? Math.round(netPrice / totalLeft) : Infinity;
+          x.full_equiv = (totalLeft > 0 && totalBase > 0) ? (Math.round(netPrice * totalBase / totalLeft) + refund) : Infinity;
         });
         const updEl = document.getElementById('market-updated-at');
         if (updEl && raw && raw.updated_at) {
