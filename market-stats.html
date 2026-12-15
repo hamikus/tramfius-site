@@ -115,6 +115,7 @@
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
             <th data-sort="owner">Продавец</th>
+            <th>Купить</th>
           </tr>
         </thead>
         <tbody id="tbody"></tbody>
@@ -227,6 +228,8 @@
         const pct = x.dur_pct;
         const costStr = x.total_left > 0 ? fmt(x.cost_per_battle) : '<span class="muted">в гос</span>';
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
+        const buyUrl = x.id ? `https://www.gwars.io/market.php?stage=2&action_id=1&item_id=${encodeURIComponent(x.id)}` : '';
+        const buyCell = buyUrl ? `<a href="${buyUrl}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;text-decoration:none;font-weight:600;white-space:nowrap;">🛒 Доска</a>` : '—';
         return `<tr>
           <td>${x.cat}</td>
           <td>${x.bu}</td>
@@ -239,6 +242,7 @@
           <td>${x.dur}${pct !== null ? ` <span class="muted">(${pct}%)</span>` : ''}</td>
           <td>[${x.isl}]</td>
           <td>${x.owner}</td>
+          <td>${buyCell}</td>
         </tr>`;
       }).join('');
     }
