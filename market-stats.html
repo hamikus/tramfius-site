@@ -92,6 +92,7 @@
       <input id="maxPrice" type="number" placeholder="Цена ≤ $M" min="0" step="0.5" title="Максимальная цена в миллионах $" />
       <label class="prio-lbl"><input id="prioOnly" type="checkbox" /> Только топ #889</label>
       <label><input id="nearMin" type="checkbox" /> У ист. мин (≤+10%)</label>
+      <label title="50% неслом прочности: удваивает число боёв на 1 ед. прочности и сдвигает оптимальную точку слива k*"><input id="legionnaire" type="checkbox" /> 🛡️ Легионер (×2)</label>
       <button class="reset-btn" id="resetBtn">Сбросить</button>
     </div>
 
@@ -109,8 +110,8 @@
             <th data-sort="name">Модель</th>
             <th data-sort="mod">Мод</th>
             <th data-sort="price">Цена 15.12 ↕</th>
-            <th data-sort="cost_per_battle" title="Чистая цена за 1 ед. прочности до 0/3 (за вычетом 90% возврата EUN в гос)">$/проч. ↕</th>
-            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса до 0/3 с учётом возврата EUN)">За новый ↕</th>
+            <th data-sort="cost_per_battle" id="thCost" title="Минимальная стоимость (цена - возврат EUN + ремонты до оптимума 0/k*) / ресурс">$/проч. ↕</th>
+            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса до 0/k* с учётом возврата EUN)">За новый ↕</th>
             <th data-sort="hmin">Ист. мин (04–15.12)</th>
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
@@ -161,6 +162,7 @@
       document.getElementById('maxPrice').value = '';
       document.getElementById('prioOnly').checked = false;
       document.getElementById('nearMin').checked = false;
+      document.getElementById('legionnaire').checked = false;
       if (!keepPreset) {
         activePreset = 'all';
         document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.preset === 'all'));
@@ -202,6 +204,38 @@
       const maxPrice = isNaN(maxPriceM) ? Infinity : maxPriceM * 1e6;
       const prioOnly = document.getElementById('prioOnly').checked;
       const nearMin = document.getElementById('nearMin').checked;
+      const isLeg = document.getElementById('legionnaire').checked;
+      const mult = isLeg ? 2 : 1;
+      document.getElementById('thCost').textContent = isLeg ? '$/бой (×2) ↕' : '$/проч. ↕';
+
+      DATA.forEach(x => {
+        const cur = x.cur_dur, max = x.max_dur_parsed, baseMax = x.base_max;
+        const refund = x.refund || 0;
+        const repairCost = x.eun ? Math.round(x.eun * 620) : 0;
+        const netBase = x.price - refund;
+
+        let bestZ = Infinity, bestK = Math.min(3, max), bestUnits = 0;
+        if (max > 0) {
+          for (let k = 1; k <= max; k++) {
+            const units = cur + (max * (max - 1)) / 2 - (k * (k - 1)) / 2;
+            if (units <= 0) continue;
+            const repairs = Math.max(0, max - k);
+            const totalCost = netBase + repairs * repairCost;
+            const z = totalCost / (units * mult);
+            if (z < bestZ) {
+              bestZ = z;
+              bestK = k;
+              bestUnits = units;
+            }
+          }
+        }
+        const totalBase = baseMax > bestK ? ((baseMax * (baseMax + 1)) / 2 - (bestK * (bestK - 1)) / 2) : (baseMax * (baseMax + 1)) / 2;
+        x.opt_k = bestK;
+        x.total_left = bestUnits;
+        x.dur_pct = totalBase > 0 ? Math.round((bestUnits / totalBase) * 100) : null;
+        x.cost_per_battle = bestUnits > 0 ? Math.round(bestZ) : Infinity;
+        x.full_equiv = (bestUnits > 0 && totalBase > 0) ? (Math.round(bestZ * mult * totalBase) + refund) : Infinity;
+      });
 
       let rows = DATA.filter(x => {
         if (activePreset === 'auto' && !['[FS]','[LY]'].includes(x.mod)) return false;
@@ -228,8 +262,8 @@
         const pct = x.dur_pct;
         const costStr = x.total_left > 0
           ? (x.cost_per_battle <= 0
-            ? `<span class="good" title="Возврат EUN в гос превышает цену лота (профит ${fmt(Math.abs(x.net_price))})">${fmt(x.cost_per_battle)}</span>`
-            : fmt(x.cost_per_battle))
+            ? `<span class="good" title="Возврат EUN превышает цену + ремонты">${fmt(x.cost_per_battle)}</span>`
+            : fmt(x.cost_per_battle)) + `<div class="muted" style="font-size:10px;">слив 0/${x.opt_k}</div>`
           : '<span class="muted">в гос</span>';
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         const buyUrl = x.id ? `https://www.gwars.io/market.php?stage=2&action_id=1&item_id=${encodeURIComponent(x.id)}` : '';
@@ -252,7 +286,7 @@
       }).join('');
     }
 
-    ['q','cat','mod','isl','minBu','maxBu','maxPrice','prioOnly','nearMin'].forEach(id =>
+    ['q','cat','mod','isl','minBu','maxBu','maxPrice','prioOnly','nearMin','legionnaire'].forEach(id =>
       document.getElementById(id).addEventListener('input', render)
     );
 
@@ -341,18 +375,9 @@
           const cur = max > 0 ? Math.min(rawCur, max) : rawCur;
           const mLost = s.match(/\(\s*-\s*(\d+)\s*\)/);
           const lost = mLost ? parseInt(mLost[1], 10) : 0;
-          const baseMax = max + lost;
-          // Оптимальный ресурс до слива в гос 0/3: S = cur + max*(max-1)/2 - 6 (при max > 3)
-          const totalLeft = max > 3 ? Math.max(0, cur + (max * (max - 1)) / 2 - 6) : cur;
-          const totalBase = baseMax > 3 ? ((baseMax * (baseMax + 1)) / 2 - 6) : ((baseMax * (baseMax + 1)) / 2);
-          const refund = x.refund || 0;
-          const netPrice = x.price - refund;
-          x.net_price = netPrice;
           x.cur_dur = cur;
-          x.total_left = totalLeft;
-          x.dur_pct = totalBase > 0 ? Math.round((totalLeft / totalBase) * 100) : null;
-          x.cost_per_battle = totalLeft > 0 ? Math.round(netPrice / totalLeft) : Infinity;
-          x.full_equiv = (totalLeft > 0 && totalBase > 0) ? (Math.round(netPrice * totalBase / totalLeft) + refund) : Infinity;
+          x.max_dur_parsed = max;
+          x.base_max = max + lost;
         });
         const updEl = document.getElementById('market-updated-at');
         if (updEl && raw && raw.updated_at) {
