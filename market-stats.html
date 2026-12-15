@@ -109,8 +109,8 @@
             <th data-sort="name">Модель</th>
             <th data-sort="mod">Мод</th>
             <th data-sort="price">Цена 15.12 ↕</th>
-            <th data-sort="cost_per_battle" title="Цена за 1 единицу текущей прочности (1 бой)">$/бой ↕</th>
-            <th data-sort="full_equiv" title="Эквивалент цены за 100% прочности при текущей стоимости боя">За фулл ↕</th>
+            <th data-sort="cost_per_battle" title="Цена за 1 единицу суммарного ресурса прочности (с учётом будущих ремонтов)">$/ед ↕</th>
+            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса прочности)">За новый ↕</th>
             <th data-sort="hmin">Ист. мин (04–15.12)</th>
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
@@ -224,8 +224,8 @@
       document.getElementById('countInfo').textContent = `Показано: ${rows.length} из ${DATA.length} лотов`;
       document.getElementById('tbody').innerHTML = rows.map(x => {
         const isAtMin = x.price <= x.hmin;
-        const pct = (x.cur_dur > 0 && x.max_dur > 0) ? Math.round((x.cur_dur / x.max_dur) * 100) : 0;
-        const costStr = x.cur_dur > 0 ? fmt(x.cost_per_battle) : '<span class="muted">лом (0)</span>';
+        const pct = x.dur_pct;
+        const costStr = x.total_left > 0 ? fmt(x.cost_per_battle) : '<span class="muted">лом (0)</span>';
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         return `<tr>
           <td>${x.cat}</td>
@@ -236,7 +236,7 @@
           <td>${costStr}</td>
           <td class="muted">${fullStr}</td>
           <td class="muted">${fmt(x.hmin)} (${x.hdate})</td>
-          <td>${x.dur}${x.cur_dur > 0 && x.max_dur > 0 ? ` <span class="muted">(${pct}%)</span>` : ''}</td>
+          <td>${x.dur}${pct !== null ? ` <span class="muted">(${pct}%)</span>` : ''}</td>
           <td>[${x.isl}]</td>
           <td>${x.owner}</td>
         </tr>`;
@@ -325,12 +325,20 @@
         const raw = await r.json();
         DATA = Array.isArray(raw) ? raw : (raw.rows || []);
         DATA.forEach(x => {
-          const m = String(x.dur || '').match(/^(\d+)\s*\/\s*(\d+)/);
+          const s = String(x.dur || '');
+          const m = s.match(/^(\d+)\s*\/\s*(\d+)/);
           const cur = m ? parseInt(m[1], 10) : 0;
           const max = m ? parseInt(m[2], 10) : (x.max_dur || 0);
+          const mLost = s.match(/\(\s*-\s*(\d+)\s*\)/);
+          const lost = mLost ? parseInt(mLost[1], 10) : 0;
+          const baseMax = max + lost;
+          const totalLeft = (cur > 0 || max > 1) ? (cur + (max * Math.max(0, max - 1)) / 2) : 0;
+          const totalBase = baseMax > 0 ? (baseMax * (baseMax + 1)) / 2 : 0;
           x.cur_dur = cur;
-          x.cost_per_battle = cur > 0 ? Math.round(x.price / cur) : Infinity;
-          x.full_equiv = (cur > 0 && max > 0) ? Math.round(x.price * max / cur) : Infinity;
+          x.total_left = totalLeft;
+          x.dur_pct = totalBase > 0 ? Math.round((totalLeft / totalBase) * 100) : null;
+          x.cost_per_battle = totalLeft > 0 ? Math.round(x.price / totalLeft) : Infinity;
+          x.full_equiv = (totalLeft > 0 && totalBase > 0) ? Math.round(x.price * totalBase / totalLeft) : Infinity;
         });
         const updEl = document.getElementById('market-updated-at');
         if (updEl && raw && raw.updated_at) {
