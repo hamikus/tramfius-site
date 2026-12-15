@@ -109,6 +109,8 @@
             <th data-sort="name">Модель</th>
             <th data-sort="mod">Мод</th>
             <th data-sort="price">Цена 15.12 ↕</th>
+            <th data-sort="cost_per_battle" title="Цена за 1 единицу текущей прочности (1 бой)">$/бой ↕</th>
+            <th data-sort="full_equiv" title="Эквивалент цены за 100% прочности при текущей стоимости боя">За фулл ↕</th>
             <th data-sort="hmin">Ист. мин (04–15.12)</th>
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
@@ -222,14 +224,19 @@
       document.getElementById('countInfo').textContent = `Показано: ${rows.length} из ${DATA.length} лотов`;
       document.getElementById('tbody').innerHTML = rows.map(x => {
         const isAtMin = x.price <= x.hmin;
+        const pct = (x.cur_dur > 0 && x.max_dur > 0) ? Math.round((x.cur_dur / x.max_dur) * 100) : 0;
+        const costStr = x.cur_dur > 0 ? fmt(x.cost_per_battle) : '<span class="muted">лом (0)</span>';
+        const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         return `<tr>
           <td>${x.cat}</td>
           <td>${x.bu}</td>
           <td><b>${x.name}</b></td>
           <td><span class="badge ${x.prio ? 'prio' : ''}">${x.mod}</span></td>
           <td class="${isAtMin ? 'good' : ''}"><b>${fmt(x.price)}</b></td>
+          <td>${costStr}</td>
+          <td class="muted">${fullStr}</td>
           <td class="muted">${fmt(x.hmin)} (${x.hdate})</td>
-          <td>${x.dur}</td>
+          <td>${x.dur}${x.cur_dur > 0 && x.max_dur > 0 ? ` <span class="muted">(${pct}%)</span>` : ''}</td>
           <td>[${x.isl}]</td>
           <td>${x.owner}</td>
         </tr>`;
@@ -317,6 +324,14 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         const raw = await r.json();
         DATA = Array.isArray(raw) ? raw : (raw.rows || []);
+        DATA.forEach(x => {
+          const m = String(x.dur || '').match(/^(\d+)\s*\/\s*(\d+)/);
+          const cur = m ? parseInt(m[1], 10) : 0;
+          const max = m ? parseInt(m[2], 10) : (x.max_dur || 0);
+          x.cur_dur = cur;
+          x.cost_per_battle = cur > 0 ? Math.round(x.price / cur) : Infinity;
+          x.full_equiv = (cur > 0 && max > 0) ? Math.round(x.price * max / cur) : Infinity;
+        });
         const updEl = document.getElementById('market-updated-at');
         if (updEl && raw && raw.updated_at) {
           const dt = new Date(raw.updated_at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
