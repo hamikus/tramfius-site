@@ -109,8 +109,8 @@
             <th data-sort="name">Модель</th>
             <th data-sort="mod">Мод</th>
             <th data-sort="price">Цена 15.12 ↕</th>
-            <th data-sort="cost_per_battle" title="Цена за 1 единицу суммарного ресурса прочности (с учётом будущих ремонтов)">$/ед ↕</th>
-            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса прочности)">За новый ↕</th>
+            <th data-sort="cost_per_battle" title="Цена за 1 единицу прочности до оптимального слива в гос (0/3)">$/проч. ↕</th>
+            <th data-sort="full_equiv" title="Эквивалент цены за новый предмет (100% ресурса до 0/3)">За новый ↕</th>
             <th data-sort="hmin">Ист. мин (04–15.12)</th>
             <th data-sort="max_dur">Прочность</th>
             <th data-sort="isl">Остров</th>
@@ -225,7 +225,7 @@
       document.getElementById('tbody').innerHTML = rows.map(x => {
         const isAtMin = x.price <= x.hmin;
         const pct = x.dur_pct;
-        const costStr = x.total_left > 0 ? fmt(x.cost_per_battle) : '<span class="muted">лом (0)</span>';
+        const costStr = x.total_left > 0 ? fmt(x.cost_per_battle) : '<span class="muted">в гос</span>';
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         return `<tr>
           <td>${x.cat}</td>
@@ -327,13 +327,15 @@
         DATA.forEach(x => {
           const s = String(x.dur || '');
           const m = s.match(/^(\d+)\s*\/\s*(\d+)/);
-          const cur = m ? parseInt(m[1], 10) : 0;
+          const rawCur = m ? parseInt(m[1], 10) : 0;
           const max = m ? parseInt(m[2], 10) : (x.max_dur || 0);
+          const cur = max > 0 ? Math.min(rawCur, max) : rawCur;
           const mLost = s.match(/\(\s*-\s*(\d+)\s*\)/);
           const lost = mLost ? parseInt(mLost[1], 10) : 0;
           const baseMax = max + lost;
-          const totalLeft = (cur > 0 || max > 1) ? (cur + (max * Math.max(0, max - 1)) / 2) : 0;
-          const totalBase = baseMax > 0 ? (baseMax * (baseMax + 1)) / 2 : 0;
+          // Оптимальный ресурс до слива в гос 0/3: S = cur + max*(max-1)/2 - 6 (при max > 3)
+          const totalLeft = max > 3 ? Math.max(0, cur + (max * (max - 1)) / 2 - 6) : cur;
+          const totalBase = baseMax > 3 ? ((baseMax * (baseMax + 1)) / 2 - 6) : ((baseMax * (baseMax + 1)) / 2);
           x.cur_dur = cur;
           x.total_left = totalLeft;
           x.dur_pct = totalBase > 0 ? Math.round((totalLeft / totalBase) * 100) : null;
