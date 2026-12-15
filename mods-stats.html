@@ -333,8 +333,9 @@
       // KPI
       document.getElementById('kpi-total-mods').innerHTML =
         `${filteredEvents.length.toLocaleString('ru-RU')} <span class="text-xs font-mono text-slate-400">/ ${P.events.length.toLocaleString('ru-RU')}</span>`;
+      const updStr = P.updatedAt || (P.updated_at ? new Date(P.updated_at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—');
       document.getElementById('kpi-sync-info').textContent =
-        `gwmod.ru до ${P.gwmodCutoff} • добор +${P.tailAddedMods} (${P.updatedAt})`;
+        `gwmod.ru до ${P.gwmodCutoff} • добор +${P.tailAddedMods} (обн. ${updStr})`;
 
       const activeCatchers = playerRows.filter(r => r.cnt > 0).length;
       document.getElementById('kpi-active-players').innerHTML =

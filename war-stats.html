@@ -314,7 +314,8 @@
       const elFooter = document.getElementById('footer-source');
 
       if (elCount) elCount.innerHTML = `${TOTAL_SYND_BATTLES.toLocaleString('ru-RU')} <span class="text-xs font-mono text-emerald-400">боя</span>`;
-      if (elDates) elDates.textContent = `${WAR_STATS_PAYLOAD.periodStart} — ${WAR_STATS_PAYLOAD.periodEnd} • обн. ${WAR_STATS_PAYLOAD.updatedAt || ''}`;
+      const warUpd = WAR_STATS_PAYLOAD.updatedAt || (WAR_STATS_PAYLOAD.updated_at ? new Date(WAR_STATS_PAYLOAD.updated_at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+      if (elDates) elDates.textContent = `${WAR_STATS_PAYLOAD.periodStart} — ${WAR_STATS_PAYLOAD.periodEnd}${warUpd ? ' • обн. ' + warUpd : ''}`;
       const activeCnt = PLAYERS.filter(p => p.t > 0).length;
       const zeroCnt = PLAYERS.length - activeCnt;
       if (elActive) elActive.textContent = `${activeCnt} активных • ${zeroCnt} с 0 боёв`;

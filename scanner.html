@@ -194,7 +194,7 @@
       const ready = list.filter(x => (x.attack_at || 0) <= now).length;
       const own = list.filter(x => x.synd_id === 889).length;
       const src = activeTab === 'uran' ? (payload.uran_source || 'gwars.io') : (payload.bars_source || 'gwtools.ru');
-      const upd = new Date(payload.updated_at * 1000).toLocaleTimeString('ru-RU');
+      const upd = new Date(payload.updated_at * 1000).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' });
       bar.innerHTML = `
         <span class="text-emerald-400">● ${upd}</span>
         <span>•</span>
