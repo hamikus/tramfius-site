@@ -87,7 +87,31 @@ var hp_start=2321;var hp_max=2321;
 var hp_speed=2.58;var hp_boost=1;var hp_boost_from=0;var hp_boost_till=0;var hp_ticks=0;function hp_tick_speed(t){ if ((hp_boost>1)&&(t>=hp_boost_from)&&(t<hp_boost_till)) return hp_speed*hp_boost; return hp_speed; }function hp_time_to(target){ var need=target-hp_current; if (need<=0) return 0; if (hp_speed<=0) return -1; var t=hp_ticks; var total=0; var s; if (t<hp_boost_from) { s=Math.min(hp_boost_from-t,need/hp_speed); need-=s*hp_speed; total+=s; t+=s; } if ((need>0)&&(t<hp_boost_till)) { var v=hp_tick_speed(t); s=Math.min(hp_boost_till-t,need/v); need-=s*v; total+=s; t+=s; } if (need>0) total+=need/hp_speed; return Math.round(total); }var hp_current=hp_start;
 wb=0; window.onblur = function() { wb=1; }; wo=0; var ltd=new Date(); loadtime=ltd.getTime(); window.onfocus = function() { var ctd=new Date(); if ((wb!=1) && (ctd.getTime()-loadtime>1000)) wo=1; }; wop=1; wof=0; function wbt() { if ((wop==0) && (wo==1)) { wof=1; } wop=wo; setTimeout(wbt, 150); }
 
-</script></head>
+</script>
+<!-- PE_AUTH_GUARD -->
+<script>
+(function(){
+  const API_BASE = "https://api.tramfius.ru:8444/api/forum";
+  const token = localStorage.getItem("pe_forum_token") || "";
+  if (!token) { document.documentElement.style.visibility = "hidden"; }
+  window.addEventListener("DOMContentLoaded", async () => {
+    const showGate = (msg) => {
+      document.documentElement.style.visibility = "visible";
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#090d16;color:#fff;font-family:system-ui,sans-serif;"><div style="max-width:420px;width:100%;border-radius:16px;border:1px solid #334155;background:#0f172a;padding:24px;text-align:center;"><div style="font-size:32px;margin-bottom:10px;">🔒</div><h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">Закрытый раздел #889</h2><p style="font-size:13px;color:#94a3b8;margin:0 0 16px;">${msg || "Доступ только для авторизованных бойцов Planet Express."}</p><a href="/secret-room.html" style="display:block;padding:12px 16px;border-radius:12px;background:#10b981;color:#020617;font-weight:700;font-size:14px;text-decoration:none;">🚀 Войти через Тайную Комнату</a></div></div>`;
+    };
+    if (!token) { showGate(); return; }
+    try {
+      const r = await fetch(API_BASE + "/auth/me", { headers: { "Authorization": "Bearer " + token } });
+      if (!r.ok) { localStorage.removeItem("pe_forum_token"); showGate("Сессия истекла. Войдите заново."); return; }
+      document.documentElement.style.visibility = "visible";
+    } catch (e) {
+      showGate("Ошибка проверки доступа.");
+    }
+  });
+})();
+</script>
+
+</head>
 
 
 <body class="txt" leftmargin="0" rightmargin="0" topmargin="0" height="100%" marginwidth="0" marginheight="0" style="background:#f5fff5 url(https://images.gwars.io/img/v2/top-bg.gif) 0 0 repeat-x">

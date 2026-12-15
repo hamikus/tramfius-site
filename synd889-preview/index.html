@@ -39,6 +39,30 @@
   .poll-voters { font-size: 11px; color: #336633; margin-top: 3px; }
 
 </style>
+
+<!-- PE_AUTH_GUARD -->
+<script>
+(function(){
+  const API_BASE = "https://api.tramfius.ru:8444/api/forum";
+  const token = localStorage.getItem("pe_forum_token") || "";
+  if (!token) { document.documentElement.style.visibility = "hidden"; }
+  window.addEventListener("DOMContentLoaded", async () => {
+    const showGate = (msg) => {
+      document.documentElement.style.visibility = "visible";
+      document.body.innerHTML = `<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#090d16;color:#fff;font-family:system-ui,sans-serif;"><div style="max-width:420px;width:100%;border-radius:16px;border:1px solid #334155;background:#0f172a;padding:24px;text-align:center;"><div style="font-size:32px;margin-bottom:10px;">🔒</div><h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">Закрытый раздел #889</h2><p style="font-size:13px;color:#94a3b8;margin:0 0 16px;">${msg || "Доступ только для авторизованных бойцов Planet Express."}</p><a href="/secret-room.html" style="display:block;padding:12px 16px;border-radius:12px;background:#10b981;color:#020617;font-weight:700;font-size:14px;text-decoration:none;">🚀 Войти через Тайную Комнату</a></div></div>`;
+    };
+    if (!token) { showGate(); return; }
+    try {
+      const r = await fetch(API_BASE + "/auth/me", { headers: { "Authorization": "Bearer " + token } });
+      if (!r.ok) { localStorage.removeItem("pe_forum_token"); showGate("Сессия истекла. Войдите заново."); return; }
+      document.documentElement.style.visibility = "visible";
+    } catch (e) {
+      showGate("Ошибка проверки доступа.");
+    }
+  });
+})();
+</script>
+
 </head>
 <body>
   <div class="wrap">

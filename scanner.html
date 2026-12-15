@@ -342,7 +342,14 @@
 
     async function loadData(force = false) {
       try {
-        const res = await fetch(API_URL + (force ? '?t=' + Date.now() : ''));
+        const token = localStorage.getItem('pe_forum_token') || '';
+        if (!token) { showAuthGate(); return; }
+        const res = await fetch(API_URL + (force ? '?t=' + Date.now() : ''), { headers: { 'Authorization': 'Bearer ' + token } });
+        if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem('pe_forum_token');
+          showAuthGate('Сессия истекла. Войдите заново.');
+          return;
+        }
         payload = await res.json();
         payload.uran = (payload.uran || []).filter(x => x.area === 3);
         document.getElementById('tab-uran').textContent = `☢️ Уран 3 кл. (${payload.uran.length})`;
@@ -364,6 +371,71 @@
       });
       if (needReRender) renderAll();
     }, 1000);
+
+
+    const API_BASE = "https://api.tramfius.ru:8444/api/forum";
+    function showAuthGate(msg) {
+      const main = document.querySelector("main") || document.body;
+      if (main && main !== document.body) main.style.display = "none";
+      else {
+        Array.from(document.body.children).forEach(el => { if (el.id !== "pe-auth-gate") el.style.display = "none"; });
+      }
+      let gate = document.getElementById("pe-auth-gate");
+      if (!gate) {
+        gate = document.createElement("div");
+        gate.id = "pe-auth-gate";
+        gate.style.cssText = "min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#090d16;color:#fff;font-family:system-ui,sans-serif;";
+        gate.innerHTML = `
+          <div style="max-width:420px;width:100%;border-radius:16px;border:1px solid #334155;background:#0f172a;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);">
+            <div style="font-size:32px;margin-bottom:10px;">🔒</div>
+            <h2 style="font-size:18px;font-weight:700;margin:0 0 8px;">Закрытый раздел Planet Express (#889)</h2>
+            <p id="pe-gate-msg" style="font-size:13px;color:#94a3b8;margin:0 0 16px;">Доступ открыт только авторизованным бойцам синдиката.</p>
+            <button id="pe-tg-login-btn" onclick="startTgBotGate()" style="width:100%;padding:12px 16px;border-radius:12px;border:none;background:#10b981;color:#020617;font-weight:700;font-size:14px;cursor:pointer;margin-bottom:8px;">
+              🤖 Войти через @pe889_gate_bot
+            </button>
+            <a href="/secret-room.html" style="display:block;padding:10px 14px;border-radius:12px;border:1px solid #334155;color:#e2e8f0;font-size:12px;text-decoration:none;font-weight:600;">
+              🚀 Открыть Тайную Комнату (GWars ID / Пароль)
+            </a>
+            <div id="pe-tg-status" style="display:none;font-size:12px;color:#6ee7b7;margin-top:10px;font-family:monospace;"></div>
+          </div>
+        `;
+        document.body.appendChild(gate);
+      }
+      if (msg) document.getElementById("pe-gate-msg").textContent = msg;
+    }
+
+    async function startTgBotGate() {
+      const btn = document.getElementById("pe-tg-login-btn");
+      const st = document.getElementById("pe-tg-status");
+      btn.disabled = true;
+      st.style.display = "block";
+      st.textContent = "Создаём одноразовую ссылку...";
+      try {
+        const r = await fetch(API_BASE + "/auth/tg-bot/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || "Ошибка");
+        window.open(d.bot_url, "_blank");
+        st.innerHTML = 'Откройте бота <a href="' + d.bot_url + '" target="_blank" style="color:#fff;text-decoration:underline;">@pe889_gate_bot</a> и нажмите Start. Ожидаем...';
+        const timer = setInterval(async () => {
+          try {
+            const pr = await fetch(API_BASE + "/auth/tg-bot/poll?nonce=" + encodeURIComponent(d.nonce));
+            const pd = await pr.json();
+            if (pd.status === "confirmed" && pd.token) {
+              clearInterval(timer);
+              localStorage.setItem("pe_forum_token", pd.token);
+              location.reload();
+            } else if (pd.status === "expired") {
+              clearInterval(timer);
+              st.textContent = "Время вышло. Нажмите кнопку ещё раз.";
+              btn.disabled = false;
+            }
+          } catch (e) {}
+        }, 2000);
+      } catch (e) {
+        st.textContent = "Ошибка: " + e.message;
+        btn.disabled = false;
+      }
+    }
 
     loadData();
     setInterval(loadData, 120000);
