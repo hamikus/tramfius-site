@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pe889-v2';
+const CACHE_NAME = 'pe889-v3';
 const PRECACHE_URLS = [
   '/index.html',
   '/secret-room.html',
@@ -71,8 +71,25 @@ self.addEventListener('fetch', (event) => {
       return;
     }
 
-    // Stale-while-revalidate for HTML/CSS/JS (normalize '/' -> '/index.html')
+    // Network-first for HTML pages so updates appear immediately without stale cache
+    const isHtml = req.mode === 'navigate' || url.pathname === '/' || /\.html$/i.test(url.pathname);
     const matchTarget = url.pathname === '/' ? '/index.html' : req;
+    if (isHtml) {
+      event.respondWith(
+        fetch(req, { cache: 'no-cache' })
+          .then((res) => {
+            if (res.ok) {
+              const clone = res.clone();
+              caches.open(CACHE_NAME).then((c) => c.put(matchTarget, clone));
+            }
+            return res;
+          })
+          .catch(() => caches.match(matchTarget, { ignoreSearch: true }))
+      );
+      return;
+    }
+
+    // Stale-while-revalidate for CSS/JS
     event.respondWith(
       caches.match(matchTarget, { ignoreSearch: true }).then((cached) => {
         const networkFetch = fetch(req).then((res) => {
