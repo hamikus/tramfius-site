@@ -137,7 +137,13 @@
       style.id = 'pe-mobile-dock-style';
       style.textContent = `
         @media (min-width: 768px) { #pe-mobile-dock { display: none !important; } }
-        @media (max-width: 767px) { body { padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important; } }
+        @media (max-width: 767px) {
+          html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+          body { padding-bottom: calc(68px + env(safe-area-inset-bottom)) !important; }
+          input, select, textarea { font-size: 16px !important; }
+          button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+          .tbl-wrap, .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+        }
         #pe-mobile-dock {
           position: fixed; bottom: 0; left: 0; right: 0; z-index: 9990;
           background: rgba(7, 9, 19, 0.94); backdrop-filter: blur(12px);
