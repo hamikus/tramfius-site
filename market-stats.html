@@ -221,8 +221,8 @@
             if (units <= 0) continue;
             const repairs = Math.max(0, max - k);
             const totalCost = netBase + repairs * repairCost;
-            const z = totalCost / (units * mult);
-            if (z < bestZ) {
+            const z = Math.max(0, totalCost) / (units * mult);
+            if (z < bestZ || (z === 0 && bestZ === 0 && units > bestUnits)) {
               bestZ = z;
               bestK = k;
               bestUnits = units;
@@ -233,8 +233,9 @@
         x.opt_k = bestK;
         x.total_left = bestUnits;
         x.dur_pct = totalBase > 0 ? Math.round((bestUnits / totalBase) * 100) : null;
-        x.cost_per_battle = bestUnits > 0 ? Math.round(bestZ) : Infinity;
-        x.full_equiv = (bestUnits > 0 && totalBase > 0) ? (Math.round(bestZ * mult * totalBase) + refund) : Infinity;
+        x.refund_profit = Math.max(0, refund - x.price);
+        x.cost_per_battle = bestUnits > 0 ? Math.max(0, Math.round(bestZ)) : Infinity;
+        x.full_equiv = (bestUnits > 0 && totalBase > 0) ? (Math.round(Math.max(0, bestZ) * mult * totalBase) + refund) : Infinity;
       });
 
       let rows = DATA.filter(x => {
@@ -252,6 +253,9 @@
 
       rows.sort((a, b) => {
         const va = a[sortKey], vb = b[sortKey];
+        if (sortKey === 'cost_per_battle' && va === 0 && vb === 0) {
+          return (b.refund_profit - a.refund_profit) * sortDir;
+        }
         if (typeof va === 'number') return (va - vb) * sortDir;
         return String(va).localeCompare(String(vb)) * sortDir;
       });
@@ -262,8 +266,8 @@
         const pct = x.dur_pct;
         const costStr = x.total_left > 0
           ? (x.cost_per_battle <= 0
-            ? `<span class="good" title="Возврат EUN превышает цену + ремонты">${fmt(x.cost_per_battle)}</span>`
-            : fmt(x.cost_per_battle)) + `<div class="muted" style="font-size:10px;">слив 0/${x.opt_k}</div>`
+            ? `<span class="good" title="Возврат EUN превышает цену лота на ${fmt(x.refund_profit)}">$0</span><div class="good" style="font-size:10px;">профит +${fmt(x.refund_profit)}</div>`
+            : `${fmt(x.cost_per_battle)}<div class="muted" style="font-size:10px;">слив 0/${x.opt_k}</div>`)
           : '<span class="muted">в гос</span>';
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         const buyUrl = x.id ? `https://www.gwars.io/market.php?stage=2&action_id=1&item_id=${encodeURIComponent(x.id)}` : '';
