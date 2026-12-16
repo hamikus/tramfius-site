@@ -6,6 +6,23 @@
   const isEmbed = location.search.includes('embed=1');
   const currentFile = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
 
+  // 0. Auto-complete Telegram Bot login when returning via #tg_nonce=...
+  (function handleTgNonceReturn() {
+    const m = location.hash.match(/tg_nonce=([A-Za-z0-9_-]+)/);
+    if (!m) return;
+    const nonce = m[1];
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+    fetch('https://api.tramfius.ru:8444/api/forum/auth/tg-bot/poll?nonce=' + encodeURIComponent(nonce))
+      .then((r) => r.json())
+      .then((d) => {
+        if (d && d.status === 'confirmed' && d.token) {
+          localStorage.setItem('pe_forum_token', d.token);
+          location.reload();
+        }
+      })
+      .catch(() => {});
+  })();
+
   // 1. Register Service Worker
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
