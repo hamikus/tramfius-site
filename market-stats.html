@@ -272,7 +272,7 @@
         const fullStr = x.full_equiv < Infinity ? fmt(x.full_equiv) : '—';
         const buyUrl = x.id ? `https://www.gwars.io/market.php?stage=2&action_id=1&item_id=${encodeURIComponent(x.id)}` : '';
         const buyCell = buyUrl ? `<a href="${buyUrl}" target="_blank" rel="noopener noreferrer" style="color:#6ee7b7;text-decoration:none;font-weight:600;white-space:nowrap;">🛒 Доска</a>` : '—';
-        const refNote = x.refund > 0 ? `<div class="muted" style="font-size:10px;" title="90% от ${x.eun} EUN по курсу госбанка">возврат ${fmt(x.refund)}</div>` : '';
+        const refNote = x.refund > 0 ? `<div class="muted" style="font-size:10px;" title="90% от ${x.eun} EUN по среднему курсу топ-5 доски">возврат ${fmt(x.refund)}</div>` : '';
         return `<tr>
           <td>${x.cat}</td>
           <td>${x.bu}</td>
