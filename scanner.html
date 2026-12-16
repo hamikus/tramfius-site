@@ -32,6 +32,12 @@
     @media (min-width: 640px) { #sector-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } }
     @media (min-width: 1024px) { #sector-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
     #scanner-table { min-width: 600px; }
+    .scanner-desktop-wrap { display: none; }
+    .scanner-mobile-cards { display: flex; flex-direction: column; gap: 8px; }
+    @media (min-width: 640px) {
+      .scanner-desktop-wrap { display: block; }
+      .scanner-mobile-cards { display: none; }
+    }
   </style>
   <script defer src="assets/ux-boost.js"></script>
 </head>
@@ -92,7 +98,8 @@
 
     <!-- Data Table -->
     <section class="glass-card rounded-xl overflow-hidden">
-      <div class="overflow-x-auto w-full" style="-webkit-overflow-scrolling: touch;">
+      <div id="mobile-cards" class="scanner-mobile-cards p-2"></div>
+      <div class="scanner-desktop-wrap overflow-x-auto w-full" style="-webkit-overflow-scrolling: touch;">
         <table class="w-full min-w-[600px] text-left border-collapse text-xs sm:text-sm" id="scanner-table">
           <thead class="bg-slate-900/90 text-slate-400 font-mono text-[11px] uppercase border-b border-slate-800">
             <tr>
@@ -292,7 +299,55 @@
 
       if (!list.length) {
         tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-slate-500 font-mono">Нет объектов по выбранному фильтру</td></tr>';
+        const mc = document.getElementById('mobile-cards');
+        if (mc) mc.innerHTML = '<div class="py-8 text-center text-slate-500 font-mono text-xs">Нет объектов по выбранному фильтру</div>';
         return;
+      }
+
+      const mc = document.getElementById('mobile-cards');
+      if (mc) {
+        mc.innerHTML = list.map(o => {
+          const diff = Math.max(0, (o.attack_at || 0) - now);
+          const ready = diff === 0;
+          const is889 = o.synd_id === 889;
+          const cardBg = is889 ? 'bg-emerald-950/30 border-emerald-500/40' : 'bg-slate-900/70 border-slate-800';
+          const statusBtn = ready
+            ? `<a href="${objUrl(o.id, true)}" target="_blank" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/60 text-slurm-neon text-xs font-bold font-mono shrink-0">Напасть</a>`
+            : `<span class="attack-timer text-amber-300 font-mono font-bold text-xs shrink-0" data-at="${o.attack_at}">${fmtTime(diff)}</span>`;
+          const syndHtml = o.synd_id > 0
+            ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}" target="_blank" class="inline-flex items-center gap-1.5 min-w-0 truncate ${is889 ? 'text-slurm-neon font-bold' : 'text-slate-200'}"><img loading="lazy" decoding="async" src="${syndImg(o.synd_id)}" class="w-4 h-3 object-contain shrink-0"><span class="truncate">#${o.synd_id} ${o.synd_name}</span></a>`
+            : '<span class="text-slate-500 font-mono text-xs">БХ</span>';
+          const onlHtml = o.online != null
+            ? `<a href="https://www.gwars.io/syndicate.php?id=${o.synd_id}&page=online" target="_blank" class="font-mono font-bold text-xs shrink-0 ${o.online > 15 ? 'text-amber-300' : 'text-emerald-300'}">👥 ${o.online}${o.ally_online != null ? `<span class="text-slate-500 font-normal">/${o.ally_online}</span>` : ''}</a>`
+            : '';
+          const leftMeta = activeTab === 'uran'
+            ? `<span>Пл: ${o.area || '—'}${o.uran_stock != null ? ` (${o.uran_stock})` : ''}</span>`
+            : (o.ally_id ? `<span class="truncate">Союз: #${o.ally_id} ${o.ally_name}</span>` : '<span>Союз: —</span>');
+          const rightMeta = (activeTab === 'uran' && o.control_24h != null)
+            ? `<span class="font-mono ${o.control_24h >= 100000 ? 'text-slurm-neon font-bold' : o.control_24h > 0 ? 'text-amber-300' : 'text-slate-500'}">+$${o.control_24h.toLocaleString('en-US')}</span>`
+            : '';
+
+          return `
+            <div class="rounded-xl border p-2.5 space-y-1.5 ${cardBg}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0 text-xs">
+                  <a href="${objUrl(o.id, ready)}" target="_blank" class="font-mono text-sky-400 shrink-0">#${o.id}</a>
+                  <a href="https://www.gwars.io/map.php?sx=${o.sx}&sy=${o.sy}" target="_blank" class="font-semibold text-white truncate">${o.sector}</a>
+                  <a href="https://www.gwars.io/map.move.php?gps=1&sxy=${o.sx}x${o.sy}" target="_blank" class="text-[11px] font-mono text-emerald-400 shrink-0">[&gt;&gt;]</a>
+                </div>
+                ${statusBtn}
+              </div>
+              <div class="flex items-center justify-between gap-2 text-xs">
+                ${syndHtml}
+                ${onlHtml}
+              </div>
+              <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">
+                ${leftMeta}
+                ${rightMeta}
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       tbody.innerHTML = list.map(o => {
