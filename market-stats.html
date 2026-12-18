@@ -211,7 +211,7 @@
       DATA.forEach(x => {
         const cur = x.cur_dur, max = x.max_dur_parsed, baseMax = x.base_max;
         const refund = x.refund || 0;
-        const repairCost = x.eun ? Math.round((x.eun * 87259) / 120) : 0;
+        const repairCost = x.eun ? Math.round((x.eun * 87259) / 120) : (x.base_gb ? Math.round(x.base_gb / 120) : 0);
         const netBase = x.price - refund;
 
         let bestZ = Infinity, bestK = Math.min(3, max), bestUnits = 0;
